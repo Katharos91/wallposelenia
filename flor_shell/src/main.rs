@@ -4014,9 +4014,8 @@ fn cerrar_menu(app: AppHandle) {
     }
 }
 
-/// Lee miniatura.jpg de un fondo; si no la tiene (los que instala el Studio desde una imagen), la hace una vez con ffmpeg.
+/// Lee miniatura.jpg de un fondo; si no la tiene (los que instala el Studio desde una imagen), la hace una vez.
 fn leer_miniatura(d: &Path) -> Option<Vec<u8>> {
-    use std::os::windows::process::CommandExt;
     static UNA: Mutex<()> = Mutex::new(());   // menu, barra y Studio la piden a la vez
     let m = d.join("miniatura.jpg");
     if let Ok(b) = std::fs::read(&m) { return Some(b); }
@@ -4024,8 +4023,9 @@ fn leer_miniatura(d: &Path) -> Option<Vec<u8>> {
     if !m.is_file() {
         let o = ["original.jpg", "original_hd.png"].iter().map(|f| d.join(f)).find(|p| p.is_file())?;
         let tmp = d.join("miniatura.tmp.jpg");   // aparte y renombrar: un corte no deja media imagen
-        let ok = Command::new("ffmpeg").args(["-y", "-v", "error", "-i"]).arg(&o).args(["-frames:v", "1", "-vf", "scale=384:-2", "-q:v", "4"]).arg(&tmp)
-            .creation_flags(0x0800_0000).status().is_ok_and(|s| s.success());
+        // con `image` y no con ffmpeg: el instalador no lo trae. El formato se mira por el contenido, no por la extension.
+        let img = image::ImageReader::open(&o).ok()?.with_guessed_format().ok()?.decode().ok()?;
+        let ok = img.thumbnail(384, 4096).to_rgb8().save_with_format(&tmp, image::ImageFormat::Jpeg).is_ok();
         if !ok || std::fs::rename(&tmp, &m).is_err() { let _ = std::fs::remove_file(&tmp); return None; }
     }
     std::fs::read(&m).ok()
