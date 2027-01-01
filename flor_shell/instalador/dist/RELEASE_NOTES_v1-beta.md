@@ -5,7 +5,7 @@ Un solo instalador fácil y completo para Windows 10/11 (**NVIDIA, AMD Radeon e 
 ## Descarga rápida · Quick Install
 
 - **Instalador unificado:** `WallposeleniaSetup-v1-beta.exe` (**3,67 MB**, sin permisos de administrador, sin Python en la base)
-- **SHA-256 oficial:** `8F339DB49B5783D2667FDA51C1382778063BDA65878EF2C33E21058C6048CF51`
+- **SHA-256 oficial:** `378691F1D765EA2091BA355658C640D5E02E18293F541085295FC3AAAB7335AE`
 
 ### 1 línea en PowerShell (recomendada)
 

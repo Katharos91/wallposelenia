@@ -165,7 +165,8 @@ foreach ($m in $modelosBase) { Descargar-Modelo $m }
 if ($usarCuda) {
     foreach ($m in @("partes-dino-2.pt", "partes-dino-3.pt", "partes-dino.pt")) { Descargar-Modelo $m }
 } else {
-    foreach ($m in @("partes-dino.dml.onnx", "partes-dino-2.dml.onnx", "partes-dino-3.dml.onnx")) { Descargar-Modelo $m }
+    # partes-dino.pt tambien en DirectML: sin el, mascaras.py no activa Mirada DINOv2 y sirve de respaldo por CPU
+    foreach ($m in @("partes-dino.pt", "partes-dino.dml.onnx", "partes-dino-2.dml.onnx", "partes-dino-3.dml.onnx")) { Descargar-Modelo $m }
 }
 
 # Modelos publicos de HuggingFace (CLIP + GroundingDINO)

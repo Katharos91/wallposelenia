@@ -9,7 +9,7 @@
     fallbackVersion: 'v1 Beta',
     fallbackSize: IS_EN ? '3.67 MB' : '3,67 MB',
     fallbackUrl: BASE + '../instalador/dist/WallposeleniaSetup-v1-beta.exe',
-    fallbackSha256: '8F339DB49B5783D2667FDA51C1382778063BDA65878EF2C33E21058C6048CF51',
+    fallbackSha256: '378691F1D765EA2091BA355658C640D5E02E18293F541085295FC3AAAB7335AE',
   };
 
   const T = IS_EN ? {
