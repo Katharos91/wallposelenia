@@ -20,6 +20,10 @@ jobs:
           if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
             choco install nsis -y --no-progress
           }
+          $m = Get-ChildItem 'C:\Program Files (x86)\NSIS', 'C:\ProgramData\chocolatey' -Recurse -Filter makensis.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $m) { Get-ChildItem 'C:\Program Files (x86)\NSIS' -ErrorAction SilentlyContinue | Format-Table Name; throw 'choco no dejo makensis.exe' }
+          Write-Host "makensis: $($m.FullName)"
+          $env:Path = "$($m.DirectoryName);$env:Path"
           .\flor_shell\instalador\construir_instalador.ps1
       - name: El programa arranca y sigue abierto 20 s
         shell: powershell
