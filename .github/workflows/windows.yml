@@ -58,6 +58,7 @@ jobs:
           $salida
           # sin modelos tiene que llegar hasta pedirlos, no caerse antes
           if ($salida -match 'UnicodeEncodeError' -or $salida -notmatch 'isnet-anime') { throw 'Crear no llego a cargar los modelos' }
+          exit 0   # python sale con 1 porque faltan los modelos: es lo esperado
       - name: publicar-modelos.ps1 arma los paquetes
         shell: powershell
         run: |
