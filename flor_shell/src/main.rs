@@ -1530,6 +1530,7 @@ fn lanzar_sidecar(imagen: &str, salida: &Path, nombre: &str, pid_slot: Option<&M
         .arg(salida)
         .args(["--project-name", nombre, "--device", "cpu", "--json"])
         .env("FLOR_MODELS_DIR", modelos)
+        .env("PYTHONIOENCODING", "utf-8")
         .stdout(Stdio::piped());
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW: sin consola parpadeando

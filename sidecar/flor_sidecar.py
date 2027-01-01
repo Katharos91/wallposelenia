@@ -16,6 +16,11 @@ import sys
 import time
 from pathlib import Path
 
+# WHY: en Windows la salida por tuberia es cp1252 y el primer emoji tumbaba «Crear»; la app la lee como UTF-8.
+for _flujo in (sys.stdout, sys.stderr):
+    if hasattr(_flujo, 'reconfigure'):
+        _flujo.reconfigure(encoding='utf-8', errors='replace')
+
 aqui = Path(__file__).resolve().parent
 
 # WHY: la app hace estas consultas al arrancar el sidecar. sidecar_main importa rembg y torch antes
