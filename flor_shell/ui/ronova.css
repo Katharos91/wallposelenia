@@ -1,0 +1,223 @@
+/* Luma — Asistente minimalista de cristal líquido para Wallposelenia Studio y Escritorio (26-11-2026).
+   Compacta (58 px Studio / 66 px Escritorio), vectorial SVG nítida en cualquier DPI y 0 % animaciones CSS infinitas. */
+#ronova {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+#ronova > * { pointer-events: auto; }
+#ronova[hidden], #ro-llamar[hidden], #ronova [hidden] { display: none !important; }
+
+/* Los avisos (toasts) dejan solo el hueco justo para el emblema compacto de 58 px */
+body.con-ronova .avisos { right: 92px; }
+
+/* Emblema clicable de Luma */
+.ro-cuerpo {
+  all: unset;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.28s var(--e-rebote, cubic-bezier(.16, 1, .3, 1)), filter 0.24s ease;
+}
+.ro-cuerpo:hover { transform: translateY(-2px) scale(1.07); }
+.ro-cuerpo:active { transform: translateY(0) scale(0.93); }
+.ro-cuerpo:focus-visible { outline: 2px solid var(--ac-1); outline-offset: 4px; }
+#ronova[data-modo="escritorio"] .ro-cuerpo { cursor: grab; }
+#ronova[data-modo="escritorio"] .ro-cuerpo:active { cursor: grabbing; }
+
+.ro-arte.luma-arte {
+  position: relative;
+  width: var(--ro-alto, 58px);
+  height: var(--ro-alto, 58px);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.42));
+  transition: opacity 0.35s ease, filter 0.25s ease;
+}
+.ro-cuerpo:hover .ro-arte.luma-arte {
+  filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.56)) drop-shadow(0 0 14px color-mix(in oklab, var(--ac-1, #b8c8ff) 32%, transparent));
+}
+
+.luma-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.luma-orbita { transform-origin: 40px 40px; transition: transform 0.6s var(--e-seda, cubic-bezier(.16, 1, .3, 1)); }
+.ro-cuerpo:hover .luma-orbita { transform: rotate(28deg) scale(1.04); }
+.ro-cuerpo:active .luma-orbita { transform: rotate(-10deg) scale(0.95); }
+.luma-aura { transition: opacity 0.35s ease; opacity: 0.65; }
+.luma-ojo { fill: color-mix(in oklab, var(--ac-1, #cfe0ff) 65%, #ffffff); transition: opacity 0.16s ease; }
+.luma-ojo-trazo {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ac-1, #cfe0ff) 65%, #ffffff);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.luma-ojo-trazo.suave { stroke: color-mix(in oklab, var(--ac-2, #9db4ff) 55%, #cfd8ee); opacity: 0.82; }
+.luma-ojo-trazo.dormido { stroke: color-mix(in oklab, var(--ac-1, #cfe0ff) 40%, #b8c4dc); opacity: 0.65; stroke-width: 2; }
+
+#ronova[data-pose="feliz"] .luma-aura,
+#ronova[data-pose="saludo"] .luma-aura { opacity: 0.95; }
+#ronova[data-pose="atenta"] .luma-aura { opacity: 0.82; }
+#ronova[data-pose="dormida"] .ro-arte.luma-arte { opacity: 0.72; }
+#ronova[data-pose="dormida"] .luma-aura { opacity: 0.28; }
+#ronova[data-pose="triste"] .luma-aura { opacity: 0.36; }
+
+/* Micro-impulso único (NO infinito) al reaccionar */
+.ro-arte.salta { animation: luma-pulso 0.36s cubic-bezier(.2, .85, .25, 1); }
+@keyframes luma-pulso {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07) translateY(-3px); }
+  100% { transform: scale(1); }
+}
+
+/* Cápsula de aviso flotante (estilo Cristal Nocturno; nace desde el orbe de Luma) */
+.ro-burbuja {
+  position: relative;
+  max-width: 278px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--s2, #171c28) 92%, #000);
+  backdrop-filter: blur(18px) saturate(135%);
+  color: var(--txt, #f4f7ff);
+  border: 1px solid color-mix(in oklab, var(--ac-1, #b8c8ff) 26%, var(--linea-fuerte, rgb(255 255 255 / 0.16)));
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  font-size: 12.8px;
+  line-height: 1.45;
+  transform-origin: bottom right;
+  animation: ro-entra 0.28s var(--e-seda, cubic-bezier(.16, 1, .3, 1)) both;
+}
+.ro-burbuja p { margin: 0; overflow-wrap: anywhere; }
+.ro-burbuja small { display: block; margin-top: 4px; color: var(--txt-3, #9ca6bd); font-size: 11.5px; }
+@keyframes ro-entra { from { opacity: 0; translate: 0 10px; scale: 0.91; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes ro-msg-entra { from { opacity: 0; transform: translateY(7px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Popover de asistente (vidrio esmerilado profesional) */
+.ro-chat {
+  color: var(--txt, #f4f7ff);
+  width: min(328px, calc(100vw - 36px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  max-height: min(410px, 60vh);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--s2, #151a25) 93%, #000);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--ac-1, #b8c8ff) 22%, var(--linea-fuerte, rgb(255 255 255 / 0.16)));
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.56), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: ro-entra 0.3s var(--e-seda, cubic-bezier(.16, 1, .3, 1)) both;
+}
+.ro-chat header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linea, rgb(255 255 255 / 0.08));
+  font-weight: 600;
+  font-size: 13px;
+}
+.luma-hdr-id { display: inline-flex; align-items: center; gap: 7px; }
+.luma-mini-svg { width: 18px; height: 18px; color: var(--ac-1, #b8c8ff); flex: none; display: block; }
+.ro-chat header small { color: var(--txt-3, #98a2b8); font-weight: 500; font-size: 11.5px; }
+
+.ro-hist {
+  overflow: auto;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 82px;
+}
+.ro-msg {
+  max-width: 90%;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: 12.8px;
+  line-height: 1.44;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  animation: ro-msg-entra 0.24s var(--e-seda, cubic-bezier(.16, 1, .3, 1)) both;
+}
+.ro-msg.ella {
+  justify-self: start;
+  background: color-mix(in oklab, var(--s3, #232938) 88%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-top-left-radius: 4px;
+}
+.ro-msg.tu {
+  justify-self: end;
+  background: color-mix(in oklab, var(--ac-1, #b8c8ff) 22%, var(--s3, #232938));
+  border: 1px solid color-mix(in oklab, var(--ac-1, #b8c8ff) 28%, transparent);
+  border-top-right-radius: 4px;
+}
+.ro-msg.espera { color: var(--txt-3); font-style: italic; }
+
+.ro-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--linea, rgb(255 255 255 / 0.08));
+}
+.ro-form input { flex: 1; min-width: 0; font-size: 12.5px; }
+
+.ro-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 10px 9px;
+}
+.ro-acciones .boton { font-size: 11.5px; padding: 4px 9px; min-height: 26px; }
+
+.ro-ajustes {
+  padding: 0 12px 10px;
+  font-size: 11.8px;
+  color: var(--txt-2, #c8d0e0);
+  border-top: 1px solid var(--linea, rgb(255 255 255 / 0.06));
+}
+.ro-ajustes summary { cursor: pointer; padding: 7px 0 3px; color: var(--txt-3, #96a0b5); user-select: none; }
+.ro-ajustes label { display: flex; align-items: center; gap: 8px; margin-top: 6px; cursor: pointer; }
+.ro-chk { justify-content: flex-start !important; }
+
+/* Botón minimalista cuando Luma está minimizada en el Studio */
+#ro-llamar {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 45;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--ac-1, #b8c8ff) 28%, var(--linea-fuerte, rgb(255 255 255 / 0.16)));
+  background: color-mix(in oklab, var(--s2, #171c28) 88%, #000);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.42);
+  animation: ro-entra 0.26s var(--e-rebote, ease-out) both;
+  transition: transform 0.22s var(--e-rebote, ease), border-color 0.18s ease, box-shadow 0.22s ease;
+}
+#ro-llamar:hover { transform: scale(1.1); border-color: var(--ac-1); box-shadow: 0 10px 24px rgb(0 0 0 / 0.5), 0 0 14px color-mix(in oklab, var(--ac-1) 30%, transparent); }
+#ro-llamar:focus-visible { outline: 2px solid var(--ac-1); outline-offset: 3px; }
+#ro-llamar .luma-mini-svg { width: 20px; height: 20px; }
+
+/* Ventana transparente en el escritorio */
+html[data-mascota="escritorio"], html[data-mascota="escritorio"] body {
+  background: transparent !important;
+  overflow: hidden;
+  margin: 0;
+  height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ro-arte, .ro-arte.salta, .ro-burbuja, .ro-chat, .luma-orbita { animation: none; transition: none; }
+}

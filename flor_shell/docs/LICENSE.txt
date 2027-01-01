@@ -1,0 +1,28 @@
+Wallposelenia Studio — Licencia de Usuario Final (EULA)
+Copyright (c) 2026 Mistic_Labs. Todos los derechos reservados.
+
+1. CONCESIÓN DE LICENCIA
+Se le concede una licencia personal, no exclusiva, intransferible y revocable para
+descargar, instalar y utilizar el software Wallposelenia Studio («el Software») en
+equipos Windows de su propiedad para uso personal o profesional.
+
+2. RESTRICCIONES
+Salvo autorización expresa por escrito, no está permitido:
+  a) Redistribuir, revender, alquilar o sublicenciar el Software o su instalador.
+  b) Realizar ingeniería inversa, descompilar o desensamblar los binarios cerrados
+     del Software, salvo en la medida permitida por la legislación aplicable.
+  c) Eliminar avisos de derechos de autor, marca o licencias de terceros incluidos.
+
+3. CONTENIDO DEL USUARIO
+Usted conserva todos los derechos sobre las ilustraciones, vídeos, música, notas y
+proyectos que utilice o cree con el Software. Es responsabilidad del usuario contar
+con los derechos o permisos necesarios sobre el contenido que importe.
+
+4. COMPONENTES DE TERCEROS
+El Software utiliza librerías de código abierto bajo sus respectivas licencias
+(MIT, Apache-2.0, BSD, etc.), detalladas en THIRD_PARTY_LICENSES.txt.
+
+5. EXENCIÓN DE GARANTÍA
+EL SOFTWARE SE PROPORCIONA «TAL CUAL», SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O
+IMPLÍCITAS. EN NINGÚN CASO LOS AUTORES SERÁN RESPONSABLES POR DAÑOS DIRECTOS O
+INDIRECTOS DERIVADOS DEL USO O IMPOSIBILIDAD DE USO DEL SOFTWARE.

@@ -1,0 +1,8 @@
+# Las rutas de este PC no viajan en el exe que se reparte (mensajes de panico de las librerias y del propio codigo).
+# trim-paths aun no es estable en cargo 1.99; cuando lo sea, cambiar esto por `trim-paths = "all"` en [profile.release].
+[build]
+rustflags = [
+  '--remap-path-prefix=C:\Users\juanc\.cargo\registry\src=crates',
+  '--remap-path-prefix=C:\Users\juanc\.rustup=rustup',
+  '--remap-path-prefix=C:\personalizacion\rust=ptrp',
+]

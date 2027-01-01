@@ -1,0 +1,337 @@
+/* Sistema de diseño del Studio (F1, 23-11-2026). Ver PLAN_interfaz.md.
+   Idea: la interfaz se tiñe con el fondo que tienes puesto. comun.js (Flor.paleta) escribe --panel, --fg, --ac, --ac2, --ok, --mal; de ahí salen
+   todas las superficies y acentos. Sin esas variables, cae a una noche azulada.
+   Movimiento: solo transform y opacity en lo continuo; --anim=0 (o prefers-reduced-motion) lo apaga todo.
+   Convive con cristal.css (menú, barra y avisos) sin pisarlo: usa otros nombres de clase. */
+@layer base, componentes, utilidades;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* entradas dinámicas */
+    --base: var(--panel, #10141f);
+    --txt: var(--fg, #f2f4f8);
+    --ac-1: var(--ac, #9bb8ff);
+    --ac-2: var(--ac2, #d9a0e0);
+    --bien: var(--ok, #9ff0c0);
+    --mal-c: var(--mal, #ffb0b8);
+    /* superficies: la base teñida hacia el blanco (cuanto más alto el número, más elevada) */
+    --s0: color-mix(in oklab, var(--base) 82%, #000);
+    --s1: color-mix(in oklab, var(--base) 94%, #fff);
+    --s2: color-mix(in oklab, var(--base) 88%, #fff);
+    --s3: color-mix(in oklab, var(--base) 80%, #fff);
+    --linea: color-mix(in oklab, var(--txt) 9%, transparent);
+    --linea-fuerte: color-mix(in oklab, var(--txt) 20%, transparent);
+    --txt-2: color-mix(in oklab, var(--txt) 74%, var(--base));
+    --txt-3: color-mix(in oklab, var(--txt) 62%, var(--base));       /* F7: 52 % daba 4,0-4,1 de contraste sobre las tarjetas; con 62 % pasa de 4,5 en las cuatro paletas */
+    --sobre-ac: color-mix(in oklab, var(--base) 85%, #000);          /* texto encima de un botón de acento */
+    --halo: color-mix(in oklab, var(--ac-1) 38%, transparent);
+    /* tipografía (fuentes del sistema: nada que descargar) */
+    --f-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --f-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --f-iconos: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+    --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 28px; --fs-3xl: 40px;
+    /* espaciado (base 4) y radios por jerarquía: control < tarjeta < panel */
+    --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+    --r-control: 10px; --r-tarjeta: 16px; --r-panel: 24px; --r-pastilla: 999px;
+    --sombra-1: 0 1px 2px rgb(0 0 0 / .28);
+    --sombra-2: 0 8px 22px rgb(0 0 0 / .30);
+    --sombra-3: 0 22px 56px rgb(0 0 0 / .48);
+    /* movimiento elegante y fino (06-12-2026 — [Gemini — Gemini 4 Neon (High)]): curvas sedosas + muelle táctil, 0 % animaciones infinitas en reposo */
+    --anim: 1;
+    --d-instante: calc(95ms * var(--anim));
+    --d-rapido: calc(170ms * var(--anim));
+    --d-normal: calc(280ms * var(--anim));
+    --d-lento: calc(420ms * var(--anim));
+    --e-entra: cubic-bezier(.22, 1, .36, 1);
+    --e-seda: cubic-bezier(.16, 1, .3, 1);
+    --e-sale: cubic-bezier(.4, 0, 1, 1);
+    --e-estandar: cubic-bezier(.25, .8, .25, 1);
+    --e-muelle: linear(0, .012, .048 2.6%, .18 6.5%, .55 14%, .83 22%, .96 31%, 1.018 41%, 1.03 48%, 1.022 57%, 1.006 70%, 1.001 84%, 1);
+    --e-rebote: linear(0, .018, .072 2.8%, .24 6.6%, .64 14%, .91 22%, 1.03 31%, 1.058 40%, 1.038 52%, 1.009 68%, 1.001 84%, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --anim: 0; } }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--s0); color: var(--txt); font: 400 var(--fs-md)/1.45 var(--f-texto); -webkit-font-smoothing: antialiased; user-select: none; overflow: hidden; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: 650 var(--fs-2xl)/1.15 var(--f-titulo); letter-spacing: -.012em; }
+  h2 { font: 600 var(--fs-xl)/1.25 var(--f-titulo); letter-spacing: -.006em; }
+  h3 { font: 600 var(--fs-lg)/1.3 var(--f-titulo); }
+  .tenue { color: var(--txt-2); } .muy-tenue { color: var(--txt-3); }
+  .num { font-variant-numeric: tabular-nums; }
+  :is(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--ac-1); outline-offset: 2px; }
+  :is(button, input, select, textarea) { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .icono { font: 16px/1 var(--f-iconos); display: inline-block; width: 1em; text-align: center; flex: none; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--txt) 22%, transparent); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--txt) 38%, transparent); }
+}
+
+@layer componentes {
+  /* ---------- botones ---------- */
+  .boton { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 34px; padding: 0 var(--e4); border: 1px solid var(--linea);
+           border-radius: var(--r-control); background: var(--s2); font-weight: 550; white-space: nowrap;
+           transition: background var(--d-rapido) var(--e-estandar), border-color var(--d-rapido) var(--e-estandar), transform var(--d-rapido) var(--e-seda), color var(--d-rapido) var(--e-estandar); }
+  .boton .icono { transition: transform var(--d-rapido) var(--e-seda), color var(--d-rapido) var(--e-estandar); }
+  .boton:hover { background: var(--s3); border-color: var(--linea-fuerte); transform: translateY(-1px); }
+  .boton:hover .icono { transform: scale(1.08); }
+  .boton:active { transform: translateY(0) scale(.968); }
+  .boton:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+  .boton.primario { background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 84%, #fff), var(--ac-1)); color: var(--sobre-ac); border-color: transparent;
+                    box-shadow: 0 1px 0 rgb(255 255 255 / .42) inset, 0 6px 18px -6px var(--halo); }
+  .boton.primario::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                           background: linear-gradient(115deg, transparent 22%, rgb(255 255 255 / .34) 48%, transparent 72%);
+                           transform: translateX(-130%); transition: transform calc(540ms * var(--anim)) var(--e-seda); }
+  .boton.primario:hover { background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 74%, #fff), color-mix(in oklab, var(--ac-1) 95%, #fff));
+                          transform: translateY(-1.5px); }
+  .boton.primario:hover::after { transform: translateX(130%); }
+  .boton.primario:active { transform: translateY(0) scale(.968); }
+  .boton.fantasma { background: transparent; border-color: transparent; box-shadow: none; }
+  .boton.fantasma:hover { background: color-mix(in oklab, var(--txt) 9%, transparent); transform: translateY(0); box-shadow: none; }
+  .boton.peligro { color: var(--mal-c); }
+  .boton.peligro:hover { background: color-mix(in oklab, var(--mal-c) 16%, transparent); border-color: color-mix(in oklab, var(--mal-c) 40%, transparent); }
+  .boton.chico { min-height: 28px; padding: 0 var(--e3); font-size: var(--fs-sm); }
+  .boton.solo-icono { width: 34px; padding: 0; } .boton.solo-icono.chico { width: 28px; }
+
+  /* ---------- campos ---------- */
+  .campo { width: 100%; min-height: 36px; padding: 0 var(--e3); border-radius: var(--r-control); border: 1px solid var(--linea); background: var(--s1); outline: none;
+           transition: border-color var(--d-rapido), box-shadow var(--d-rapido), background var(--d-rapido); }
+  .campo::placeholder { color: var(--txt-3); }
+  .campo:hover { border-color: var(--linea-fuerte); }
+  .campo:focus { border-color: var(--ac-1); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 24%, transparent); background: var(--s0); }
+  .campo[aria-invalid="true"] { border-color: var(--mal-c); animation: sacude var(--d-normal) var(--e-estandar); }
+  .etiqueta { display: grid; gap: var(--e1); font-size: var(--fs-sm); color: var(--txt-2); }
+  .ayuda { font-size: var(--fs-xs); color: var(--txt-3); }
+  .busqueda { position: relative; } .busqueda .icono { position: absolute; left: 11px; top: 10px; color: var(--txt-3); pointer-events: none; }
+  .busqueda .campo { padding-left: 34px; }
+
+  /* selector con desplegable propio (Chromium 135+: appearance base-select). Sin soporte, queda el nativo con el mismo aspecto */
+  .selector { min-height: 34px; padding: 0 var(--e3); border-radius: var(--r-control); border: 1px solid var(--linea); background: var(--s2); cursor: pointer; }
+  .selector:hover { border-color: var(--linea-fuerte); background: var(--s3); }
+  @supports (appearance: base-select) {
+    .selector, .selector::picker(select) { appearance: base-select; }
+    .selector { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--e3); min-width: 150px; }
+    .selector::picker-icon { content: "\E70D"; font: 11px var(--f-iconos); color: var(--txt-3); transition: rotate var(--d-normal) var(--e-entra); }
+    .selector:open::picker-icon { rotate: 180deg; }
+    .selector::picker(select) { padding: var(--e1); margin-top: 6px; border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta); background: var(--s2);
+                                box-shadow: var(--sombra-3); color: var(--txt); opacity: 0; translate: 0 -10px; scale: .94; transform-origin: top center;
+                                transition: opacity calc(150ms * var(--anim)) var(--e-sale), translate calc(150ms * var(--anim)) var(--e-sale), scale calc(150ms * var(--anim)) var(--e-sale), display calc(150ms * var(--anim)) allow-discrete, overlay calc(150ms * var(--anim)) allow-discrete; }
+    .selector::picker(select):popover-open { opacity: 1; translate: 0; scale: 1; transition-duration: calc(260ms * var(--anim)); transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
+    @starting-style { .selector::picker(select):popover-open { opacity: 0; translate: 0 -10px; scale: .94; } }
+    .selector option { display: flex; align-items: center; gap: var(--e2); padding: 7px var(--e3); border-radius: var(--r-control); cursor: pointer;
+                       transition: background var(--d-rapido) var(--e-entra), transform var(--d-rapido) var(--e-entra); }
+    .selector option:hover { background: color-mix(in oklab, var(--txt) 9%, transparent); transform: translateX(2px); }
+    .selector option:checked { background: color-mix(in oklab, var(--ac-1) 20%, transparent); }
+    .selector option::checkmark { content: "\E73E"; font: 12px var(--f-iconos); order: 1; margin-left: auto; color: var(--ac-1); }
+    .selector option:checked::checkmark { display: block; } .selector option:not(:checked)::checkmark { display: none; }
+  }
+
+  /* ---------- interruptor, deslizador, segmentado ---------- */
+  .interruptor { display: inline-flex; align-items: center; gap: var(--e3); cursor: pointer; }
+  .interruptor input { position: absolute; opacity: 0; pointer-events: none; }
+  .interruptor .pista { position: relative; width: 40px; height: 22px; border-radius: var(--r-pastilla); border: 1px solid var(--linea-fuerte); background: var(--s1);
+                        transition: background var(--d-rapido) var(--e-estandar), border-color var(--d-rapido), box-shadow var(--d-normal) var(--e-seda); }
+  .interruptor .perilla { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--txt-2); transform-origin: left center;
+                          transition: translate var(--d-normal) var(--e-rebote), scale var(--d-rapido) var(--e-entra), background var(--d-rapido); }
+  .interruptor:active .perilla { scale: 1.22 .94; }                  /* estiramiento sutil al pulsar con scale, sin recalcular maquetacion */
+  .interruptor input:checked + .pista { background: var(--ac-1); border-color: transparent; box-shadow: 0 0 14px -3px var(--halo), inset 0 1px 0 rgb(255 255 255 / .28); }
+  .interruptor input:checked + .pista .perilla { translate: 18px; background: var(--sobre-ac); transform-origin: right center; }   /* encendido: crece hacia la izquierda, el borde derecho no se mueve */
+  .interruptor input:focus-visible + .pista { outline: 2px solid var(--ac-1); outline-offset: 2px; }
+
+  .deslizador { --v: 50%; -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; }
+  .deslizador::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--ac-1) var(--v), color-mix(in oklab, var(--txt) 18%, transparent) var(--v)); }
+  .deslizador::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--txt); border: 3px solid var(--ac-1);
+                                      box-shadow: var(--sombra-1); transition: scale var(--d-rapido) var(--e-rebote), box-shadow var(--d-rapido) var(--e-seda); }
+  .deslizador:hover::-webkit-slider-thumb { scale: 1.2; box-shadow: 0 0 0 4px color-mix(in oklab, var(--ac-1) 24%, transparent), var(--sombra-1); }
+  .deslizador:active::-webkit-slider-thumb { scale: .94; box-shadow: 0 0 0 6px color-mix(in oklab, var(--ac-1) 30%, transparent), var(--sombra-1); }
+
+  .segmentado { --n: 3; --i: 0; position: relative; display: inline-grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; border-radius: var(--r-control); background: var(--s1); border: 1px solid var(--linea); }
+  .segmentado::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: calc(var(--r-control) - 3px);
+                        background: var(--s3); box-shadow: var(--sombra-1), 0 1px 0 rgb(255 255 255 / .08) inset; translate: calc(var(--i) * 100%); transition: translate var(--d-normal) var(--e-estandar); }
+  .segmentado label { position: relative; display: grid; place-items: center; min-height: 28px; padding: 0 var(--e4); border-radius: calc(var(--r-control) - 3px); color: var(--txt-2); cursor: pointer; font-weight: 550; font-size: var(--fs-sm); transition: color var(--d-rapido); }
+  .segmentado label:hover { color: var(--txt); }
+  .segmentado input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmentado label:has(input:checked) { color: var(--txt); }
+  .segmentado label:has(input:focus-visible) { outline: 2px solid var(--ac-1); outline-offset: 1px; }
+  .segmentado:has(label:nth-child(2) input:checked) { --i: 1; } .segmentado:has(label:nth-child(3) input:checked) { --i: 2; }
+  .segmentado:has(label:nth-child(4) input:checked) { --i: 3; } .segmentado:has(label:nth-child(5) input:checked) { --i: 4; }
+
+  /* ---------- chips, filas, superficies ---------- */
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 var(--e2); border-radius: var(--r-pastilla); font-size: var(--fs-xs); font-weight: 550; color: var(--txt-2);
+          background: color-mix(in oklab, var(--txt) 9%, transparent); }
+  .chip.ac { color: var(--ac-1); background: color-mix(in oklab, var(--ac-1) 16%, transparent); }
+  .chip.ok { color: var(--bien); background: color-mix(in oklab, var(--bien) 15%, transparent); }
+  .chip .punto { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .panel { background: var(--s1); border: 1px solid var(--linea); border-radius: var(--r-panel); }
+  .lista { display: grid; }
+  .fila { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--e4); padding: var(--e3) var(--e4); border-radius: var(--r-tarjeta);
+          transition: background var(--d-rapido) var(--e-estandar); }
+  .fila:hover { background: color-mix(in oklab, var(--txt) 5%, transparent); }
+  .fila + .fila::before { content: ""; position: absolute; left: var(--e4); right: var(--e4); top: 0; height: 1px; background: var(--linea); }
+  .fila:hover::before, .fila:hover + .fila::before { opacity: 0; }
+  .fila .medalla { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-control); background: color-mix(in oklab, var(--ac-1) 14%, transparent); color: var(--ac-1); font: 17px var(--f-iconos); }
+  .fila .titulo { font-weight: 600; } .fila .sub { font-size: var(--fs-sm); color: var(--txt-2); }
+  .fila .controles { display: flex; align-items: center; gap: var(--e3); }
+
+  /* ---------- tarjeta de proyecto (miniatura grande, nombre abajo) ---------- */
+  .proyecto { position: relative; display: grid; gap: var(--e2); padding: var(--e2); text-align: left; border: 1px solid transparent; border-radius: var(--r-tarjeta); background: transparent;
+              contain: layout style;
+              transition: background var(--d-rapido) var(--e-entra), transform var(--d-normal) var(--e-seda), border-color var(--d-rapido); }
+  .proyecto .miniatura { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-control); background: var(--s2); box-shadow: var(--sombra-1); }
+  .proyecto .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform calc(420ms * var(--anim)) var(--e-seda), opacity calc(260ms * var(--anim)) var(--e-entra); }
+  .proyecto img.cargando { opacity: 0; transform: scale(1.03); }
+  .proyecto:hover { background: color-mix(in oklab, var(--txt) 6%, transparent); border-color: color-mix(in oklab, var(--ac-1) 34%, var(--linea)); transform: translate3d(0, -3px, 0); }
+  .proyecto:hover .miniatura img { transform: scale(1.045); }
+  .proyecto:active { transform: translate3d(0, -1px, 0) scale(.992); }
+  .proyecto .nombre { padding: 0 var(--e1) var(--e1); font-weight: 550; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proyecto .insignia { position: absolute; left: var(--e2); bottom: var(--e2); background: color-mix(in oklab, var(--base) 88%, #000); border: 1px solid rgb(255 255 255 / .12); }
+  .proyecto[aria-pressed="true"] { border-color: color-mix(in oklab, var(--ac-1) 55%, transparent); background: color-mix(in oklab, var(--ac-1) 10%, transparent);
+                                   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 14%, transparent), 0 8px 22px -10px var(--halo); }
+
+  /* ---------- estados: carga, vacío, error ---------- */
+  .esqueleto { position: relative; overflow: hidden; border-radius: var(--r-control); background: var(--s2); }
+  .esqueleto::after { content: ""; position: absolute; inset: 0; translate: -100%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--txt) 9%, transparent), transparent);
+                      animation: brillo 1.4s var(--e-estandar) infinite; }
+  .vacio { display: grid; justify-items: center; gap: var(--e3); padding: var(--e7) var(--e5); text-align: center; }
+  .vacio > .icono { font-size: 30px; color: var(--ac-1); }
+  .vacio p { max-width: 38ch; color: var(--txt-2); }
+  .aviso-error { display: flex; gap: var(--e3); align-items: flex-start; padding: var(--e3) var(--e4); border-radius: var(--r-tarjeta); color: var(--mal-c);
+                 background: color-mix(in oklab, var(--mal-c) 12%, transparent); border: 1px solid color-mix(in oklab, var(--mal-c) 30%, transparent); }
+
+  /* ---------- avisos emergentes y diálogo ---------- */
+  .avisos { position: fixed; right: var(--e5); bottom: var(--e5); display: grid; gap: var(--e2); z-index: 50; pointer-events: none; }
+  .toast { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--e3); min-width: 260px; max-width: 390px; padding: var(--e3) var(--e4); border-radius: var(--r-tarjeta);
+           background: linear-gradient(155deg, color-mix(in oklab, var(--s3) 94%, transparent), color-mix(in oklab, var(--s1) 96%, transparent));
+           backdrop-filter: blur(16px) saturate(130%);
+           border: 1px solid color-mix(in oklab, var(--ac-1) 24%, var(--linea-fuerte));
+           box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), var(--sombra-3); pointer-events: auto;
+           animation: toast-entra calc(320ms * var(--anim)) var(--e-seda) both; }
+  .toast.sale { animation: toast-sale calc(190ms * var(--anim)) var(--e-sale) both; }
+  .toast .icono { color: var(--bien); animation: pop-icono calc(360ms * var(--anim)) var(--e-rebote) both; }
+  .toast.error { border-color: color-mix(in oklab, var(--mal-c) 38%, var(--linea-fuerte)); }
+  .toast.error .icono { color: var(--mal-c); }
+  .toast-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; transform-origin: left center;
+                background: linear-gradient(90deg, var(--ac-1), var(--ac-2)); opacity: .72;
+                animation: barra-cuenta var(--toast-ms, 3200ms) linear forwards; }
+  .toast.error .toast-prog { background: var(--mal-c); }
+  @keyframes barra-cuenta { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .dialogo { padding: var(--e5); width: min(440px, 92vw); border: 1px solid color-mix(in oklab, var(--ac-1) 22%, var(--linea-fuerte)); border-radius: var(--r-panel);
+             background: linear-gradient(165deg, color-mix(in oklab, var(--s2) 96%, #000), color-mix(in oklab, var(--s1) 98%, #000));
+             color: var(--txt); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), var(--sombra-3);
+             opacity: 0; transform: translateY(14px) scale(.945);
+             transition: opacity calc(160ms * var(--anim)) var(--e-sale), transform calc(160ms * var(--anim)) var(--e-sale), display calc(160ms * var(--anim)) allow-discrete, overlay calc(160ms * var(--anim)) allow-discrete; }
+  .dialogo[open] { opacity: 1; transform: none; transition-duration: calc(310ms * var(--anim)); transition-timing-function: var(--e-seda); }
+  @starting-style { .dialogo[open] { opacity: 0; transform: translateY(16px) scale(.945); } }
+  .dialogo::backdrop { background: rgb(5 7 14 / .58); backdrop-filter: blur(8px); opacity: 0; transition: opacity var(--d-normal) var(--e-seda), display var(--d-normal) allow-discrete, overlay var(--d-normal) allow-discrete; }
+  .dialogo[open]::backdrop { opacity: 1; }
+  @starting-style { .dialogo[open]::backdrop { opacity: 0; } }
+  .dialogo h2 { margin-bottom: var(--e2); } .dialogo .pie-dialogo { display: flex; justify-content: flex-end; gap: var(--e2); margin-top: var(--e5); }
+
+  /* ---------- barra lateral (con píldora deslizante suave .riel-guia) ---------- */
+  .riel { --i: 0; position: relative; display: grid; align-content: start; gap: var(--e1); padding: var(--e4) var(--e3); width: 222px; background: var(--s1); border-right: 1px solid var(--linea); }
+  .riel .marca { display: flex; align-items: center; gap: var(--e2); padding: var(--e2) var(--e2) var(--e5); font: 650 var(--fs-lg) var(--f-titulo); }
+  .riel .marca .icono { color: var(--ac-2); font-size: 20px; }
+  .riel-guia { position: absolute; left: var(--e3); right: var(--e3); top: 0; height: 38px; border-radius: var(--r-control); pointer-events: none; z-index: 0; opacity: 0;
+               will-change: transform;
+               background: linear-gradient(135deg, color-mix(in oklab, var(--ac-1) 22%, transparent), color-mix(in oklab, var(--ac-2) 11%, transparent));
+               box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px color-mix(in oklab, var(--ac-1) 36%, transparent), 0 8px 22px -8px var(--halo);
+               transition: transform calc(320ms * var(--anim)) var(--e-seda), opacity var(--d-rapido) var(--e-entra); }
+  .riel-guia::before { content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 3.5px; border-radius: 4px; background: linear-gradient(180deg, var(--ac-1), var(--ac-2));
+                       box-shadow: 0 0 14px var(--halo); }
+  .riel .item { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--e3); min-height: 38px; padding: 0 var(--e3); border: 0; border-radius: var(--r-control); background: transparent; color: var(--txt-2); text-align: left; font-weight: 550;
+                transition: background var(--d-rapido) var(--e-entra), color var(--d-rapido) var(--e-entra), transform var(--d-normal) var(--e-seda); }
+  .riel .item:hover { background: color-mix(in oklab, var(--txt) 6%, transparent); color: var(--txt); transform: translateX(3px); }
+  .riel .item:active { transform: translateX(1px) scale(.98); }
+  .riel .item[aria-current="page"] { color: var(--txt); }
+  .riel:not(:has(.riel-guia)) .item[aria-current="page"] { background: color-mix(in oklab, var(--ac-1) 16%, transparent); }
+  .riel:not(:has(.riel-guia)) .item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--ac-1); animation: barra-entra var(--d-normal) var(--e-muelle) both; }
+  .riel .item .icono { font-size: 17px; transition: color var(--d-rapido) var(--e-estandar), transform var(--d-normal) var(--e-rebote); }
+  .riel .item:hover .icono { transform: scale(1.12); color: color-mix(in oklab, var(--ac-1) 70%, var(--txt)); }
+  .riel .item[aria-current="page"] .icono { color: var(--ac-1); transform: scale(1.06); }
+
+  /* ---------- floración: el progreso de procesar una ilustración (el momento firma del Studio) ---------- */
+  .floracion { --tam: 132px; width: var(--tam); height: var(--tam); display: block; overflow: visible; }
+  .floracion .petalo { transform-box: view-box; transform-origin: 50% 50%; transform: rotate(var(--giro)) scale(.36); opacity: .34; fill: var(--ac-1);
+                       transition: transform var(--d-lento) var(--e-muelle), opacity var(--d-normal), fill var(--d-lento); }
+  .floracion .petalo:nth-child(even) { fill: var(--ac-2); }
+  .floracion .petalo.abierto { transform: rotate(var(--giro)) scale(1); opacity: .9; }
+  .floracion .centro { fill: var(--txt); opacity: .85; transform-box: fill-box; transform-origin: center; }
+  .floracion[data-activa] .centro { animation: latido 1.6s var(--e-estandar) infinite; }
+  .floracion[data-lista] .petalo { filter: drop-shadow(0 0 6px var(--halo)); }
+  .pasos { display: grid; gap: var(--e2); counter-reset: paso; }
+  .pasos li { display: flex; align-items: center; gap: var(--e3); color: var(--txt-3); transition: color var(--d-normal); list-style: none; }
+  .pasos li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .5; transition: scale var(--d-normal) var(--e-muelle), opacity var(--d-normal), background var(--d-normal); }
+  .pasos li.hecho { color: var(--txt-2); } .pasos li.hecho::before { background: var(--bien); opacity: 1; }
+  .pasos li.ahora { color: var(--txt); font-weight: 550; } .pasos li.ahora::before { background: var(--ac-1); opacity: 1; scale: 1.5; }
+  .zona-soltar { display: grid; place-items: center; gap: var(--e2); padding: var(--e6) var(--e4); text-align: center; border-radius: var(--r-panel); color: var(--txt-2);
+                 border: 1.5px dashed color-mix(in oklab, var(--ac-1) 50%, transparent); transition: background var(--d-rapido), border-color var(--d-rapido), scale var(--d-normal) var(--e-muelle); }
+  .zona-soltar:hover, .zona-soltar.sobre { background: color-mix(in oklab, var(--ac-1) 10%, transparent); border-color: var(--ac-1); scale: 1.01; }
+  .zona-soltar .icono { font-size: 26px; color: var(--ac-1); }
+
+  /* ---------- movimiento compartido (100 % GPU translate3d + opacity; 0 % infinito en reposo) ---------- */
+  @keyframes sube { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.99); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes entra-panel { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.994); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes entra-derecha { from { opacity: 0; transform: translate3d(16px, 0, 0) scale(.994); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes entra-escala { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.965); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes entra-izq { from { opacity: 0; transform: translate3d(-14px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes vista-abajo { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes vista-arriba { from { opacity: 0; transform: translate3d(0, -12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes tit-abajo { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes tit-arriba { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes cab-acc-entra { from { opacity: 0; transform: translate3d(6px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes pop-icono { 0% { transform: scale(.86); } 45% { transform: scale(1.24); } 75% { transform: scale(.95); } 100% { transform: scale(1); } }
+  @keyframes pulso-ok { 0% { box-shadow: 0 0 0 0 var(--halo); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  @keyframes toast-entra { from { opacity: 0; transform: translate3d(24px, 0, 0) scale(.95); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes toast-sale { to { opacity: 0; transform: translate3d(20px, -4px, 0) scale(.95); } }
+  @keyframes sacude { 20% { transform: translate3d(-5px, 0, 0); } 45% { transform: translate3d(5px, 0, 0); } 70% { transform: translate3d(-3px, 0, 0); } 90% { transform: translate3d(2px, 0, 0); } }
+  @keyframes brillo { to { translate: 100%; } }
+  @keyframes latido { 50% { scale: 1.3; opacity: 1; } }
+  @keyframes barra-entra { from { scale: 1 0; } to { scale: 1 1; } }
+
+  /* Transiciones de vista 100 % compositor GPU (0 congelación de snapshot, nítidas e interrumpibles en 144 Hz) */
+  .vista-entra-abajo { animation: vista-abajo calc(320ms * var(--anim)) var(--e-seda) both; will-change: transform, opacity; }
+  .vista-entra-arriba { animation: vista-arriba calc(320ms * var(--anim)) var(--e-seda) both; will-change: transform, opacity; }
+  .tit-entra-abajo { animation: tit-abajo calc(260ms * var(--anim)) var(--e-seda) both; }
+  .tit-entra-arriba { animation: tit-arriba calc(260ms * var(--anim)) var(--e-seda) both; }
+  .cab-entra { animation: cab-acc-entra calc(240ms * var(--anim)) var(--e-seda) both; }
+
+  /* Píldora deslizante reutilizable para sub-pestañas (.subtabs, .menu-tabs) */
+  .pildora-guia { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 10px; opacity: 0; will-change: transform;
+                  background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 24%, var(--s2)), color-mix(in oklab, var(--ac-1) 14%, var(--s2)));
+                  border: 1px solid color-mix(in oklab, var(--ac-1) 52%, transparent);
+                  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 4px 14px -4px color-mix(in oklab, var(--ac-1) 28%, transparent);
+                  transition: transform calc(260ms * var(--anim)) var(--e-seda), width calc(260ms * var(--anim)) var(--e-seda), opacity var(--d-rapido) var(--e-entra); }
+
+  /* Brillo especular interactivo al puntero: 100 % GPU (transform translate3d, 0 repintados por píxel) */
+  .brillo-puntero { position: relative; overflow: hidden; }
+  .brillo-puntero::after { content: ""; position: absolute; left: 0; top: 0; width: 320px; height: 320px; margin: -160px 0 0 -160px;
+                           border-radius: 50%; pointer-events: none; z-index: 2; opacity: 0;
+                           background: radial-gradient(circle, color-mix(in oklab, var(--ac-1) 17%, rgb(255 255 255 / .09)) 0%, transparent 66%);
+                           transform: translate3d(var(--mx, -999px), var(--my, -999px), 0);
+                           will-change: transform, opacity;
+                           transition: opacity calc(220ms * var(--anim)) var(--e-entra); }
+  .brillo-puntero:hover::after { opacity: 1; }
+}
+
+/* F7: «reducir movimiento» de Windows. Las animaciones continuas (latido de la floración, brillo de carga, punto de «procesando», destello del proyecto nuevo) tienen duraciones fijas
+   y no pasaban por --anim: con esta regla paran. Las entradas terminan en su estado final (fill-mode both), nada queda a medias. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@layer utilidades {
+  /* entrada escalonada de un grupo: cada hijo con --k entra un poco después. Se usa UNA vez al abrir una vista, no en cada elemento. */
+  .escalona > *:not(.riel-guia) { animation: sube var(--d-lento) var(--e-seda) both; animation-delay: calc(var(--k, 0) * 26ms * var(--anim)); }
+  .entra-panel { animation: entra-panel calc(300ms * var(--anim)) var(--e-seda) both; }
+  .entra-derecha { animation: entra-derecha calc(320ms * var(--anim)) var(--e-seda) both; }
+  .entra-escala { animation: entra-escala calc(290ms * var(--anim)) var(--e-seda) both; }
+  .pop-icono { animation: pop-icono calc(340ms * var(--anim)) var(--e-rebote) both; }
+  .pulso-ok { animation: pulso-ok calc(520ms * var(--anim)) var(--e-entra) 1; }
+  .fila-flex { display: flex; align-items: center; gap: var(--e3); }
+  .separa { display: flex; justify-content: space-between; align-items: center; gap: var(--e4); }
+  .rejilla-proyectos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--e2); }
+}

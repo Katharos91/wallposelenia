@@ -1,0 +1,51 @@
+{
+  "fondo": "#070716",
+  "acento": "#93a9e4",
+  "acento2": "#e8a876",
+  "claro": "#f2f3f6",
+  "oscuro": "#06070f",
+  "rice": {
+    "panel": "#070716",
+    "fg": "#f2f3f6",
+    "tenue": "#c3c4c9",
+    "ac": "#93a9e4",
+    "ac2": "#e8a876",
+    "ok": "#7cd591",
+    "mal": "#fb8083"
+  },
+  "retro": {
+    "c": "#e8a876",
+    "d": "#b07342",
+    "l": "#f8d7be",
+    "a": "#3e518d",
+    "t": "#06070f",
+    "lcd": "#141521",
+    "tin": "#b6c9fc"
+  },
+  "roles": {
+    "primario": "#93a9e4",
+    "sobre_primario": "#06070f",
+    "contenedor_primario": "#2f374d",
+    "sobre_contenedor_primario": "#dfe4f3",
+    "secundario": "#e8a876",
+    "contenedor_secundario": "#462c18",
+    "superficie": "#070716",
+    "superficie_alta": "#151727",
+    "contorno": "#838595",
+    "contorno_suave": "#454755"
+  },
+  "contraste": {
+    "texto/panel": 13.62,
+    "rol sobre_contenedor/contenedor": 9.31,
+    "rol sobre_primario/primario": 8.65,
+    "texto_tenue/panel": 8.68,
+    "acento/panel": 6.5,
+    "acento2/panel": 7.41,
+    "ok/panel": 8.48,
+    "mal/panel": 6.13,
+    "retro texto/carcasa": 9.85,
+    "retro tinta/pantalla": 11.0,
+    "retro boton/carcasa": 3.72
+  },
+  "origen": "miniatura.jpg"
+}

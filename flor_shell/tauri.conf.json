@@ -1,0 +1,32 @@
+{
+  "productName": "flor_shell",
+  "version": "1.0.0-beta.1",
+  "identifier": "com.flordenoche.shell",
+  "build": {
+    "frontendDist": "./ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: http://flor.localhost http://etq.localhost http://prev.localhost http://vid.localhost http://clip.localhost http://cap.localhost http://mini.localhost http://vista.localhost http://cara.localhost http://ico.localhost",
+        "media-src": "'self' blob: http://flor.localhost http://vid.localhost",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost http://flor.localhost http://etq.localhost http://prev.localhost http://vid.localhost http://clip.localhost http://cap.localhost http://mini.localhost http://vista.localhost http://cara.localhost http://ico.localhost https://open.er-api.com https://api.open-meteo.com https://geocoding-api.open-meteo.com",
+        "frame-src": "http://etq.localhost http://prev.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'"
+      },
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

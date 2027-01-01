@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wallposelenia · avisos</title>
+<link rel="stylesheet" href="cristal.css">
+<script src="comun.js"></script>
+<!-- Notificaciones y OSD «Cristal Nocturno» unificados con Studio y Luma (26-11-2026 — [Gemini — Gemini 4 Neon]). No recibe clics; 0 % animaciones infinitas. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 10px;
+    color: var(--txt); font: 400 var(--fs-md)/1.4 var(--f-texto); -webkit-font-smoothing: antialiased;
+  }
+  .t {
+    --vidrio: 82%; position: relative; overflow: hidden;
+    width: 100%; padding: 11px 14px; border-radius: 15px;
+    display: flex; gap: 11px; align-items: center;
+    background: linear-gradient(155deg,
+      color-mix(in oklab, var(--s2) 86%, transparent),
+      color-mix(in oklab, var(--s0) 92%, transparent));
+    border: 1px solid color-mix(in oklab, var(--ac-1) 26%, rgb(255 255 255 / .15));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 14px 36px -8px rgb(0 0 0 / .62);
+    will-change: transform, opacity; contain: layout style;
+    animation: entra calc(290ms * var(--anim)) var(--e-seda) both;
+  }
+  .t.osd {
+    width: auto; padding: 8px 18px; border-radius: 999px; gap: 8px;
+    font: 620 var(--fs-sm)/1.2 var(--f-titulo); letter-spacing: -.01em;
+    border-color: color-mix(in oklab, var(--ac-1) 34%, rgb(255 255 255 / .18));
+  }
+  .t.sale { animation: sale calc(180ms * var(--anim)) var(--e-sale) forwards; }
+  @keyframes entra { from { opacity: 0; transform: translate3d(0, -12px, 0) scale(.95); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes sale { to { opacity: 0; transform: translate3d(0, -6px, 0) scale(.96); } }
+
+  .av-ico {
+    width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    background: color-mix(in oklab, var(--ac-1) 14%, var(--s3));
+    border: 1px solid color-mix(in oklab, var(--ac-1) 32%, transparent);
+    color: var(--ac-1);
+    animation: pop-icono calc(380ms * var(--anim)) var(--e-rebote) calc(60ms * var(--anim)) both;
+  }
+  .av-ico svg { width: 17px; height: 17px; display: block; }
+  .osd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ac-1); box-shadow: 0 0 8px var(--ac-1); flex: none; }
+
+  .av-body { min-width: 0; flex: 1; }
+  b { display: block; font: 620 13.5px/1.3 var(--f-titulo); color: var(--txt); letter-spacing: -.006em; }
+  p { margin: 2px 0 0; color: var(--txt-2); font-size: 12.2px; line-height: 1.38; white-space: pre-line; }
+
+  /* Barra de tiempo finita (1 sola pasada = ms, nunca infinita) */
+  .av-prog {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, var(--ac-1), var(--ac-2));
+    opacity: .68; transform-origin: left center;
+    animation: av-cuenta var(--av-ms, 5000ms) linear forwards;
+  }
+  @keyframes av-cuenta { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+</style>
+</head>
+<body aria-live="polite">
+<script>
+const inv = Flor.inv;
+let fondo = null;
+const LUMA_SVG = `<svg viewBox="0 0 80 80" aria-hidden="true">
+  <circle cx="40" cy="40" r="35" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2.2"/>
+  <path d="M40 12 C49 12 68 31 68 40 C68 49 49 68 40 68 C31 68 12 49 12 40 C12 31 31 12 40 12 Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.6"/>
+  <rect x="30.5" y="36" width="4.8" height="8.5" rx="2.4" fill="currentColor"/>
+  <rect x="44.7" y="36" width="4.8" height="8.5" rx="2.4" fill="currentColor"/>
+</svg>`;
+async function colores() { await Flor.paleta(); fondo = (await inv('estado_menu').catch(() => [null]))[0]; }
+function pintar([titulo, texto, ms]) {
+  const osd = ms <= 1500, t = document.createElement('div');
+  t.className = 't vidrio' + (osd ? ' osd' : '');
+  if (osd) {
+    const d = document.createElement('span'); d.className = 'osd-dot'; t.append(d);
+  } else {
+    const ic = document.createElement('span'); ic.className = 'av-ico'; ic.innerHTML = LUMA_SVG; t.append(ic);
+  }
+  const c = document.createElement('div'); c.className = 'av-body';
+  const b = document.createElement('b'); b.textContent = titulo; c.append(b);
+  if (texto) { const p = document.createElement('p'); p.textContent = texto; c.append(p); }
+  t.append(c);
+  if (!osd) {
+    const prog = document.createElement('span'); prog.className = 'av-prog';
+    prog.style.setProperty('--av-ms', ms + 'ms');
+    t.append(prog);
+  }
+  if (osd) document.querySelectorAll('.t.osd').forEach((v) => v.remove());
+  document.body.append(t);
+  Flor.cristal(fondo);
+  t.addEventListener('animationend', () => Flor.cristal(fondo), { once: true });
+  while (document.querySelectorAll('.t').length > 3) document.querySelector('.t').remove();
+  setTimeout(() => { t.classList.add('sale'); setTimeout(() => { t.remove(); Flor.cristal(fondo); }, 220); }, ms);
+}
+window.revisar = async () => { await colores(); (await inv('avisos_pendientes')).forEach(pintar); };
+window.revisar();
+</script>
+</body>
+</html>

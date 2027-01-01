@@ -1,0 +1,23 @@
+{
+  "_ayuda": "Cambia solo el texto. El widget elige una por dia (modo \"hora\": una por hora).",
+  "frases": [
+    {
+      "texto": "Un bloque a la vez."
+    },
+    {
+      "texto": "Primero que corra, después que sea bonito."
+    },
+    {
+      "texto": "Lo que se deja empezado hoy cuesta el doble mañana."
+    },
+    {
+      "texto": "Medir antes de creer."
+    },
+    {
+      "texto": "Si no se puede explicar en una línea, todavía no se entendió."
+    },
+    {
+      "texto": "Descansar también es parte del trabajo."
+    }
+  ]
+}

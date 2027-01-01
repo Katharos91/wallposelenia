@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Flor de Noche</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #070a14 url('miniatura.jpg') center/cover no-repeat; }
+  canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  #gl { opacity: 0; transition: opacity 640ms cubic-bezier(.22, 1, .36, 1); will-change: opacity; }
+  #gl.listo { opacity: 1; }
+  #gl.sin-trans { will-change: auto; }
+  #ui { pointer-events: none; }
+  #error { position: fixed; left: 16px; bottom: 16px; max-width: 60ch; padding: 10px 14px; border-radius: 8px;
+    background: rgba(7, 10, 20, 0.85); color: #f1b4ad; font: 13px "Segoe UI", system-ui, sans-serif; }
+
+  /* Animación de entrada del tema: 100 % compositor GPU (solo transform3d + opacity, 0 reflows de texto, seda a 60-144 Hz) */
+  #intro-tema {
+    --ac1: #9bb8ff; --ac2: #d9a0e0;
+    position: fixed; inset: 0; z-index: 20; pointer-events: none; user-select: none;
+    display: grid; place-items: center;
+    opacity: 0; will-change: opacity, transform;
+    animation: intro-velo-entra 680ms cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  #intro-tema.saliendo {
+    animation: intro-velo-sale 920ms cubic-bezier(.4, 0, .2, 1) forwards;
+  }
+  .intro-halo {
+    position: absolute; width: min(860px, 88vw); height: min(340px, 46vh);
+    border-radius: 50%; pointer-events: none; will-change: transform, opacity;
+    background:
+      radial-gradient(ellipse 56% 52% at 50% 50%, color-mix(in srgb, var(--ac1) 24%, transparent) 0%, transparent 72%),
+      radial-gradient(ellipse 68% 62% at 50% 50%, rgba(5, 8, 16, 0.56) 0%, rgba(5, 8, 16, 0.20) 52%, transparent 80%);
+    transform: translate3d(0, 0, 0) scale3d(0.92, 0.92, 1); opacity: 0;
+    animation: intro-halo-in 1150ms cubic-bezier(.22, 1, .36, 1) 40ms forwards;
+  }
+  .intro-caja {
+    position: relative; display: grid; justify-items: center; gap: 14px;
+    padding: 28px 44px; text-align: center; will-change: transform;
+    animation: intro-flote 3200ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .intro-orn {
+    display: flex; align-items: center; gap: 14px;
+    font: 600 11px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.36em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.84);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    opacity: 0; transform: translate3d(0, 10px, 0); will-change: transform, opacity;
+    animation: intro-sube 820ms cubic-bezier(.16, 1, .3, 1) 90ms forwards;
+  }
+  .intro-orn i {
+    display: block; width: clamp(28px, 4.5vw, 62px); height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ac1));
+    transform: scaleX(0); transform-origin: right center; will-change: transform, opacity;
+    animation: intro-raya 920ms cubic-bezier(.16, 1, .3, 1) 140ms forwards;
+  }
+  .intro-orn i:last-child {
+    background: linear-gradient(90deg, var(--ac2), transparent);
+    transform-origin: left center;
+  }
+  .intro-orn .estrella {
+    color: var(--ac1); font-size: 12px; letter-spacing: 0;
+    text-shadow: 0 0 14px var(--ac1);
+  }
+  .intro-titulo {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    font: 600 clamp(38px, 5.4vw, 76px)/1.08 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-shadow:
+      0 6px 28px rgba(0, 0, 0, 0.72),
+      0 0 34px color-mix(in srgb, var(--ac1) 50%, transparent),
+      0 0 64px color-mix(in srgb, var(--ac2) 26%, transparent);
+    will-change: transform;
+    animation: intro-tit-escala 1150ms cubic-bezier(.16, 1, .3, 1) 60ms both;
+  }
+  .intro-titulo .ch {
+    display: inline-block; white-space: pre;
+    opacity: 0; transform: translate3d(0, 16px, 0) scale3d(0.95, 0.95, 1); will-change: transform, opacity;
+    animation: intro-letra 820ms cubic-bezier(.16, 1, .3, 1) calc(120ms + var(--i, 0) * 24ms) forwards;
+  }
+  .intro-linea {
+    position: relative; width: min(260px, 34vw); height: 2px; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--ac1) 35%, var(--ac2) 65%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ac1) 70%, transparent);
+    transform: scaleX(0); opacity: 0; will-change: transform, opacity;
+    animation: intro-linea-in 980ms cubic-bezier(.16, 1, .3, 1) 240ms forwards;
+  }
+  @keyframes intro-velo-entra { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes intro-velo-sale {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+    to   { opacity: 0; transform: translate3d(0, -14px, 0) scale3d(1.018, 1.018, 1); }
+  }
+  @keyframes intro-flote {
+    from { transform: translate3d(0, 6px, 0); }
+    to   { transform: translate3d(0, -6px, 0); }
+  }
+  @keyframes intro-halo-in {
+    from { opacity: 0; transform: translate3d(0, 0, 0) scale3d(0.88, 0.88, 1); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+  }
+  @keyframes intro-sube { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes intro-raya { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 0.92; } }
+  @keyframes intro-tit-escala {
+    from { transform: translate3d(0, 0, 0) scale3d(1.04, 1.04, 1); }
+    to   { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+  }
+  @keyframes intro-letra {
+    from { opacity: 0; transform: translate3d(0, 16px, 0) scale3d(0.95, 0.95, 1); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+  }
+  @keyframes intro-linea-in { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 0.95; } }
+  @media (prefers-reduced-motion: reduce) {
+    #gl { opacity: 1 !important; transition: none !important; }
+    #intro-tema { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ui"></canvas>
+<div id="error" hidden></div>
+
+<script type="module">
+import { Engine } from './engine.js';
+import { SceneLoader } from './scene-loader.js';
+
+const error = document.getElementById('error');
+const params = new URLSearchParams(location.search);
+// WHY: en la vista previa del estudio el motor vive en proyecto/engine/ y la escena en la raíz.
+const base = params.get('base') || '';
+
+const cfgPantallas = await leerPantallas();
+// WHY: pegar_al_escritorio() en Rust estira la ventana al escritorio virtual (p. ej. 3840x1080) en paralelo
+// mientras el HTML carga; si todavía está en 640x480 esperamos brevemente el resize antes de arrancar un
+// motor único descartable. Así montarPantallas() se engancha limpio y activa pausa por monitor tapado.
+function formaCoincide(cfg) {
+  const e = cfg && cfg.escritorio;
+  if (!e || !window.innerHeight) return false;
+  const forma = window.innerWidth / window.innerHeight;
+  return Math.abs(forma - e.w / e.h) / (e.w / e.h) <= 0.02;
+}
+const esperaMultimonitor = window.parent === window && !params.has('pantalla') && cfgPantallas
+  && cfgPantallas.escritorio && Array.isArray(cfgPantallas.pantallas)
+  && cfgPantallas.pantallas.length >= 2 && cfgPantallas.modo !== 'extender';
+
+if (esperaMultimonitor && !formaCoincide(cfgPantallas)) {
+  await new Promise((resolve) => {
+    let listo = false;
+    const fin = () => { if (listo) return; listo = true; window.removeEventListener('resize', alCambiar); clearTimeout(t); resolve(); };
+    const alCambiar = () => { if (formaCoincide(cfgPantallas)) fin(); };
+    window.addEventListener('resize', alCambiar);
+    const t = setTimeout(fin, 650);
+    if (formaCoincide(cfgPantallas)) fin();
+  });
+}
+
+if (!montarPantallas(cfgPantallas)) {
+  if (esperaMultimonitor) {
+    // Si el monitor se conecta o el estirado llega tarde, recargar para montar un motor por pantalla
+    const alEstirar = () => {
+      if (formaCoincide(cfgPantallas)) {
+        window.removeEventListener('resize', alEstirar);
+        location.reload();
+      }
+    };
+    window.addEventListener('resize', alEstirar);
+  }
+  await arrancarMotor();
+}
+
+async function leerPantallas() {
+  try {
+    const r = await fetch(base + 'pantallas.json?t=' + Date.now(), { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Varios monitores: el host estira una sola ventana sobre todo el escritorio y, con un solo lienzo,
+// el arte queda ampliado y partido entre pantallas. Con pantallas.json (lo escribe pantallas.ps1)
+// se monta un motor por monitor, cada uno a su tamaño. modo: duplicar | principal | extender.
+function montarPantallas(cfg) {
+  if (window.parent !== window || params.has('pantalla')) return false;
+  const e = cfg && cfg.escritorio;
+  const lista = Array.isArray(cfg && cfg.pantallas) ? cfg.pantallas : [];
+  if (!e || lista.length < 2 || cfg.modo === 'extender') return false;
+  // WHY: si se desconecta un monitor la ventana cambia de forma y el json queda viejo; mejor el
+  // lienzo único de siempre que motores puestos donde ya no hay pantalla.
+  const forma = window.innerWidth / window.innerHeight;
+  if (Math.abs(forma - e.w / e.h) / (e.w / e.h) > 0.02) return false;
+
+  document.body.replaceChildren();
+  const hijos = [];
+  for (const p of lista) {
+    const animada = cfg.modo !== 'principal' || p.principal;
+    const el = document.createElement(animada ? 'iframe' : 'div');
+    Object.assign(el.style, {
+      position: 'absolute', border: '0',
+      left: `${(p.x - e.x) / e.w * 100}%`, top: `${(p.y - e.y) / e.h * 100}%`,
+      width: `${p.w / e.w * 100}%`, height: `${p.h / e.h * 100}%`,
+    });
+    if (animada) {
+      const url = new URL(location.href);
+      url.searchParams.set('pantalla', String(hijos.length + 1));
+      if (p.principal) url.searchParams.set('principal', '1');
+      el.src = url.href;
+      el.pantalla = p;
+      hijos.push(el);
+    } else {
+      el.style.background = `#070a14 url("${base}original_hd.png") center / cover no-repeat`;
+    }
+    document.body.appendChild(el);
+  }
+
+  // El host solo le habla a esta ventana: se reparte a cada motor. Un motor que aún no arrancó
+  // simplemente no tiene la función todavía.
+  const cadaMotor = (fn) => hijos.forEach((f) => { try { fn(f.contentWindow, f); } catch {} });
+  window.__florMouse = (x, y) => {
+    // x, y llegan en píxeles físicos de toda la ventana; cada motor los quiere en los suyos.
+    const dpr = window.devicePixelRatio || 1;
+    const cx = x / dpr, cy = y / dpr;
+    cadaMotor((w, f) => {
+      const r = f.getBoundingClientRect();
+      w.__florMouse?.((cx - r.left) / r.width * w.innerWidth * dpr, (cy - r.top) / r.height * w.innerHeight * dpr);
+    });
+  };
+  window.__florPause = (v) => cadaMotor((w) => w.__florPause?.(v));
+  window.__florSoloFondo = (v) => cadaMotor((w) => w.__florSoloFondo?.(v));
+  window.livelyCurrentTrack = (j) => cadaMotor((w) => w.livelyCurrentTrack?.(j));
+  window.livelyAudioListener = (b) => cadaMotor((w) => w.livelyAudioListener?.(b));
+  // El modo va por monitor: con __florTapadas([[x, y, ancho, alto]], píxeles físicos) el host dice qué pantallas tienen una ventana
+  // encima; ese motor pasa a 'juego' (se queda en su último cuadro) y los demás siguen en el modo que pida el host.
+  let tapadas = [];
+  const tapada = ({ x, y, w, h }) => tapadas.some(([tx, ty, tw, th]) => x + w / 2 >= tx && x + w / 2 < tx + tw && y + h / 2 >= ty && y + h / 2 < ty + th);
+  window.__florTapadas = (r) => { tapadas = Array.isArray(r) ? r : []; };
+  window.livelyPropertyListener = (n, v) => cadaMotor((w, f) => w.livelyPropertyListener?.(n, n === 'modo' && tapada(f.pantalla) ? 'juego' : v));
+  // Los datos del PC y el audio real el host solo se los da a esta ventana: sin repartirlos, los widgets no los ven.
+  window.__florAudio = (bins) => cadaMotor((w) => w.__florAudio?.(bins));
+  Object.defineProperty(window, '__florEstado', { configurable: true, set: (v) => cadaMotor((w) => { w.__florEstado = v; }) });
+  window.florDeNoche = { estado: () => hijos.map((f) => f.contentWindow.florDeNoche?.estado()) };
+  return true;
+}
+
+function formatearNombreTema(raw) {
+  const s = String(raw || '').trim().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
+  if (!s) return '';
+  return s.split(' ').map((w) => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+}
+
+function coloresTema(tema, engine) {
+  const pal = tema && tema.paleta;
+  const rice = pal && pal.rice;
+  const ac1 = (pal && pal.acento) || (rice && rice.ac);
+  const ac2 = (pal && pal.acento2) || (rice && rice.ac2);
+  if (ac1) return [ac1, ac2 || ac1];
+  // Extraer tono vibrante de la muestra 64x36 que el motor ya calculó
+  const m = engine && engine.muestra && engine.muestra.datos;
+  if (m && m.length >= 16) {
+    let best = [155, 184, 255], bestScore = 0;
+    let sec = [217, 160, 224], secScore = 0;
+    for (let i = 0; i < m.length; i += 4) {
+      const r = m[i], g = m[i + 1], b = m[i + 2];
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const sat = mx ? (mx - mn) / mx : 0;
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (lum < 0.22 || lum > 0.92) continue;
+      const sc = sat * (0.6 + 0.4 * lum);
+      if (sc > bestScore) {
+        bestScore = sc; best = [r, g, b];
+      } else if (sc > secScore && Math.abs(r - best[0]) + Math.abs(g - best[1]) + Math.abs(b - best[2]) > 90) {
+        secScore = sc; sec = [r, g, b];
+      }
+    }
+    const aclarar = ([r, g, b]) => `rgb(${Math.min(255, Math.round(r * 0.8 + 52))}, ${Math.min(255, Math.round(g * 0.8 + 52))}, ${Math.min(255, Math.round(b * 0.8 + 52))})`;
+    return [aclarar(best), aclarar(secScore > 0.12 ? sec : best)];
+  }
+  return ['#9bb8ff', '#d9a0e0'];
+}
+
+function reproducirIntroTema(tema, engine) {
+  if (params.has('base')) return;                                     // no tapar la vista previa del editor
+  if (params.has('pantalla') && !params.has('principal')) return;     // en multi-monitor, solo en el principal
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const titulo = formatearNombreTema((tema && tema.nombre) || (engine && engine.escena && engine.escena.nombre) || '');
+  if (!titulo) return;
+
+  const [ac1, ac2] = coloresTema(tema, engine);
+  const glEl = document.getElementById('gl');
+
+  const wrap = document.createElement('div');
+  wrap.id = 'intro-tema';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.style.setProperty('--ac1', ac1);
+  wrap.style.setProperty('--ac2', ac2);
+
+  const halo = document.createElement('div');
+  halo.className = 'intro-halo';
+
+  const caja = document.createElement('div');
+  caja.className = 'intro-caja';
+
+  const orn = document.createElement('div');
+  orn.className = 'intro-orn';
+  orn.innerHTML = '<i></i><span class="estrella">✦</span><span>Wallposelenia</span><span class="estrella">✦</span><i></i>';
+
+  const h1 = document.createElement('div');
+  h1.className = 'intro-titulo';
+  const chars = [...titulo];
+  const paso = Math.min(24, Math.max(12, Math.round(360 / Math.max(1, chars.length))));
+  chars.forEach((ch, idx) => {
+    const sp = document.createElement('span');
+    sp.className = 'ch';
+    sp.textContent = ch;
+    sp.style.setProperty('--i', String(idx));
+    sp.style.animationDelay = `${120 + idx * paso}ms`;
+    h1.append(sp);
+  });
+
+  const linea = document.createElement('div');
+  linea.className = 'intro-linea';
+
+  caja.append(orn, h1, linea);
+  wrap.append(halo, caja);
+  document.body.append(wrap);
+
+  const limpiar = () => { wrap.remove(); glEl?.classList.add('sin-trans'); };
+  setTimeout(() => {
+    wrap.classList.add('saliendo');
+    wrap.addEventListener('animationend', limpiar, { once: true });
+    setTimeout(limpiar, 1100);
+  }, 2150);
+}
+
+async function arrancarMotor() {
+try {
+  const temaP = !params.has('base')
+    ? fetch(base + '__tema.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    : Promise.resolve(null);
+  const escena = await SceneLoader.load(base + 'escena.json');
+
+  // Widgets propios: la escena puede listar módulos que se cargan antes de arrancar y se
+  // registran con `registrarWidget`. Es la puerta para widgets hechos a mano o generados.
+  // WHY: un módulo roto no debe dejar la wallpaper en negro; se avisa y se sigue sin él.
+  for (const ruta of (Array.isArray(escena.modulos) ? escena.modulos : [])) {
+    try {
+      await import(new URL(base + ruta, location.href).href);
+    } catch (e) {
+      console.error(`Módulo de widget "${ruta}" no cargado:`, e);
+    }
+  }
+
+  // Si se cae el proceso de la tarjeta, el lienzo WebGL queda en blanco para siempre: al volver, se recarga este motor.
+  document.getElementById('gl').addEventListener('webglcontextlost', (e) => e.preventDefault());
+  document.getElementById('gl').addEventListener('webglcontextrestored', () => location.reload());
+  const engine = new Engine(document.getElementById('gl'), document.getElementById('ui'), escena, base);
+  await engine.start();
+  temaP.then((tema) => {
+    requestAnimationFrame(() => reproducirIntroTema(tema, engine));
+  });
+
+  // Cursor en píxeles físicos. El host de escritorio lo envía (detrás de los íconos no llegan
+  // eventos de ratón); en el estudio o un navegador viene de mousemove.
+  window.__florMouse = (x, y) => {
+    engine.mouse = [x / engine.canvasUI.width, y / engine.canvasUI.height];
+  };
+  window.addEventListener('mousemove', (e) => {
+    engine.mouse = [e.clientX / window.innerWidth, e.clientY / window.innerHeight];
+  });
+
+  // El host pausa la animación mientras hay una app en pantalla completa.
+  window.__florPause = (pausar) => engine.pausar(pausar);
+  window.__florSoloFondo = (v) => { engine.soloFondo = !!v; };
+
+  // Canción y audio del sistema: el host los entrega con los nombres de la API de Lively.
+  window.livelyCurrentTrack = (json) => engine.setCancion(json);
+  window.livelyAudioListener = (bins) => engine.setAudio(bins);
+  // Propiedades del fondo (sección Rendimiento y el viento): el host las manda con el nombre de Lively.
+  window.livelyPropertyListener = (nombre, valor) => engine.setPropiedad(nombre, valor);
+
+  // Vista previa del estudio: recibe cambios sin recargar y le devuelve dónde quedó cada widget.
+  // Excluir los iframes multi-monitor (?pantalla=N): su padre es el contenedor del wallpaper, no el estudio.
+  if (window.parent !== window && !params.has('pantalla')) {
+    window.addEventListener('message', async (e) => {
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      if (m.tipo === 'escena') await engine.aplicarEscena(m.escena);
+      else if (m.tipo === 'zona') await engine.setZona(m.id, m.url);
+      else if (m.tipo === 'resaltar') engine.resaltar(m.id);
+      else if (m.tipo === 'huecos') engine.mostrarHuecos = !!m.mostrar;
+    });
+    setInterval(() => {
+      window.parent.postMessage({ tipo: 'widgets', cajas: engine.cajasWidgets || [] }, '*');
+    }, 250);
+    // WHY (2026-09-25): el estudio abierto y quieto tenía la gráfica integrada al 97 % dibujando la vista
+    // previa sin que nadie la mirara. A los 20 s sin tocarla (ni cambios del estudio ni el ratón encima)
+    // se queda quieta en su último cuadro; cualquier cambio o movimiento la despierta.
+    let tocada = performance.now();
+    const despertar = () => { tocada = performance.now(); engine.pausar(false); };
+    window.addEventListener('message', despertar);
+    window.addEventListener('mousemove', despertar);
+    setInterval(() => { if (performance.now() - tocada > 20000) engine.pausar(true); }, 1000);
+    window.parent.postMessage({ tipo: 'listo', estado: engine.getStatus() }, '*');
+  }
+
+  window.florDeNoche = { estado: () => engine.getStatus(), engine };
+} catch (err) {
+  console.error(err);
+  error.textContent = 'No se pudo mostrar el wallpaper: ' + err.message;
+  error.hidden = false;
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* Cristal unificado con el sistema de diseño del Studio (sistema.css, 24-11-2026 — [Gemini — Gemini 4 Neon]).
+   Comparte exactamente los mismos tokens oklab, tipografía, radios, curvas de movimiento y accesibilidad que studio.html y etiquetas.html,
+   adaptados a superficies translúcidas sobre Acrylic (menú) o sobre la miniatura desenfocada del fondo (barra y avisos).
+   Resuelve el aspecto gris neutro sobre Acrylic tiñendo el vidrio con --base y un halo atmosférico suave de --ac-1/--ac-2 en oklab. */
+:root {
+  color-scheme: dark;
+  /* entradas dinámicas escritas por comun.js (Flor.paleta) */
+  --base: var(--panel, #10141f);
+  --txt: var(--fg, #f2f4f8);
+  --ac-1: var(--ac, #9bb8ff);
+  --ac-2: var(--ac2, #d9a0e0);
+  --bien: var(--ok, #9ff0c0);
+  --mal-c: var(--mal, #ffb0b8);
+  /* superficies oklab (misma fórmula que sistema.css) */
+  --s0: color-mix(in oklab, var(--base) 82%, #000);
+  --s1: color-mix(in oklab, var(--base) 94%, #fff);
+  --s2: color-mix(in oklab, var(--base) 88%, #fff);
+  --s3: color-mix(in oklab, var(--base) 80%, #fff);
+  --vidrio-tinte: color-mix(in oklab, var(--base) 90%, var(--ac-1));
+  --linea: color-mix(in oklab, var(--txt) 11%, transparent);
+  --linea-fuerte: color-mix(in oklab, var(--txt) 22%, transparent);
+  --txt-2: color-mix(in oklab, var(--txt) 76%, var(--base));
+  --txt-3: color-mix(in oklab, var(--txt) 64%, var(--base));        /* contraste >= 4,5:1 igual que F7 */
+  --sobre-ac: color-mix(in oklab, var(--base) 86%, #000);
+  --halo: color-mix(in oklab, var(--ac-1) 38%, transparent);
+  /* tipografía del sistema (igual que sistema.css) */
+  --f-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-iconos: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px;
+  /* espaciado y radios unificados con sistema.css */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
+  --r-control: 10px; --r-tarjeta: 16px; --r-panel: 24px; --r-pastilla: 999px;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / .28);
+  --sombra-2: 0 8px 22px rgb(0 0 0 / .32);
+  --sombra-3: 0 22px 56px rgb(0 0 0 / .48);
+  /* movimiento elegante y fino unificado con sistema.css (06-12-2026 — [Gemini — Gemini 4 Neon (High)]) */
+  --anim: 1;
+  --vidrio: 68%;
+  --d-instante: calc(95ms * var(--anim));
+  --d-rapido: calc(170ms * var(--anim));
+  --d-normal: calc(280ms * var(--anim));
+  --d-lento: calc(420ms * var(--anim));
+  --e-entra: cubic-bezier(.22, 1, .36, 1);
+  --e-seda: cubic-bezier(.16, 1, .3, 1);
+  --e-sale: cubic-bezier(.4, 0, 1, 1);
+  --e-estandar: cubic-bezier(.25, .8, .25, 1);
+  --e-muelle: linear(0, .012, .048 2.6%, .18 6.5%, .55 14%, .83 22%, .96 31%, 1.018 41%, 1.03 48%, 1.022 57%, 1.006 70%, 1.001 84%, 1);
+  --e-rebote: linear(0, .018, .072 2.8%, .24 6.6%, .64 14%, .91 22%, 1.03 31%, 1.058 40%, 1.038 52%, 1.009 68%, 1.001 84%, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:is(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--ac-1); outline-offset: 2px; }
+:is(button, input, select, textarea) { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--txt) 22%, transparent); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--txt) 38%, transparent); }
+
+/* Superficie de cristal teñida con la atmósfera del Studio (mismo halo radial arriba-derecha que studio.html) */
+.vidrio {
+  position: relative; isolation: isolate;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--vidrio-tinte) var(--vidrio), transparent),
+                                      color-mix(in oklab, var(--s0) calc(var(--vidrio) + 8%), transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -1px 0 rgb(255 255 255 / .05), var(--sombra-2);
+}
+.vidrio::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(115% 75% at 88% -12%, color-mix(in oklab, var(--ac-1) 20%, transparent), transparent 58%),
+              radial-gradient(95% 65% at 8% 112%, color-mix(in oklab, var(--ac-2) 13%, transparent), transparent 56%),
+              radial-gradient(130% 60% at 15% -25%, rgb(255 255 255 / .12), transparent 52%);
+}
+.vidrio::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(150deg, rgb(255 255 255 / .34), rgb(255 255 255 / .08) 36%, rgb(255 255 255 / .04) 64%,
+                                      color-mix(in oklab, var(--ac-1) 52%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+/* Con la miniatura desenfocada del fondo detrás (barra y avisos, comun.js Flor.cristal): 0 coste por cuadro */
+.vidrio:has(> .tras) { background: none; overflow: hidden; }
+.vidrio > .tras {
+  position: absolute; inset: -24px; z-index: -2; pointer-events: none; background-repeat: no-repeat;
+  filter: blur(14px) saturate(1.45) brightness(.84);
+}
+.vidrio:has(> .tras)::before {
+  background: radial-gradient(115% 75% at 88% -12%, color-mix(in oklab, var(--ac-1) 20%, transparent), transparent 58%),
+              radial-gradient(95% 65% at 8% 112%, color-mix(in oklab, var(--ac-2) 12%, transparent), transparent 56%),
+              linear-gradient(160deg, color-mix(in oklab, var(--vidrio-tinte) var(--vidrio), transparent),
+                                      color-mix(in oklab, var(--s0) calc(var(--vidrio) + 8%), transparent));
+}
+
+/* Gota de cristal: equivalente translúcido de .boton / .panel de sistema.css */
+.gota {
+  background: color-mix(in oklab, var(--s2) 56%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px var(--linea);
+  transition: background var(--d-rapido) var(--e-estandar), box-shadow var(--d-rapido) var(--e-estandar),
+              transform var(--d-instante) var(--e-estandar), color var(--d-rapido) var(--e-estandar);
+}
+.gota:hover {
+  background: color-mix(in oklab, var(--s3) 68%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px var(--linea-fuerte);
+}
+button.gota:active { transform: scale(.97); }
+.gota[aria-pressed="true"], .gota.sel {
+  background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 84%, #fff), var(--ac-1));
+  color: var(--sobre-ac);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), 0 6px 18px -6px var(--halo);
+}
+.gota[aria-pressed="true"]:hover, .gota.sel:hover {
+  background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 76%, #fff), color-mix(in oklab, var(--ac-1) 94%, #fff));
+}
+
+/* Deslizador idéntico a sistema.css (pista fina con relleno --v y perilla con rebote --e-muelle) */
+.deslizador {
+  --v: 50%; -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer;
+}
+.deslizador::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--ac-1) var(--v), color-mix(in oklab, var(--txt) 18%, transparent) var(--v));
+}
+.deslizador::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+  background: var(--txt); border: 3px solid var(--ac-1); box-shadow: var(--sombra-1);
+  transition: scale var(--d-rapido) var(--e-muelle);
+}
+.deslizador:hover::-webkit-slider-thumb { scale: 1.18; }
+.deslizador:active::-webkit-slider-thumb { scale: .92; }
+.deslizador:disabled { opacity: .4; cursor: default; }
+
+/* Tecla de atajo (idéntica a .tecla de etiquetas.html) */
+.tecla {
+  display: inline-grid; place-items: center; min-width: 20px; height: 19px; padding: 0 5px;
+  border-radius: 6px; background: color-mix(in oklab, var(--s3) 78%, transparent);
+  border: 1px solid var(--linea-fuerte); font: 600 11px/1 var(--f-texto); color: var(--txt-2);
+}
+
+/* Entrada escalonada y micro-gestos (misma curva sedosa que sistema.css) */
+@keyframes sube { from { opacity: 0; transform: translateY(8px) scale(.994); } to { opacity: 1; transform: none; } }
+@keyframes pill-entra { from { opacity: 0; transform: scale(.9) translateY(-2px); } to { opacity: 1; transform: none; } }
+@keyframes pop-icono { 0% { transform: scale(.86); } 45% { transform: scale(1.24); } 75% { transform: scale(.94); } 100% { transform: scale(1); } }
+.entra .escalon {
+  animation: sube var(--d-normal) var(--e-seda) both;
+  animation-delay: calc(var(--k, 0) * 18ms * var(--anim));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --anim: 0; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important; transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,10 @@
+# Fragmento para config.yaml de GlazeWM v3 (NO aplicado): bordes de ventana con la paleta.
+window_effects:
+  focused_window:
+    border:
+      enabled: true
+      color: '#93a9e4'
+  other_windows:
+    border:
+      enabled: true
+      color: '#070716'

@@ -1,0 +1,38 @@
+# Rust / Cargo build artifacts
+/target/
+target/
+Cargo.lock
+
+# Respaldos locales y snapshots de desarrollo
+*.antes-*
+*.antes
+*.bak
+*.parche-*
+*.retirado-*
+*.sustituido-*
+/respaldos/
+/_mascotas_archivo/
+/diseno/
+/ESTADO_*.md
+/COORD_*.md
+/PLAN_*.md
+/RESUMEN_*.md
+miniaturas_creadas*.txt
+paleta_creada*.txt
+vista_previa_*.jpg
+hook.cache.json
+
+# Instalador temporal y archivos pesados de prueba
+/instalador/stage/
+/instalador/tools/
+/instalador/arte/LICENSE_nsis.txt
+/instalador/dist/_archivo_pruebas/
+/instalador/dist/*.exe
+/instalador/dist/*.mp4
+
+# Python / OS / IDE
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallposelenia · captura</title>
+<link rel="stylesheet" href="sistema.css">
+<script src="comun.js"></script>
+<!-- Selector interactivo de región y cuentagotas de color (24-11-2026 — [Gemini — Gemini 4 Neon]). -->
+<style>
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; user-select: none; cursor: crosshair; }
+  #lienzo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #velo { position: fixed; inset: 0; background: rgb(0 0 0 / .42); pointer-events: none; transition: opacity var(--d-rapido) var(--e-entra); }
+  body.con-sel #velo, body.modo-color #velo { opacity: 0; }
+
+  /* Barra superior flotante */
+  .barra-cap {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 30;
+    display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: var(--r-pastilla);
+    background: color-mix(in oklab, var(--s1) 92%, transparent); backdrop-filter: blur(14px);
+    border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-3); cursor: default;
+    animation: cap-entra calc(280ms * var(--anim)) cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes cap-entra { from { opacity: 0; transform: translate(-50%, -14px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+  .barra-cap .sep { width: 1px; height: 18px; background: var(--linea-fuerte); margin: 0 2px; }
+  .barra-cap .boton { border-radius: var(--r-pastilla); min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
+  .barra-cap .boton[aria-pressed="true"] {
+    background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 84%, #fff), var(--ac-1));
+    color: var(--sobre-ac); border-color: transparent;
+  }
+
+  /* Rectángulo de selección con sombra exterior que oscurece el resto */
+  #sel {
+    position: fixed; z-index: 10; pointer-events: none; display: none;
+    border: 2px solid var(--ac-1); border-radius: 4px;
+    box-shadow: 0 0 0 99999px rgb(0 0 0 / .46), 0 0 24px -4px var(--halo);
+  }
+  #sel::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45);
+  }
+  #dim {
+    position: fixed; z-index: 20; display: none; pointer-events: none;
+    padding: 3px 9px; border-radius: var(--r-pastilla); font: 600 11.5px/1.2 "Cascadia Mono", Consolas, monospace;
+    background: color-mix(in oklab, var(--s0) 90%, transparent); border: 1px solid var(--linea-fuerte);
+    color: var(--txt); box-shadow: var(--sombra-2);
+  }
+
+  /* Barra de acciones tras soltar la selección */
+  #acciones {
+    position: fixed; z-index: 25; display: none; align-items: center; gap: 6px; padding: 6px;
+    border-radius: var(--r-tarjeta); background: color-mix(in oklab, var(--s1) 94%, transparent);
+    backdrop-filter: blur(12px); border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-3); cursor: default;
+    animation: sube calc(220ms * var(--anim)) cubic-bezier(.16, 1, .3, 1) both;
+  }
+  #acciones.visible { display: flex; }
+
+  /* Lupa cuentagotas */
+  #lupa {
+    position: fixed; z-index: 25; display: none; pointer-events: none;
+    padding: 8px; border-radius: var(--r-tarjeta); background: color-mix(in oklab, var(--s1) 94%, transparent);
+    border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-3);
+    grid-template-columns: auto 1fr; gap: 10px; align-items: center;
+  }
+  body.modo-color #lupa.activa { display: grid; }
+  #lupa-cv { width: 99px; height: 99px; border-radius: 10px; border: 1px solid var(--linea-fuerte); image-rendering: pixelated; display: block; }
+  .lupa-info { display: grid; gap: 4px; min-width: 112px; }
+  .lupa-muestra { width: 100%; height: 26px; border-radius: 8px; border: 1px solid var(--linea-fuerte); }
+  .lupa-hex { font: 700 14px/1.2 "Cascadia Mono", Consolas, monospace; color: var(--txt); }
+  .lupa-rgb { font: 500 11px/1.2 "Cascadia Mono", Consolas, monospace; color: var(--txt-2); }
+  .lupa-tip { font-size: 11px; color: var(--txt-3); }
+
+  .ayuda-cap {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: none;
+    padding: 5px 14px; border-radius: var(--r-pastilla); font-size: var(--fs-xs); color: var(--txt-2);
+    background: color-mix(in oklab, var(--s0) 86%, transparent); border: 1px solid var(--linea);
+  }
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="velo"></div>
+<div id="sel"></div>
+<div id="dim"></div>
+
+<div class="barra-cap" id="barra">
+  <button class="boton" id="b-region" aria-pressed="true"><span class="icono">&#xE7EF;</span>Región</button>
+  <button class="boton" id="b-color" aria-pressed="false"><span class="icono">&#xEF3C;</span>Cuentagotas</button>
+  <span class="sep"></span>
+  <button class="boton" id="b-completa"><span class="icono">&#xE740;</span>Pantalla completa</button>
+  <button class="boton fantasma" id="b-cancelar" title="Esc"><span class="icono">&#xE711;</span>Cancelar</button>
+</div>
+
+<div id="acciones">
+  <button class="boton primario chico" id="a-guardar"><span class="icono">&#xE74E;</span>Guardar y copiar</button>
+  <button class="boton chico" id="a-copiar"><span class="icono">&#xE8C8;</span>Solo copiar</button>
+  <button class="boton chico" id="a-ocr" title="Extraer texto con OCR de Windows (T)"><span class="icono">&#xE8C1;</span>Texto (OCR)</button>
+  <button class="boton chico" id="a-fondo"><span class="icono">&#xE8B9;</span>Crear fondo</button>
+  <button class="boton fantasma chico" id="a-repetir">Repetir</button>
+</div>
+
+<div id="lupa">
+  <canvas id="lupa-cv" width="99" height="99"></canvas>
+  <div class="lupa-info">
+    <div class="lupa-muestra" id="lupa-muestra"></div>
+    <div class="lupa-hex" id="lupa-hex">#000000</div>
+    <div class="lupa-rgb" id="lupa-rgb">rgb(0, 0, 0)</div>
+    <div class="lupa-tip">Clic copia · Esc cancela</div>
+  </div>
+</div>
+
+<div class="ayuda-cap" id="ayuda">Arrastra para elegir una región · Enter guarda y copia · Esc cancela</div>
+
+<script>
+const inv = Flor.inv, $ = (i) => document.getElementById(i);
+const cv = $('lienzo'), ctx = cv.getContext('2d', { willReadFrequently: true });
+const lcv = $('lupa-cv'), lctx = lcv.getContext('2d');
+let modo = 'region', imgW = 1920, imgH = 1080, arrastrando = false, x0 = 0, y0 = 0, rect = null, ultimoHex = '#000000', listo = false;
+
+function ponModo(m) {
+  modo = m;
+  $('b-region').setAttribute('aria-pressed', m === 'region');
+  $('b-color').setAttribute('aria-pressed', m === 'color');
+  document.body.classList.toggle('modo-color', m === 'color');
+  limpiarSel();
+  $('ayuda').textContent = m === 'color'
+    ? 'Mueve el cursor y haz clic para copiar el #HEX · Esc cancela'
+    : 'Arrastra una región · Enter guarda · T extrae texto (OCR) · P crea fondo · Esc cancela';
+}
+
+function limpiarSel() {
+  rect = null; arrastrando = false;
+  document.body.classList.remove('con-sel');
+  $('sel').style.display = 'none';
+  $('dim').style.display = 'none';
+  $('acciones').classList.remove('visible');
+}
+
+function aImg(cx, cy) {
+  return [
+    Math.max(0, Math.min(imgW, Math.round(cx * imgW / window.innerWidth))),
+    Math.max(0, Math.min(imgH, Math.round(cy * imgH / window.innerHeight))),
+  ];
+}
+
+function pintaSel(x1, y1, x2, y2) {
+  const lx = Math.min(x1, x2), ly = Math.min(y1, y2), lw = Math.abs(x2 - x1), lh = Math.abs(y2 - y1);
+  if (lw < 4 || lh < 4) return;
+  document.body.classList.add('con-sel');
+  const s = $('sel'); s.style.display = 'block'; s.style.left = lx + 'px'; s.style.top = ly + 'px'; s.style.width = lw + 'px'; s.style.height = lh + 'px';
+  const [ix1, iy1] = aImg(lx, ly), [ix2, iy2] = aImg(lx + lw, ly + lh);
+  rect = { x: ix1, y: iy1, w: Math.max(1, ix2 - ix1), h: Math.max(1, iy2 - iy1), lx, ly, lw, lh };
+  const d = $('dim'); d.style.display = 'block'; d.textContent = `${rect.w} × ${rect.h} px`;
+  d.style.left = Math.min(window.innerWidth - 110, Math.max(8, lx)) + 'px';
+  d.style.top = (ly > 34 ? ly - 28 : ly + 8) + 'px';
+}
+
+function colocaAcciones() {
+  if (!rect) return;
+  const ac = $('acciones'); ac.classList.add('visible');
+  const aw = ac.offsetWidth || 380, ah = ac.offsetHeight || 44;
+  const left = Math.max(12, Math.min(window.innerWidth - aw - 12, rect.lx + rect.lw - aw));
+  const top = rect.ly + rect.lh + ah + 16 < window.innerHeight ? rect.ly + rect.lh + 10 : Math.max(66, rect.ly - ah - 10);
+  ac.style.left = left + 'px'; ac.style.top = top + 'px';
+}
+
+function actualizaLupa(cx, cy) {
+  if (!listo || modo !== 'color') return;
+  const [ix, iy] = aImg(cx, cy);
+  const px = Math.max(0, Math.min(imgW - 1, ix)), py = Math.max(0, Math.min(imgH - 1, iy));
+  const data = ctx.getImageData(px, py, 1, 1).data;
+  const hex = '#' + [data[0], data[1], data[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  ultimoHex = hex;
+  $('lupa-muestra').style.background = hex;
+  $('lupa-hex').textContent = hex;
+  $('lupa-rgb').textContent = `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = '#000'; lctx.fillRect(0, 0, 99, 99);
+  lctx.drawImage(cv, px - 5, py - 5, 11, 11, 0, 0, 99, 99);
+  lctx.strokeStyle = 'rgba(255,255,255,0.22)'; lctx.lineWidth = 1;
+  for (let i = 1; i < 11; i++) {
+    lctx.beginPath(); lctx.moveTo(i * 9, 0); lctx.lineTo(i * 9, 99); lctx.stroke();
+    lctx.beginPath(); lctx.moveTo(0, i * 9); lctx.lineTo(99, i * 9); lctx.stroke();
+  }
+  lctx.strokeStyle = '#ffffff'; lctx.lineWidth = 2; lctx.strokeRect(45, 45, 9, 9);
+  lctx.strokeStyle = '#000000'; lctx.lineWidth = 1; lctx.strokeRect(44, 44, 11, 11);
+  const lp = $('lupa'); lp.classList.add('activa');
+  const lw = lp.offsetWidth || 240, lh = lp.offsetHeight || 118;
+  const lx = cx + 22 + lw < window.innerWidth ? cx + 22 : cx - lw - 22;
+  const ly = cy + 22 + lh < window.innerHeight ? cy + 22 : cy - lh - 22;
+  lp.style.left = Math.max(8, lx) + 'px'; lp.style.top = Math.max(66, ly) + 'px';
+}
+
+async function enviarRecorte(guardar, usarEnCrear) {
+  if (!rect) return;
+  await inv('captura_recortar', { x: rect.x, y: rect.y, w: rect.w, h: rect.h, guardar, usarEnCrear });
+}
+async function enviarOcr() {
+  if (!rect) return;
+  $('a-ocr').disabled = true;
+  await inv('captura_ocr', { x: rect.x, y: rect.y, w: rect.w, h: rect.h });
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || e.target.closest('#barra, #acciones')) return;
+  if (modo === 'color') {
+    actualizaLupa(e.clientX, e.clientY);
+    inv('captura_copiar_color', { hex: ultimoHex });
+    return;
+  }
+  limpiarSel();
+  arrastrando = true; x0 = e.clientX; y0 = e.clientY;
+});
+document.addEventListener('pointermove', (e) => {
+  if (modo === 'color') { actualizaLupa(e.clientX, e.clientY); return; }
+  if (!arrastrando) return;
+  pintaSel(x0, y0, e.clientX, e.clientY);
+});
+document.addEventListener('pointerup', (e) => {
+  if (!arrastrando) return;
+  arrastrando = false;
+  pintaSel(x0, y0, e.clientX, e.clientY);
+  if (rect && rect.lw >= 6 && rect.lh >= 6) {
+    if (e.ctrlKey) enviarRecorte(true, false);
+    else colocaAcciones();
+  } else limpiarSel();
+});
+document.addEventListener('contextmenu', (e) => { e.preventDefault(); inv('captura_cerrar'); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') inv('captura_cerrar');
+  else if (e.key === 'Enter' && rect) enviarRecorte(true, false);
+  else if ((e.key === 't' || e.key === 'T') && rect) enviarOcr();
+  else if ((e.key === 'p' || e.key === 'P') && rect) enviarRecorte(true, true);
+  else if (e.key === 'c' || e.key === 'C') ponModo(modo === 'color' ? 'region' : 'color');
+});
+
+$('b-region').onclick = () => ponModo('region');
+$('b-color').onclick = () => ponModo('color');
+$('b-completa').onclick = () => inv('captura_recortar', { x: 0, y: 0, w: imgW, h: imgH, guardar: true, usarEnCrear: false });
+$('b-cancelar').onclick = () => inv('captura_cerrar');
+$('a-guardar').onclick = () => enviarRecorte(true, false);
+$('a-copiar').onclick = () => enviarRecorte(false, false);
+$('a-ocr').onclick = () => enviarOcr();
+$('a-fondo').onclick = () => enviarRecorte(true, true);
+$('a-repetir').onclick = () => limpiarSel();
+
+(async () => {
+  await Flor.paleta();
+  const info = await inv('captura_info').catch(() => ({ modo: 'region', w: 1920, h: 1080 }));
+  ponModo(info.modo === 'color' ? 'color' : 'region');
+  const im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = () => {
+    imgW = im.naturalWidth || info.w; imgH = im.naturalHeight || info.h;
+    cv.width = imgW; cv.height = imgH;
+    ctx.drawImage(im, 0, 0);
+    listo = true;
+  };
+  im.src = 'http://cap.localhost/ultima.png?' + Date.now();
+})();
+</script>
+</body>
+</html>

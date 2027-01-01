@@ -1,0 +1,12 @@
+/* Firefox / Zen Browser userChrome.css — ptrp (miniatura.jpg) */
+:root {
+  --toolbar-bgcolor: #070716 !important;
+  --lwt-accent-color: #06070f !important;
+  --toolbar-color: #f2f3f6 !important;
+  --toolbar-field-background-color: #06070f !important;
+  --toolbar-field-color: #f2f3f6 !important;
+  --toolbar-field-focus-border-color: #93a9e4 !important;
+  --tab-selected-bgcolor: #151727 !important;
+  --lwt-tab-line-color: #93a9e4 !important;
+  --zen-primary-color: #93a9e4 !important;
+}

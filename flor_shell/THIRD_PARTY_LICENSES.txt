@@ -1,0 +1,17 @@
+Wallposelenia Studio — Avisos y Licencias de Terceros
+=====================================================
+
+Wallposelenia Studio utiliza los siguientes proyectos de código abierto.
+Cada componente conserva su propia licencia y derechos de autor:
+
+1. Tauri (https://tauri.app) — MIT / Apache-2.0
+2. Rust Standard Library & Cargo crates:
+   - serde / serde_json — MIT / Apache-2.0
+   - windows-rs (Microsoft) — MIT / Apache-2.0
+   - png (image-rs) — MIT / Apache-2.0
+3. Microsoft Edge WebView2 Runtime — Microsoft Software License Terms
+4. NSIS (Nullsoft Scriptable Install System, usado para generar el instalador) — zlib/libpng license
+
+Herramientas opcionales externas (invocadas solo si el usuario las tiene instaladas):
+- FFmpeg (https://ffmpeg.org) — LGPL / GPL según compilación instalada por el usuario
+- Python / Pillow (si el usuario instala el paquete de herramientas/IA) — PSF / HPND

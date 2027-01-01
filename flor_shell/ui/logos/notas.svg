@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg_not" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c101b"/>
+      <stop offset="52%" stop-color="#10141f"/>
+      <stop offset="100%" stop-color="#191e30"/>
+    </linearGradient>
+    <radialGradient id="amb_not" cx="50%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#9bb8ff" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#d9a0e0" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#10141f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim_not" x1="0" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#9bb8ff" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#d9a0e0" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="glass_not" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#f2f4f8" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ac_not" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8"/>
+      <stop offset="32%" stop-color="#9bb8ff"/>
+      <stop offset="100%" stop-color="#d9a0e0"/>
+    </linearGradient>
+    <linearGradient id="ac2_not" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d9a0e0"/>
+      <stop offset="100%" stop-color="#9bb8ff"/>
+    </linearGradient>
+    <clipPath id="sq_not"><rect x="24" y="24" width="464" height="464" rx="112"/></clipPath>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg_not)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#amb_not)"/>
+  <path d="M 136 28 H 376 C 436 28 484 76 484 136 V 192 C 390 232 122 232 28 192 V 136 C 28 76 76 28 136 28 Z" fill="url(#glass_not)"/>
+  <g clip-path="url(#sq_not)">
+    <g transform="translate(256,256)" opacity="0.09"><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(0)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(45)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(90)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(135)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(180)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(225)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(270)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(315)" fill="#d9a0e0"/></g>
+    <rect x="120" y="92" width="244" height="316" rx="34" fill="#131827" fill-opacity="0.94" stroke="url(#ac_not)" stroke-width="5"/>
+    <rect x="162" y="152" width="144" height="18" rx="9" fill="#f2f4f8" fill-opacity="0.92"/>
+    <rect x="162" y="198" width="160" height="14" rx="7" fill="#d9a0e0" fill-opacity="0.80"/>
+    <rect x="162" y="240" width="118" height="14" rx="7" fill="#9bb8ff" fill-opacity="0.65"/>
+    <rect x="162" y="282" width="96" height="14" rx="7" fill="#9bb8ff" fill-opacity="0.42"/>
+    <circle cx="352" cy="348" r="64" fill="#10141f" stroke="url(#ac_not)" stroke-width="5"/>
+    <path d="M 324 348 L 344 368 L 382 326" fill="none" stroke="#9ff0c0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 386.0 106.0 L 391.0 119.0 L 404.0 124.0 L 391.0 129.0 L 386.0 142.0 L 381.0 129.0 L 368.0 124.0 L 381.0 119.0 Z" fill="#d9a0e0" opacity="0.9"/>
+  </g>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#rim_not)" stroke-width="4.5"/>
+</svg>

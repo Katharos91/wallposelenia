@@ -1,0 +1,23 @@
+{
+  "name": "Flor de Noche",
+  "background": "#06070f",
+  "foreground": "#f2f3f6",
+  "cursorColor": "#93a9e4",
+  "selectionBackground": "#070716",
+  "black": "#06070f",
+  "white": "#f2f3f6",
+  "brightBlack": "#595a60",
+  "brightWhite": "#ffffff",
+  "red": "#f49191",
+  "green": "#7fc581",
+  "yellow": "#c9b04f",
+  "blue": "#7cb4fc",
+  "purple": "#d398e0",
+  "cyan": "#31c7d5",
+  "brightRed": "#f6a7a7",
+  "brightGreen": "#99d19a",
+  "brightYellow": "#d4c072",
+  "brightBlue": "#96c3fd",
+  "brightPurple": "#dcade6",
+  "brightCyan": "#5ad2dd"
+}

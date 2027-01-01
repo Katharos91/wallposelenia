@@ -1,0 +1,26 @@
+/* Snippet de paleta generado por ptrp (miniatura.jpg) */
+.theme-dark, .theme-light {
+  color-scheme: dark;
+  --background-primary: #06070f;
+  --background-primary-alt: #070716;
+  --background-secondary: #070716;
+  --background-secondary-alt: #151727;
+  --titlebar-background: #06070f;
+  --titlebar-background-focused: #070716;
+  --ribbon-background: #06070f;
+  --tab-container-background: #06070f;
+  --tab-background-active: #070716;
+  --prompt-background: #070716;
+  --background-modifier-hover: color-mix(in oklab, #f2f3f6 10%, transparent);
+  --background-modifier-border: color-mix(in oklab, #f2f3f6 14%, transparent);
+  --text-normal: #f2f3f6;
+  --text-muted: #c3c4c9;
+  --text-faint: color-mix(in oklab, #c3c4c9 70%, #070716);
+  --text-accent: #93a9e4;
+  --text-accent-hover: #e8a876;
+  --color-accent: #93a9e4;
+  --interactive-accent: #93a9e4;
+  --interactive-accent-hover: #a3b6e8;
+  --text-on-accent: #06070f;
+  --text-selection: color-mix(in oklab, #93a9e4 28%, transparent);
+}

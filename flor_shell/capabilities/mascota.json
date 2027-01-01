@@ -1,0 +1,1 @@
+{ "identifier": "mascota", "description": "Mascota del escritorio: puede arrastrarse a si misma y recibir eventos", "windows": ["mascota"], "permissions": ["core:default", "core:window:allow-start-dragging"] }

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg_bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c101b"/>
+      <stop offset="52%" stop-color="#10141f"/>
+      <stop offset="100%" stop-color="#191e30"/>
+    </linearGradient>
+    <radialGradient id="amb_bar" cx="50%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#9bb8ff" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#d9a0e0" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#10141f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim_bar" x1="0" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#9bb8ff" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#d9a0e0" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="glass_bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#f2f4f8" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ac_bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8"/>
+      <stop offset="32%" stop-color="#9bb8ff"/>
+      <stop offset="100%" stop-color="#d9a0e0"/>
+    </linearGradient>
+    <linearGradient id="ac2_bar" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d9a0e0"/>
+      <stop offset="100%" stop-color="#9bb8ff"/>
+    </linearGradient>
+    <clipPath id="sq_bar"><rect x="24" y="24" width="464" height="464" rx="112"/></clipPath>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg_bar)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#amb_bar)"/>
+  <path d="M 136 28 H 376 C 436 28 484 76 484 136 V 192 C 390 232 122 232 28 192 V 136 C 28 76 76 28 136 28 Z" fill="url(#glass_bar)"/>
+  <g clip-path="url(#sq_bar)">
+    <g transform="translate(256,256)" opacity="0.09"><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(0)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(45)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(90)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(135)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(180)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(225)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(270)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(315)" fill="#d9a0e0"/></g>
+    <g transform="translate(256,248)"><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(0)" fill="#9bb8ff" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(90)" fill="#9bb8ff" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(180)" fill="#9bb8ff" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(270)" fill="#9bb8ff" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(45)" fill="#d9a0e0" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(135)" fill="#d9a0e0" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(225)" fill="#d9a0e0" fill-opacity="0.92"/><ellipse cx="0" cy="-76" rx="28" ry="68" transform="rotate(315)" fill="#d9a0e0" fill-opacity="0.92"/><circle cx="0" cy="0" r="28" fill="#f2f4f8"/></g>
+    <rect x="62" y="246" width="388" height="122" rx="61" fill="#10141f" fill-opacity="0.94" stroke="url(#ac_bar)" stroke-width="5.5"/>
+    <rect x="70" y="254" width="372" height="50" rx="25" fill="#f2f4f8" fill-opacity="0.09"/>
+    <circle cx="122" cy="307" r="15" fill="#9bb8ff"/>
+    <rect x="174" y="291" width="32" height="32" rx="9" fill="#f2f4f8" fill-opacity="0.88"/>
+    <rect x="222" y="291" width="32" height="32" rx="9" fill="#9bb8ff"/>
+    <rect x="270" y="291" width="32" height="32" rx="9" fill="#d9a0e0"/>
+    <rect x="336" y="297" width="76" height="20" rx="10" fill="#f2f4f8" fill-opacity="0.86"/>
+  </g>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#rim_bar)" stroke-width="4.5"/>
+</svg>

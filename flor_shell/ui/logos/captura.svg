@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg_cap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c101b"/>
+      <stop offset="52%" stop-color="#10141f"/>
+      <stop offset="100%" stop-color="#191e30"/>
+    </linearGradient>
+    <radialGradient id="amb_cap" cx="50%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#d9a0e0" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#9bb8ff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#10141f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim_cap" x1="0" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#d9a0e0" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#9bb8ff" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="glass_cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#f2f4f8" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ac_cap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8"/>
+      <stop offset="32%" stop-color="#d9a0e0"/>
+      <stop offset="100%" stop-color="#9bb8ff"/>
+    </linearGradient>
+    <linearGradient id="ac2_cap" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9bb8ff"/>
+      <stop offset="100%" stop-color="#d9a0e0"/>
+    </linearGradient>
+    <clipPath id="sq_cap"><rect x="24" y="24" width="464" height="464" rx="112"/></clipPath>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg_cap)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#amb_cap)"/>
+  <path d="M 136 28 H 376 C 436 28 484 76 484 136 V 192 C 390 232 122 232 28 192 V 136 C 28 76 76 28 136 28 Z" fill="url(#glass_cap)"/>
+  <g clip-path="url(#sq_cap)">
+    <g transform="translate(256,256)" opacity="0.09"><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(0)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(45)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(90)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(135)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(180)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(225)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(270)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(315)" fill="#d9a0e0"/></g>
+    <path d="M 104 180 V 126 C 104 112 114 104 128 104 H 182" fill="none" stroke="url(#ac_cap)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 408 180 V 126 C 408 112 398 104 384 104 H 330" fill="none" stroke="url(#ac_cap)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 104 332 V 386 C 104 400 114 408 128 408 H 182" fill="none" stroke="url(#ac_cap)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 408 332 V 386 C 408 400 398 408 384 408 H 330" fill="none" stroke="url(#ac_cap)" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="256" cy="256" r="82" fill="#14192a" stroke="url(#ac_cap)" stroke-width="8"/>
+    <circle cx="256" cy="256" r="42" fill="url(#ac_cap)"/>
+    <circle cx="242" cy="242" r="13" fill="#f2f4f8" fill-opacity="0.92"/>
+    <circle cx="364" cy="148" r="15" fill="#ffb0b8" stroke="#f2f4f8" stroke-width="3"/>
+  </g>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#rim_cap)" stroke-width="4.5"/>
+</svg>

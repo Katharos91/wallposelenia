@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallposelenia · menú</title>
+<link rel="stylesheet" href="sistema.css">
+<script src="comun.js"></script>
+<script src="vidrio.js"></script>
+<script src="joyas.js"></script>
+<!-- Menú rápido (Win+Alt+Espacio) con exactamente el mismo sistema de diseño que el Studio (sistema.css, 24-11-2026 — [Gemini — Gemini 4 Neon]).
+     Columna lateral --s1 + área principal --s0 con halo radial de --ac-1, mismos botones, buscador, deslizadores y tarjetas de proyecto. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  .carta {
+    position: absolute; inset: 32px; display: grid; grid-template-columns: 274px minmax(0, 1fr);
+    background: color-mix(in oklab, var(--s0) 94%, #070a12);
+    border: 1px solid color-mix(in oklab, var(--ac-1) 24%, rgb(255 255 255 / .14));
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 28px 68px -12px rgb(0 0 0 / .72), 0 1px 0 rgb(255 255 255 / .12) inset, 0 0 48px -16px var(--halo);
+    transform-origin: 50% 44%; will-change: transform, opacity; contain: layout style;
+    /* Estado cerrado por defecto: al mostrarse la ventana transparente, 0 flash de contenido viejo y 100 % interrumpible */
+    opacity: 0; transform: translate3d(0, 14px, 0) scale(.968); pointer-events: none;
+    transition: opacity calc(155ms * var(--anim)) cubic-bezier(.4, 0, 1, 1),
+                transform calc(170ms * var(--anim)) cubic-bezier(.4, 0, 1, 1);
+  }
+  .carta.abierta {
+    opacity: 1; transform: translate3d(0, 0, 0) scale(1); pointer-events: auto;
+    transition: opacity calc(230ms * var(--anim)) cubic-bezier(.16, 1, .3, 1),
+                transform calc(290ms * var(--anim)) cubic-bezier(.16, 1, .3, 1);
+  }
+  /* Columna izquierda «Cristal Nocturno» hermana de .riel en studio.html */
+  .lateral {
+    display: flex; flex-direction: column; gap: var(--e3); min-height: 0; padding: var(--e4) var(--e3);
+    contain: layout style;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--s1) 92%, #0a0e18), color-mix(in oklab, var(--s0) 96%, #070a12));
+    border-right: 1px solid color-mix(in oklab, #fff 9%, transparent);
+  }
+  .marca-menu { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); padding: 2px var(--e1); }
+  .marca-menu .nom-app { display: flex; align-items: center; gap: 8px; font: 680 15px/1 var(--f-titulo); color: var(--txt); letter-spacing: -.015em; }
+  .marca-menu .luma-ico { width: 20px; height: 20px; color: var(--ac-1); flex: none; display: block; filter: drop-shadow(0 2px 6px color-mix(in oklab, var(--ac-1) 35%, transparent)); }
+  #activo {
+    display: grid; gap: 2px; padding: 9px 12px; border-radius: 13px;
+    border: 1px solid color-mix(in oklab, var(--ac-1) 24%, var(--linea));
+    background: linear-gradient(145deg, color-mix(in oklab, var(--ac-1) 12%, var(--s2)), color-mix(in oklab, var(--s2) 86%, transparent));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08);
+  }
+  #activo b { font: 620 var(--fs-sm)/1.25 var(--f-titulo); color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #activo small { font-size: 11px; color: var(--txt-3); }
+
+  /* Área principal «Cristal Nocturno» hermana de <main> en studio.html */
+  .principal {
+    min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--e3);
+    padding: 18px 22px 16px;
+    background:
+      radial-gradient(95% 70% at 88% -8%, color-mix(in oklab, var(--ac-1) 15%, transparent), transparent 62%),
+      radial-gradient(75% 60% at 10% 108%, color-mix(in oklab, var(--ac-2) 10%, transparent), transparent 60%),
+      color-mix(in oklab, var(--s0) 96%, #070a12);
+  }
+  header { display: flex; gap: var(--e3); align-items: center; min-width: 0; }
+  .principal > * { min-width: 0; }
+  .busqueda-menu { flex: 1; min-width: 0; }
+  #q {
+    min-height: 43px; font-size: 14px; border-radius: 13px;
+    background: color-mix(in oklab, var(--s2) 84%, transparent);
+    border: 1px solid color-mix(in oklab, #fff 12%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+  }
+  #q:focus {
+    border-color: color-mix(in oklab, var(--ac-1) 58%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 16%, transparent), inset 0 1px 0 rgb(255 255 255 / .08);
+  }
+  .sec-tit { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); margin: 0 0 var(--e2); }
+  .menu-tabs { position: relative; display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: color-mix(in oklab, var(--s2) 86%, transparent); border: 1px solid color-mix(in oklab, #fff 9%, transparent); }
+  .mtab-guia { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px; opacity: 0;
+               background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 86%, #fff), var(--ac-1));
+               box-shadow: 0 2px 12px -3px var(--halo);
+               transition: transform calc(280ms * var(--anim)) var(--e-seda), width calc(280ms * var(--anim)) var(--e-seda), opacity var(--d-rapido) var(--e-entra); }
+  .mtab { position: relative; z-index: 1; min-height: 28px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--txt-2); font: 600 11.2px/1 var(--f-texto); cursor: pointer; transition: color var(--d-rapido) var(--e-seda); }
+  .mtab:hover { color: var(--txt); }
+  .mtab[aria-pressed="true"] { color: var(--sobre-ac); }
+  .menu-tabs:not(:has(.mtab-guia)) .mtab[aria-pressed="true"] { background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 86%, #fff), var(--ac-1)); box-shadow: 0 2px 10px -3px var(--halo); }
+  .ico-ptrp { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 19px var(--f-iconos); border: 1px solid rgb(255 255 255 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transition: transform var(--d-normal) cubic-bezier(.16, 1, .3, 1); }
+  .app:hover .ico-ptrp, .app.sel .ico-ptrp { transform: scale(1.07); }
+  img.ico-ptrp { border: 0; box-shadow: none; } img.ico-ptrp { width: 52px; height: 52px; } img.ico-ptrp.chico { width: 28px; height: 28px; flex: none; }   /* el logo ya trae su placa */
+  .ptrp-tag { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: color-mix(in oklab, var(--ac-1) 20%, transparent); color: var(--ac-1); margin-left: 6px; vertical-align: 1px; }
+  h2 { margin: 0; font: 650 11px/1.3 var(--f-texto); text-transform: uppercase; letter-spacing: .08em; color: var(--txt-3); }
+  kbd { display: inline-grid; place-items: center; min-width: 20px; height: 19px; padding: 0 5px; border-radius: 6px;
+        background: color-mix(in oklab, var(--s3) 82%, transparent); border: 1px solid color-mix(in oklab, #fff 11%, transparent); font: 600 10.5px/1 var(--f-texto); color: var(--txt-2); }
+
+  #control { display: flex; flex-direction: column; gap: var(--e2); flex: 1; min-height: 0; }
+  .i, #atajos button, .mandos button { font-family: var(--f-iconos); }
+  #toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tg {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 9px 4px 7px; border-radius: 11px; border: 1px solid color-mix(in oklab, #fff 8%, transparent);
+    background: color-mix(in oklab, var(--s2) 86%, transparent); color: var(--txt-2); font: 550 11.2px/1.2 var(--f-texto);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
+    transition: background var(--d-rapido) var(--e-entra), border-color var(--d-rapido) var(--e-entra),
+                color var(--d-rapido) var(--e-entra), transform var(--d-rapido) var(--e-seda);
+  }
+  .tg:hover { background: var(--s3); border-color: var(--linea-fuerte); color: var(--txt); transform: translate3d(0, -1.5px, 0); }
+  .tg:active { transform: scale(.955); }
+  .tg .i { font-size: 16px; color: var(--ac-1); transition: color var(--d-rapido), transform var(--d-normal) var(--e-rebote); }
+  .tg:hover .i { transform: scale(1.1); }
+  .tg[aria-pressed="true"] {
+    background: linear-gradient(170deg, color-mix(in oklab, var(--ac-1) 84%, #fff), var(--ac-1));
+    color: var(--sobre-ac); border-color: transparent; font-weight: 600;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .42) inset, 0 8px 20px -6px var(--halo);
+  }
+  .tg[aria-pressed="true"] .i { color: var(--sobre-ac); animation: pop-icono calc(320ms * var(--anim)) var(--e-rebote) both; }
+  .tg:disabled { opacity: .45; cursor: default; transform: none; }
+  .tg.ancho { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 7px 11px; }
+
+  .desl { display: flex; align-items: center; gap: var(--e2); font-size: var(--fs-xs); color: var(--txt-2); padding: 2px 2px; }
+  .desl .i { width: 28px; height: 28px; display: grid; place-items: center; font-size: 15px; color: var(--ac-1); background: none; border: 0; padding: 0;
+             border-radius: var(--r-control); transition: background var(--d-rapido); }
+  button.i:hover { background: color-mix(in oklab, var(--txt) 9%, transparent); }
+  .desl input { flex: 1; min-width: 0; }
+  .desl span:last-child { width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--txt-2); font-weight: 550; }
+
+  #musica { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; gap: 2px 10px; align-items: center;
+            padding: 9px; border-radius: 13px; background: color-mix(in oklab, var(--s2) 88%, transparent);
+            border: 1px solid color-mix(in oklab, #fff 9%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+  #cara { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: var(--r-control); object-fit: cover; background: var(--s3); box-shadow: var(--sombra-1); }
+  .pista { min-width: 0; } .pista b, .pista small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pista b { font: 600 var(--fs-sm)/1.25 var(--f-titulo); color: var(--txt); } .pista small { font-size: var(--fs-xs); color: var(--txt-2); }
+  .mandos { display: flex; gap: 2px; }
+  .mandos button, #atajos button {
+    position: relative; height: 30px; min-width: 32px; border-radius: var(--r-control); background: transparent;
+    border: 1px solid transparent; font-size: 14px; color: var(--txt-2);
+    transition: background var(--d-rapido) var(--e-estandar), color var(--d-rapido), border-color var(--d-rapido), transform var(--d-instante);
+  }
+  .mandos button:hover, #atajos button:hover { background: var(--s3); border-color: var(--linea); color: var(--txt); }
+  .mandos button:active, #atajos button:active { transform: scale(.96); }
+
+  .pie-lateral { margin-top: auto; display: grid; gap: var(--e2); }
+  .btn-studio-menu { width: 100%; justify-content: center; }
+  #atajos { display: flex; justify-content: space-between; align-items: center; padding: 4px; border-radius: 11px;
+            background: color-mix(in oklab, var(--s2) 86%, transparent); border: 1px solid color-mix(in oklab, #fff 8%, transparent); }
+  #nAvisos { position: absolute; top: -3px; right: -2px; font: 700 9.5px/15px var(--f-texto); min-width: 15px; padding: 0 4px;
+             border-radius: var(--r-pastilla); background: var(--ac-2); color: var(--sobre-ac); }
+  #nAvisos:empty { display: none; }
+
+  #energia { display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: color-mix(in oklab, var(--s2) 84%, transparent); border: 1px solid color-mix(in oklab, #fff 9%, transparent); flex: none; }
+  #energia button { width: 30px; height: 30px; border-radius: calc(var(--r-control) - 2px); background: transparent; border: 1px solid transparent;
+                    font-family: var(--f-iconos); font-size: 14px; color: var(--txt-2);
+                    transition: background var(--d-rapido), color var(--d-rapido), border-color var(--d-rapido); }
+  #energia button:hover { background: var(--s2); color: var(--txt); }
+  #energia button.seguro { background: color-mix(in oklab, var(--mal-c) 22%, transparent); border-color: var(--mal-c); color: var(--mal-c); }
+
+  .bloque-apps { display: flex; flex-direction: column; min-height: 0; }
+  #apps { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px var(--e2); align-content: start; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+  .sel-guia {
+    position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: var(--r-tarjeta);
+    background: color-mix(in oklab, var(--ac-1) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--ac-1) 56%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 12%, transparent), 0 8px 22px -8px var(--halo);
+    opacity: 0; will-change: transform;
+    transition: transform calc(220ms * var(--anim)) cubic-bezier(.16, 1, .3, 1),
+                opacity calc(140ms * var(--anim)) var(--e-entra);
+  }
+  .app { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px 6px; border-radius: var(--r-tarjeta);
+         background: transparent; border: 1px solid transparent; color: var(--txt); contain: layout style;
+         transition: transform var(--d-rapido) cubic-bezier(.16, 1, .3, 1); }
+  #apps:not(:has(.sel-guia)) .app:hover, #apps:not(:has(.sel-guia)) .fila:hover { background: color-mix(in oklab, var(--txt) 6%, transparent); border-color: var(--linea); }
+  .app:hover { transform: translate3d(0, -2px, 0); }
+  .app:active { transform: translate3d(0, 0, 0) scale(.965); }
+  #apps:not(:has(.sel-guia)) .app.sel, #apps:not(:has(.sel-guia)) .fila.sel {
+    background: color-mix(in oklab, var(--ac-1) 14%, transparent);
+    border-color: color-mix(in oklab, var(--ac-1) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 12%, transparent), 0 8px 22px -8px var(--halo);
+  }
+  .ico { position: relative; flex: none; width: 42px; height: 42px; display: grid; place-items: center; overflow: hidden; border-radius: 10px; }
+  .ico > * { position: absolute; inset: 0; margin: auto; }
+  .ico img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 5px rgb(0 0 0 / .3)); z-index: 1; transition: transform var(--d-normal) cubic-bezier(.16, 1, .3, 1); }
+  .app:hover .ico img, .app.sel .ico img { transform: scale(1.07); }
+  .letra { width: 40px; height: 40px; border-radius: var(--r-pastilla); display: grid; place-items: center; font: 700 17px/1 var(--f-titulo); color: var(--sobre-ac); transition: transform var(--d-normal) cubic-bezier(.16, 1, .3, 1); }
+  .app:hover .letra, .app.sel .letra { transform: scale(1.06); }
+  .nom { font-size: var(--fs-xs); font-weight: 500; line-height: 1.25; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .num { position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; font-size: 10px; padding: 0 4px; opacity: .85; }
+  .fila { position: relative; z-index: 1; grid-column: 1 / -1; display: flex; align-items: center; gap: var(--e3); text-align: left; padding: 9px var(--e3); border-radius: var(--r-control);
+          background: transparent; border: 1px solid transparent; color: var(--txt);
+          transition: background var(--d-rapido) var(--e-entra), border-color var(--d-rapido) var(--e-entra), transform var(--d-normal) cubic-bezier(.16, 1, .3, 1); }
+  .fila:hover { transform: translateX(2px); }
+  .fila .i { width: 22px; text-align: center; font-family: var(--f-iconos); font-size: 16px; color: var(--ac-1); }
+  .fila.peligro .i { color: var(--mal-c); }
+  .clipimg { height: 52px; max-width: 120px; object-fit: cover; border-radius: var(--r-control); box-shadow: var(--sombra-1); }
+  .emo { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: var(--r-tarjeta);
+         background: transparent; border: 1px solid transparent; color: var(--txt); transition: transform var(--d-normal) cubic-bezier(.16, 1, .3, 1); }
+  .emo .e { font: 30px/1.1 "Segoe UI Emoji", sans-serif; }
+  .emo small { font-size: var(--fs-xs); color: var(--txt-2); }
+  .emo:hover { transform: translateY(-2px); }
+  #apps:not(:has(.sel-guia)) .emo.sel { background: color-mix(in oklab, var(--ac-1) 14%, transparent); border-color: color-mix(in oklab, var(--ac-1) 55%, transparent); }
+  .fila b { font-weight: 600; } .fila small { display: block; color: var(--txt-2); font-size: var(--fs-xs); }
+  .ayuda { flex: none; margin: 6px 0 0; color: var(--txt-3); font-size: var(--fs-xs); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+  /* Fondos: mismas tarjetas .proyecto que studio.html */
+  .bloque-fondos { border-top: 1px solid var(--linea); padding-top: var(--e3); }
+  #fondos { display: flex; gap: var(--e2); overflow-x: auto; padding: 4px 2px 6px; overscroll-behavior: contain; }
+  .fondo { flex: 0 0 auto; width: 158px; padding: var(--e1); display: grid; gap: 6px; border-radius: var(--r-tarjeta);
+           background: transparent; border: 1px solid transparent; text-align: left; color: var(--txt); contain: layout style;
+           transition: background var(--d-rapido) var(--e-entra), border-color var(--d-rapido) var(--e-entra), transform var(--d-normal) var(--e-seda); }
+  .fondo:hover { background: color-mix(in oklab, var(--txt) 6%, transparent); transform: translate3d(0, -2px, 0); }
+  .fondo .mini-wrap { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-control); overflow: hidden; background: var(--s2); box-shadow: var(--sombra-1); }
+  .fondo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform calc(420ms * var(--anim)) var(--e-seda); }
+  .fondo:hover img { transform: scale(1.045); }
+  .fondo .sin { display: grid; place-items: center; width: 100%; height: 100%; font-size: 0; color: var(--txt-3); }
+  .fondo .sin::before { content: "✿"; font-size: 24px; opacity: .6; }
+  .fondo .insignia { position: absolute; left: 6px; bottom: 6px; background: color-mix(in oklab, var(--base) 88%, #000); border: 1px solid rgb(255 255 255 / .12); }
+  .fondo .nom-f { display: block; padding: 0 4px 2px; font-size: var(--fs-xs); font-weight: 550; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fondo.activo, .fondo.sel {
+    border-color: color-mix(in oklab, var(--ac-1) 55%, transparent);
+    background: color-mix(in oklab, var(--ac-1) 10%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ac-1) 12%, transparent), 0 8px 24px -8px var(--halo);
+  }
+  .fondo.activo .nom-f, .fondo.sel .nom-f { color: var(--txt); }
+  #estado { min-height: 16px; margin: 0; font-size: var(--fs-xs); }
+  .mal { color: var(--mal-c); font-size: var(--fs-xs); }
+  /* Cristal líquido (27-12-2026 — [Claude]): solo cuando el lienzo ha dibujado de verdad; sin fondo o sin WebGL queda la carta opaca de siempre. */
+  #cristal { position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); pointer-events: none; display: none; } body.vidrio #cristal { display: block; }
+  body.vidrio .carta { background: none; border-color: transparent; box-shadow: none; overflow: visible; --txt-2: var(--txt); --txt-3: color-mix(in oklab, var(--txt) 94%, transparent); --linea: color-mix(in oklab, var(--txt) 18%, transparent); }
+  body.vidrio :is(.lateral, .principal) { background: none; border: 0; position: relative; } body.vidrio .lateral { padding: 20px 6px 18px 22px; } body.vidrio .principal { padding: 20px 24px 18px 22px; }
+  body.vidrio :is(#q, #energia, #activo, #musica, #atajos, .menu-tabs) { background: none; border-color: transparent; box-shadow: none; } body.vidrio .busqueda-menu .icono { top: 50%; translate: 0 -50%; transform: none; } body.vidrio #energia { height: 43px; box-sizing: border-box; align-items: center; padding: 4px 8px; } body.vidrio #q:focus { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--txt) 38%, transparent); } body.vidrio .bloque-fondos { border-top: 0; }
+  body.vidrio :is(.tg:not([aria-pressed="true"]), #q, #energia, #musica, #atajos, .menu-tabs, kbd) { background: color-mix(in oklab, var(--txt) 11%, transparent); border-color: transparent; } body.vidrio .tg:not([aria-pressed="true"]):hover { background: color-mix(in oklab, var(--txt) 20%, transparent); }
+  body.vidrio :is(.tg:not([aria-pressed="true"]) .i, .desl .i, .fila .i) { color: color-mix(in oklab, var(--ac-1) 35%, var(--txt)); } body.vidrio #q::placeholder { color: var(--txt); opacity: .9; } body.vidrio :is(#activo, .marca-menu) { padding: 0; }
+  /* Estilo elegido con el pincel: el acento tiñe lo encendido y la joya va a caballo del borde de arriba. */
+  #joya { position: absolute; left: 50%; top: -39px; width: 416px; height: 62.4px; margin-left: -208px; pointer-events: none; display: none; } body.estilo #joya { display: block; } body.estilo { --sobre-ac: var(--base); }
+  .ico-ptrp.muestra { border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--m2), var(--m1) 72%); border-color: var(--m2); } .app[aria-pressed="true"] .muestra { outline: 2px solid var(--txt); outline-offset: 3px; }
+  #atajos button { min-width: 0; flex: 1; padding: 0; }
+  /* Tres familias y los avisos aparte: capturar | fondo | ajustes | avisos. */
+  #atajos button:is([data-a="recargar"], [data-a="herramientas"], #verAvisos) { position: relative; margin-left: 11px; } #atajos button:is([data-a="recargar"], [data-a="herramientas"], #verAvisos)::before { content: ""; position: absolute; left: -6px; top: 7px; bottom: 7px; width: 1px; background: color-mix(in oklab, var(--txt) 24%, transparent); }
+  /* Lo que no cabe se funde en vez de cortarse, y las miniaturas empiezan donde el título. */
+  #apps { padding-bottom: 26px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+  #fondos { margin-left: -7px; padding-right: 34px; mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  /* Un solo relleno de acento (Abrir el Studio); lo encendido y la pestaña van en cristal teñido. */
+  body.vidrio .tg[aria-pressed="true"] { background: color-mix(in oklab, var(--ac-1) 34%, transparent); color: var(--txt); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ac-1) 72%, transparent); } body.vidrio .tg[aria-pressed="true"] .i { color: var(--txt); }
+  body.vidrio .mtab-guia { background: color-mix(in oklab, var(--txt) 20%, transparent); box-shadow: none; } body.vidrio .mtab[aria-pressed="true"] { color: var(--txt); }
+  body.vidrio :is(.tg:not([aria-pressed="true"]), #energia, #musica, #atajos, .menu-tabs) { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--txt) 13%, transparent); }
+  body.vidrio .marca-menu .chip.ok { color: var(--txt); background: color-mix(in oklab, var(--txt) 13%, transparent); }
+  /* Volumen y brillo: cápsulas con el relleno hasta el valor. */
+  .desl .deslizador { appearance: none; height: 22px; border-radius: 11px; overflow: hidden; cursor: pointer; background: linear-gradient(90deg, color-mix(in oklab, var(--ac-1) 82%, #fff) var(--v, 0%), color-mix(in oklab, var(--txt) 13%, transparent) var(--v, 0%)); }
+  .desl .deslizador::-webkit-slider-runnable-track { height: 22px; background: none; } .desl .deslizador::-webkit-slider-thumb { appearance: none; width: 6px; height: 22px; margin: 0; border: 0; border-radius: 3px; background: #fff; box-shadow: none; transform: none; }
+  #control { gap: 12px; } .tg { padding-block: 12px 10px; } .tg.ancho { padding-block: 9px; } #musica { grid-template-columns: 58px 1fr; column-gap: 14px; padding: 12px; } #cara { width: 58px; height: 58px; } .btn-studio-menu { min-height: 38px; border-radius: 12px; }
+  .ayuda { gap: 5px; margin-top: 0; } .ayuda kbd + kbd, .ayuda kbd:not(:first-child) { margin-left: 9px; } #nAvisos { top: 0; right: -1px; }
+  .entra .escalon { animation: sube var(--d-normal) var(--e-entra) both; animation-delay: calc(var(--k, 0) * 16ms * var(--anim)); }
+  /* Panel compacto de configuración y guardado por fondo dentro del menú rápido */
+  #verTemaCfg { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font: 600 11.5px/1.2 var(--f-texto);
+                color: var(--txt-2); background: color-mix(in oklab, var(--txt) 10%, transparent); border: 1px solid color-mix(in oklab, var(--txt) 14%, transparent);
+                transition: background var(--d-rapido), color var(--d-rapido), border-color var(--d-rapido); }
+  #verTemaCfg .ico-cfg { font-family: var(--f-iconos); font-size: 12px; font-weight: 400; }
+  #verTemaCfg:hover, #verTemaCfg[aria-pressed="true"] { color: var(--txt); background: color-mix(in oklab, var(--ac-1) 28%, transparent); border-color: color-mix(in oklab, var(--ac-1) 65%, transparent); }
+  #tema-barra { display: grid; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px;
+                background: color-mix(in oklab, var(--txt) 9%, transparent); border: 1px solid color-mix(in oklab, var(--txt) 16%, transparent); }
+  #tema-barra[hidden] { display: none; }
+  .tm-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .tm-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .tm-etq { font: 600 11px/1 var(--f-texto); color: var(--txt-3); margin-right: 2px; }
+  .tm-btn { padding: 5px 9px; border-radius: 8px; font: 580 11.5px/1.15 var(--f-texto); color: var(--txt-2);
+            background: color-mix(in oklab, var(--txt) 10%, transparent); border: 1px solid color-mix(in oklab, var(--txt) 12%, transparent);
+            transition: background var(--d-rapido), border-color var(--d-rapido), color var(--d-rapido); }
+  .tm-btn:hover:not(:disabled) { color: var(--txt); background: color-mix(in oklab, var(--txt) 18%, transparent); }
+  .tm-btn[aria-pressed="true"] { color: var(--txt); background: color-mix(in oklab, var(--ac-1) 34%, transparent); border-color: color-mix(in oklab, var(--ac-1) 70%, transparent); }
+  .tm-btn.prim { color: var(--sobre-ac, #0b0d17); background: var(--ac-1); border-color: transparent; font-weight: 650; }
+  .tm-btn.prim:hover { filter: brightness(1.08); }
+  .tm-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .tm-btn.seguro { background: color-mix(in oklab, var(--mal-c) 32%, transparent); border-color: var(--mal-c); color: var(--txt); }
+</style>
+</head>
+<body>
+<div class="carta" id="carta" role="dialog" aria-label="Menú de Wallposelenia">
+  <canvas id="cristal" aria-hidden="true"></canvas><canvas id="joya" aria-hidden="true"></canvas>
+  <aside class="lateral">
+    <div class="marca-menu escalon" style="--k:0">
+      <span class="nom-app">
+        <svg class="luma-ico" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="35" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2.2"/>
+          <path d="M40 12 C49 12 68 31 68 40 C68 49 49 68 40 68 C31 68 12 49 12 40 C12 31 31 12 40 12 Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.5"/>
+          <rect x="30.5" y="36" width="4.8" height="8.5" rx="2.4" fill="currentColor"/>
+          <rect x="44.7" y="36" width="4.8" height="8.5" rx="2.4" fill="currentColor"/>
+        </svg>
+        Wallposelenia
+      </span>
+      <span class="chip ok"><span class="punto"></span>Activo</span>
+    </div>
+    <div id="activo" class="escalon" style="--k:1"><b id="aFondo"></b><small id="aEncendido"></small></div>
+    <section aria-label="Control" id="control">
+      <h2>Control</h2>
+      <div id="toggles" class="escalon" style="--k:1">
+        <button class="tg" data-a="pausa" aria-pressed="false"><span class="i">&#xE769;</span>Pausa</button>
+        <button class="tg" data-a="ahorro" aria-pressed="false"><span class="i">&#xEC48;</span>Ahorro</button>
+        <button class="tg" data-a="cafeina" aria-pressed="false" title="La pantalla no se apaga ni el equipo se suspende"><span class="i">&#xE7F4;</span>Cafeína</button>
+        <button class="tg" data-a="dnd" aria-pressed="false" title="Calla los avisos (quedan en el historial)"><span class="i">&#xE708;</span>No molestar</button>
+        <button class="tg" data-a="mic" id="mic" aria-pressed="false" title="Silenciar el micrófono"><span class="i">&#xE720;</span>Micro mudo</button>
+        <button class="tg" data-a="barra" aria-pressed="true"><span class="i">&#xE8A0;</span>Barra</button>
+        <button class="tg ancho" data-a="solo_fondo" aria-pressed="false" title="Oculta widgets, barra y Luma para ver el fondo limpio (Win+Alt+H)"><span class="i">&#xE740;</span>Solo fondo<kbd class="tenue" style="margin-left:auto;font-size:10px;opacity:.75">Win+Alt+H</kbd></button>
+      </div>
+      <label class="desl escalon" style="--k:2" title="Volumen (clic en el icono silencia)"><button class="i" id="mudo" aria-label="Silenciar">&#xE767;</button>
+        <input type="range" class="deslizador" id="vol" min="0" max="100" aria-label="Volumen"><span id="volN"></span></label>
+      <label class="desl escalon" style="--k:2" id="brilloF" hidden title="Brillo"><span class="i">&#xE706;</span>
+        <input type="range" class="deslizador" id="bri" min="0" max="100" aria-label="Brillo"><span id="briN"></span></label>
+      <div id="musica" class="escalon" style="--k:3" hidden>
+        <img id="cara" alt="" data-fallo="invisible">
+        <div class="pista"><b id="pTit"></b><small id="pArt"></small></div>
+        <div class="mandos"><button data-m="ant" aria-label="Anterior">&#xE892;</button><button data-m="play" id="play" aria-label="Reproducir o pausar">&#xE768;</button><button data-m="sig" aria-label="Siguiente">&#xE893;</button></div>
+      </div>
+      <div class="pie-lateral escalon" style="--k:4">
+        <button class="boton primario chico btn-studio-menu" data-a="estudio" title="Abrir Wallposelenia"><span class="icono">&#xE8B9;</span>Abrir el Studio</button>
+        <div id="atajos">
+          <button data-a="captura_region" title="Capturar región de pantalla" aria-label="Capturar región">&#xE7EF;</button>
+          <button data-a="cuentagotas" title="Cuentagotas de color (#HEX)" aria-label="Cuentagotas de color">&#xEF3C;</button>
+          <button data-a="recargar" title="Recargar fondo" aria-label="Recargar fondo">&#xE72C;</button>
+          <button data-a="quitar" id="quitar" title="Quitar fondo" aria-label="Quitar fondo">&#xE711;</button>
+          <button data-a="herramientas" title="Herramientas y barra de tareas" aria-label="Herramientas">&#xE90F;</button>
+          <button data-a="paleta" title="Paleta y tema de Vivaldi" aria-label="Paleta y tema de Vivaldi">&#xE790;</button>
+          <button id="verEstilos" title="Estilo del menú" aria-label="Estilo del menú">&#xE771;</button>
+          <button id="verAvisos" title="Historial de avisos (!)" aria-label="Historial de avisos">&#xEA8F;<span id="nAvisos"></span></button>
+        </div>
+        <p class="tenue" id="estado" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </aside>
+  <main class="principal">
+    <header class="escalon" style="--k:0">
+      <div class="busqueda busqueda-menu">
+        <span class="icono">&#xE721;</span>
+        <input id="q" class="campo" placeholder="Buscar apps, juegos, anime o música" aria-label="Buscar apps, biblioteca o fondos; prefijos: @ biblioteca, = cuenta, ? web, $ orden, / acciones, ; portapapeles, : emoji, ! avisos, + notas, ~ favoritos, & colocar ventana, # escenas" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="energia" role="group" aria-label="Energía">
+        <button data-e="bloquear" title="Bloquear" aria-label="Bloquear">&#xE72E;</button>
+        <button data-e="suspender" title="Suspender" aria-label="Suspender">&#xE708;</button>
+        <button data-e="salir" data-confirmar="1" title="Cerrar sesión" aria-label="Cerrar sesión">&#xF3B1;</button>
+        <button data-e="reiniciar" data-confirmar="1" title="Reiniciar" aria-label="Reiniciar">&#xE777;</button>
+        <button data-e="apagar" data-confirmar="1" title="Apagar" aria-label="Apagar">&#xE7E8;</button>
+      </div>
+    </header>
+    <section aria-label="Apps" class="bloque-apps">
+      <div class="sec-tit">
+        <h2 id="titulo">Apps</h2>
+        <div class="menu-tabs" id="menu-apps-tabs" role="tablist" aria-label="Tipo de aplicaciones">
+          <button type="button" class="mtab" data-mtab="win" aria-pressed="true">Windows</button>
+          <button type="button" class="mtab" data-mtab="ptrp" aria-pressed="false">✦ Apps Wallposelenia</button>
+        </div>
+      </div>
+      <div id="tema-barra" hidden>
+        <div class="tm-fila">
+          <div class="tm-grupo">
+            <span class="chip" id="tm-estado"><span class="punto"></span>Tema</span>
+          </div>
+          <div class="tm-grupo">
+            <button type="button" class="tm-btn prim" id="tm-guardar" title="Guardar barra de tareas, menú y barra superior en este fondo">Guardar en este fondo</button>
+            <button type="button" class="tm-btn" id="tm-reset" title="Volver a usar la configuración por defecto">Por defecto</button>
+            <button type="button" class="tm-btn" id="tm-todos" title="Aplicar esta configuración a todos los fondos (doble clic)">A todos</button>
+            <button type="button" class="tm-btn" id="tm-cerrar" title="Volver a Apps y Fondos" aria-label="Volver">✕</button>
+          </div>
+        </div>
+        <div class="tm-fila">
+          <div class="tm-grupo" aria-label="Barra de tareas">
+            <span class="tm-etq">Tareas</span>
+            <button type="button" class="tm-btn" data-tmm="normal">Normal</button>
+            <button type="button" class="tm-btn" data-tmm="transparente">Transp.</button>
+            <button type="button" class="tm-btn" data-tmm="isla">Isla</button>
+            <button type="button" class="tm-btn" data-tmm="oculta">Oculta</button>
+            <button type="button" class="tm-btn" id="tm-copiar-cristal" title="Usar el mismo cristal del menú en la barra de tareas">Cristal = menú</button>
+          </div>
+          <div class="tm-grupo" aria-label="Barra superior">
+            <span class="tm-etq">Arriba</span>
+            <button type="button" class="tm-btn" id="tm-bactiva">Visible</button>
+            <button type="button" class="tm-btn" id="tm-bpos" title="Alternar arriba / abajo">Arriba</button>
+            <button type="button" class="tm-btn" id="tm-befecto" title="Cambiar efecto de música de la barra superior">♪ Líquido</button>
+          </div>
+        </div>
+      </div>
+      <div id="apps"></div>
+    </section>
+    <section aria-label="Fondos" class="bloque-fondos escalon" style="--k:5">
+      <div class="sec-tit"><h2>Fondos</h2><button type="button" id="verTemaCfg" aria-pressed="false" title="Configurar y guardar barra de tareas, menú y barra superior para este fondo"><span class="ico-cfg">&#xE713;</span>Configurar fondo</button></div>
+      <div id="fondos"></div>
+    </section>
+    <p class="ayuda"><kbd>F1</kbd> atajos <kbd>@</kbd> biblioteca <kbd>+</kbd> nota <kbd>=</kbd> cálculo <kbd>;</kbd> portapapeles <kbd>Mayús+Enter</kbd> admin <kbd>Esc</kbd> cerrar</p>
+  </main>
+</div>
+<script src="menu-extra.js"></script>
+<script>
+const T = window.__TAURI__, inv = (c, a) => T.core.invoke(c, a), $ = (i) => document.getElementById(i);
+const MINI = (n) => `http://mini.localhost/${encodeURIComponent(n)}`;
+const ICO = (r) => `http://ico.localhost/${[...new TextEncoder().encode(r)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+let APPS = [], FONDOS = [], HIST = [], CLIPS = [], VENTANAS = [], BIB_ITEMS = [], est = [null, false, false, true, false, false, true], vis = [], sel = 0, nFilas = 0, nApps = 0, armado = null, menuTab = 'win';
+// Apps integradas de ptrp accesibles directo desde Win+Alt+Espacio sin pasar por el menu del Studio (26-11-2026 — [Gemini — Gemini 4 Neon])
+const PTRP_APPS = [
+  { id: 'biblioteca', n: 'Biblioteca', sub: 'Anime, juegos, manga y música', i: '\uE714', c: '#ff7e79', bg: 'rgba(255,126,121,.18)', kw: 'anime juegos musica manga pdf videos peliculas crunchyroll' },
+  { id: 'notas',      n: 'Notas y Recordatorios', sub: 'Pendientes rápidos con aviso', i: '\uE70B', c: '#f59e0b', bg: 'rgba(245,158,11,.18)', kw: 'tareas apuntes recordatorio alarma lista' },
+  { id: 'gaming',     n: 'Juegos y Energía', sub: 'Plan Windows, Boost y liberar RAM', i: '\uE945', c: '#22d3ee', bg: 'rgba(34,211,238,.18)', kw: 'gaming rendimiento fps boost powercfg ram procesos' },
+  { id: 'controles',  n: 'Controles PS4/Xbox', sub: 'Mando sofá, batería, LED y drift', i: '\uE7FC', c: '#a78bfa', bg: 'rgba(167,139,250,.18)', kw: 'dualshock ps4 ps5 xbox gamepad raton multimedia' },
+  { id: 'audio',      n: 'Audio y Pomodoro', sub: 'Mezclador por app y enfoque', i: '\uE767', c: '#1bd5b0', bg: 'rgba(27,213,176,.18)', kw: 'volumen sonido lluvia ruido concentracion reloj' },
+  { id: 'sistema',    n: 'Monitor y Red', sub: 'CPU, RAM, limpieza y winget', i: '\uE9D9', c: '#38bdf8', bg: 'rgba(56,189,248,.18)', kw: 'cpu ram disco ping internet inicio actualizar limpiar' },
+  { id: 'captura',    n: 'Captura, OCR y GIF', sub: 'Recortes, texto, cuentagotas y REC', i: '\uE7EF', c: '#f472b6', bg: 'rgba(244,114,182,.18)', kw: 'screenshot pantalla grabar color hex texto' },
+  { id: 'modos',      n: 'Modos y Luma', sub: 'Perfiles 1 clic, asistente Luma y ventanas', i: '\uE737', c: '#facc15', bg: 'rgba(250,204,21,.18)', kw: 'luma asistente mascota escritorio reglas ventanas opacidad' },
+  { id: 'barra',      n: 'Barra de tareas', sub: 'Transparencia, isla y posición', i: '\uE8A0', c: '#ff7e79', bg: 'rgba(255,126,121,.18)', kw: 'taskbar translucenttb transparente flotante barra' },
+];
+function moverGuiaMtabs(instantaneo = false) {
+  const cont = $('menu-apps-tabs'); if (!cont) return;
+  let g = cont.querySelector(':scope > .mtab-guia');
+  if (!g) { g = document.createElement('span'); g.className = 'mtab-guia'; g.setAttribute('aria-hidden', 'true'); cont.prepend(g); }
+  const act = cont.querySelector('[aria-pressed="true"]');
+  if (!act || act.offsetWidth === 0) { g.style.opacity = '0'; return; }
+  if (instantaneo) g.style.transition = 'none';
+  g.style.transform = `translate3d(${act.offsetLeft}px, ${act.offsetTop}px, 0)`;
+  g.style.width = act.offsetWidth + 'px';
+  g.style.height = act.offsetHeight + 'px';
+  g.style.opacity = '1';
+  if (instantaneo) requestAnimationFrame(() => { g.style.transition = ''; });
+}
+document.querySelectorAll('#menu-apps-tabs [data-mtab]').forEach((b) => {
+  b.onclick = () => {
+    menuTab = b.dataset.mtab;
+    document.querySelectorAll('#menu-apps-tabs [data-mtab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    moverGuiaMtabs(false);
+    sel = 0; pintar(true);
+    const appsEl = $('apps');
+    if (appsEl && !reducido()) {
+      appsEl.classList.remove('entra-panel');
+      requestAnimationFrame(() => {
+        appsEl.classList.add('entra-panel');
+        appsEl.addEventListener('animationend', () => appsEl.classList.remove('entra-panel'), { once: true });
+      });
+    }
+    $('q').focus({ preventScroll: true });
+  };
+});
+requestAnimationFrame(() => moverGuiaMtabs(true));
+// `:` emoji: los de uso diario, con nombres en espanol para buscarlos (1.1 y 3.4 de RICES_MENUS)
+const EMOJIS = ('😀 sonrisa feliz|😂 risa llorar|🤣 carcajada|😊 sonrojo contento|🥰 enamorado corazones|😍 ojos corazon|😘 beso|😉 guiño|😎 gafas genial|🤔 pensar duda|'
+  + '😅 sudor nervios|😭 llorar triste|😢 lagrima|😡 enfado ira|😱 susto grito|😴 dormir sueño|🥺 suplica por favor|😳 sorpresa vergüenza|🙃 al reves ironia|😇 angel inocente|'
+  + '🤗 abrazo|🤭 risita tapar|🙄 ojos en blanco|😬 mueca|🥲 sonrisa lagrima|😌 alivio calma|🤩 estrellas wow|🥳 fiesta celebrar|😏 picaro|😤 resoplar|'
+  + '👍 bien ok pulgar|👎 mal pulgar abajo|👏 aplauso|🙏 gracias rezar por favor|🙌 celebrar manos|👋 hola adios saludo|🤝 trato acuerdo|💪 fuerza musculo|✌️ paz victoria|🤞 suerte dedos cruzados|'
+  + '👀 mirar ojos|🫶 manos corazon|🤌 italiano|👉 señalar derecha|👈 señalar izquierda|☝️ arriba uno|✍️ escribir|🫡 saludo militar|🤷 no se encoger|🤦 facepalm|'
+  + '❤️ corazon rojo amor|🧡 corazon naranja|💛 corazon amarillo|💚 corazon verde|💙 corazon azul|💜 corazon morado|🖤 corazon negro|🤍 corazon blanco|💔 corazon roto|💕 corazones|'
+  + '✨ brillo chispas|⭐ estrella|🌟 estrella brillante|🔥 fuego genial|💯 cien perfecto|✅ hecho check|❌ error cruz no|⚠️ aviso cuidado|❓ pregunta|❗ exclamacion|'
+  + '🎉 fiesta confeti|🎂 tarta cumpleaños|🎁 regalo|🎵 musica nota|🎶 musica notas|🎮 videojuego mando|📷 foto camara|💻 portatil ordenador|📱 movil telefono|⌨️ teclado|'
+  + '📌 chincheta fijar|📎 clip adjunto|📝 nota apunte|📅 calendario fecha|⏰ alarma despertador|⌛ reloj arena espera|💡 idea bombilla|🔒 candado privado|🔑 llave|⚙️ ajustes engranaje|'
+  + '🌸 flor cerezo sakura|🌹 rosa|🌙 luna noche|☀️ sol|🌧️ lluvia|❄️ nieve|🌈 arcoiris|🌊 ola mar|🍀 trebol suerte|🌿 hoja planta|'
+  + '☕ cafe|🍵 te|🍕 pizza|🍜 ramen fideos|🍰 pastel|🍓 fresa|🍎 manzana|🍺 cerveza|🍷 vino|🧋 te burbujas boba|'
+  + '🐱 gato|🐶 perro|🐰 conejo|🦊 zorro|🐼 panda|🦋 mariposa|🐟 pez|🐸 rana|🦄 unicornio|🐉 dragon|'
+  + '🚀 cohete lanzar|✈️ avion viaje|🏠 casa|🎨 arte pintura|📚 libros estudiar|🎓 graduacion|💰 dinero|💸 gastar dinero|🏆 trofeo ganar|👑 corona reina rey|'
+  + '→ flecha derecha|← flecha izquierda|↑ flecha arriba|↓ flecha abajo|• punto viñeta|— raya guion largo|… puntos suspensivos|« comillas abrir|» comillas cerrar|° grados|'
+  + '€ euro|± mas menos|× por multiplicar|÷ dividir|≈ aproximado|≠ distinto|∞ infinito|✓ check|✿ flor de noche|♪ nota').split('|').map((s) => { const i = s.indexOf(' '); return [s.slice(0, i), s.slice(i + 1)]; });
+// hoja de atajos (3.8 de RICES_MENUS): F1 o `/` -> «Hoja de atajos»
+let atajos = false;                                           // true = hoja de atajos, 'estilos' = elegir el estilo del menú
+const ATAJOS = [['Win+Alt+Espacio', 'Abre o cierra este menú'], ['Esquina de arriba a la izquierda', 'Quedarse ~¼ s abre el menú (no con pantalla completa)'],
+  ['@ = ? $ / ; : > !', 'Prefijos: biblioteca (juegos/anime/música) · cuenta · web · orden · acciones · portapapeles · emoji · ventanas · avisos'],
+  ['+ ~ & #', 'Prefijos: notas y recordatorios · favoritos (Mayús+Enter terminal, Alt+Enter VS Code) · colocar la ventana de antes · escenas (# guardar nombre)'],
+  ['= 5 km en mi', 'La cuenta también convierte unidades y monedas (100 usd en cop), hace porcentajes (15% de 200), fechas (hoy + 30 dias) y funciones (sqrt(2))'],
+  ['Enter · Mayús+Enter', 'Abre · como administrador (en ; y : Mayús+Enter solo copia)'], ['Alt+1…9', 'Abre la app con ese número'],
+  ['Flechas · Ctrl+J/K · Tab', 'Moverse · arriba/abajo como rofi · saltar entre apps y fondos'], ['Esc · clic fuera', 'Cierra el menú'],
+  ['Barra: rueda sobre el volumen', 'Sube o baja 2 %; un clic silencia'], ['Barra: ✿', 'Abre el menú'],
+  ['flor_shell avisar "título" "texto"', 'Manda un aviso desde un script (queda en el historial)']];
+const hace = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.floor(m / 1440)} d ${Math.floor(m % 1440 / 60)} h`; };
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const tono = (n) => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 2 ? 'var(--ac-1)' : 'var(--ac-2)';
+const estado = (t, mal) => { $('estado').className = mal ? 'mal' : 'tenue'; $('estado').textContent = t; };
+
+// `/`: los mismos botones de la columna de control y de energia, como comandos que se buscan
+const ACCIONES = [
+  { n: 'Pausar o seguir el fondo', a: 'pausa', i: '' }, { n: 'Modo ahorro', a: 'ahorro', i: '' },
+  { n: 'Recargar fondo', a: 'recargar', i: '' }, { n: 'Quitar o poner el fondo', a: 'quitarponer', i: '' },
+  { n: 'Ajustes de widgets', a: 'ajustes', i: '' }, { n: 'Barra superior', a: 'barra', i: '' }, { n: 'Asistente Luma en escritorio (mostrar/ocultar)', a: 'mascota', i: '' },
+  { n: 'Cafeína (no apagar la pantalla)', a: 'cafeina', i: '' }, { n: 'No molestar', a: 'dnd', i: '' },
+  { n: 'Hoja de atajos (F1)', at: 1, i: '' }, { n: 'Esquina caliente (poner o quitar)', a: 'esquina', i: '' },
+  { n: 'Portapapeles (historial)', pp: 1, i: '' }, { n: 'Hibernar', e: 'hibernar', i: '' },
+  { n: 'Silenciar el micrófono', a: 'mic', i: '' }, { n: 'Historial de avisos', h: 1, i: '' },
+  { n: 'Abrir el Studio', a: 'estudio', i: '' }, { n: 'Solo fondo (ocultar widgets y barra)', a: 'solo_fondo', i: '' }, { n: 'Crear un fondo nuevo', a: 'crear', i: '' }, { n: 'Animación y efectos del fondo', a: 'animacion', i: '' }, { n: 'Herramientas y barra de tareas', a: 'herramientas', i: '' }, { n: 'Capturar región de pantalla', a: 'captura_region', i: '' }, { n: 'Captura de pantalla completa', a: 'captura_completa', i: '' }, { n: 'Cuentagotas de color (#HEX)', a: 'cuentagotas', i: '' }, { n: 'Barra de tareas transparente / normal', a: 'barra_tareas_alternar', i: '' }, { n: 'Etiquetar regiones', a: 'etiquetas', i: '' }, { n: 'Paleta de colores y Vivaldi', a: 'paleta', i: '' }, { n: 'Bloquear', e: 'bloquear', i: '' },
+  { n: 'Suspender', e: 'suspender', i: '' }, { n: 'Cerrar sesión', e: 'salir', i: '', peligro: 1 },
+  { n: 'Reiniciar', e: 'reiniciar', i: '', peligro: 1 }, { n: 'Apagar', e: 'apagar', i: '', peligro: 1 },
+];
+
+// cuantas veces se abrio cada app: lo mas usado sube solo (comodidad local; si se pierde, solo se pierde el orden)
+const USOS = (() => { try { return JSON.parse(localStorage.getItem('flor.usos')) || {}; } catch { return {}; } })();
+function contar(r) { USOS[r] = (USOS[r] || 0) + 1; try { localStorage.setItem('flor.usos', JSON.stringify(USOS)); } catch {} }
+
+// difusa tipo fzf: las letras en orden; premia seguidas, inicio de palabra e inicio del nombre. 0 = no coincide
+function puntaje(q, t) {
+  let i = 0, s = 0, prev = -2;
+  for (let j = 0; j < t.length && i < q.length; j++) {
+    if (t[j] !== q[i]) continue;
+    s += 1 + (j === prev + 1 ? 2 : 0) + (j === 0 || ' -_.('.includes(t[j - 1]) ? 3 : 0);
+    prev = j; i++;
+  }
+  return i < q.length ? 0 : s + (t.startsWith(q) ? 5 : 0) - t.length * 0.01;
+}
+const buscar = (lista, nombre, q, uso = () => 0) => lista
+  .map((x) => [x, q ? puntaje(q, norm(nombre(x))) : 1]).filter(([, s]) => s > 0)
+  .sort((a, b) => b[1] + 2 * Math.log2(1 + uso(b[0])) - (a[1] + 2 * Math.log2(1 + uso(a[0]))))
+  .map(([x]) => x);
+
+// `=`: solo cifras y operadores, asi que no hay nada que ejecutar aparte de aritmetica
+function calcular(s) {
+  const e = s.replace(/,/g, '.').replace(/\^/g, '**').replace(/×/g, '*').replace(/÷/g, '/').trim();
+  if (!e || !/^[\d\s.+\-*/%()]+$/.test(e)) return null;
+  try { const v = Function(`"use strict";return (${e})`)(); return Number.isFinite(v) ? +v.toPrecision(12) : null; } catch { return null; }
+}
+
+function bibAFila(it) {
+  const ico = { juego: '\uE7FC', anime: '\uE714', video: '\uE714', musica: '\uE8D6', manga: '\uE82D' }[it.tipo] || '\uE714';
+  const etq = { juego: 'Juego', anime: 'Anime', video: 'Vídeo', musica: 'Música', manga: 'Manga/PDF' }[it.tipo] || 'Biblioteca';
+  return { t: 'bib', item: it, i: ico, n: it.titulo, sub: `${etq}${it.sub ? ' · ' + it.sub : ''}` };
+}
+let ultAppsFirma = '', ultFondosFirma = '';
+function pintar(forzar = false) {
+  const crudo = $('q').value.trim(), p = ('@=?$/!;:>' + EXTRA.prefijos).includes(crudo[0] || 'x') ? crudo[0] : '', resto = p ? crudo.slice(1).trim() : crudo, q = norm(resto);
+  let filas = [], apps = [], fondos = [];
+  if (p === '@') filas = BIB_ITEMS.length
+    ? buscar(BIB_ITEMS, (x) => `${x.titulo} ${x.sub || ''} ${x.tipo}`, q).slice(0, 32).map(bibAFila)
+    : [{ t: 'nada', i: '\uE714', n: 'Tu Biblioteca está vacía', sub: 'Abre Studio → Biblioteca y pulsa «Auto-detectar todo»' }];
+  else if (p === '!') filas = HIST.length                         // historial de avisos (tambien los que No molestar callo)
+    ? [{ t: 'borrar', i: '', n: 'Borrar el historial', sub: `${HIST.length} aviso${HIST.length > 1 ? 's' : ''}` },
+       ...buscar(HIST, ([t, x]) => `${t} ${x}`, q).map(([t, x, ms]) => ({ t: 'aviso', i: '', n: t,
+         sub: `${new Date(ms).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}${x ? ' · ' + x : ''}` }))]
+    : [{ t: 'aviso', i: '', n: 'Sin avisos', sub: 'Aquí quedan los avisos de Miku, el Elenco y los scripts' }];
+  else if (p === '=') filas = [EXTRA.filaCalc(resto)];
+  else if (p === '?') filas = [{ t: 'web', q: resto, i: '', n: resto ? `Buscar «${resto}» en la web` : 'Escribe qué buscar en la web', sub: 'Abre el navegador' }];
+  else if (p === '$') filas = [{ t: 'orden', q: resto, i: '', n: resto ? `Ejecutar: ${resto}` : 'Escribe una orden de consola', sub: 'Se abre en una consola nueva' }];
+  else if (p === '/') filas = buscar(ACCIONES, (a) => a.n, q).map((a) => ({ t: 'accion', ...a, sub: a.peligro ? 'Pide Enter dos veces' : '' }));
+  else if (p === ';') filas = CLIPS.length                   // portapapeles: Enter pega en la ventana de antes, Mayus+Enter solo copia
+    ? [{ t: 'borrarClips', i: '', n: 'Vaciar el historial del portapapeles', sub: `${CLIPS.length} elemento${CLIPS.length > 1 ? 's' : ''} · solo en memoria` },
+       ...buscar(CLIPS, ([, x, img]) => img ? 'imagen captura' : x, q).map(([id, x, img, ms]) => ({ t: 'clip', id, img, i: img ? '' : '',
+         n: img ? 'Imagen' : x.replace(/\s+/g, ' ').slice(0, 120), sub: `hace ${hace(Date.now() - ms)}` }))]
+    : [{ t: 'nada', i: '', n: 'El portapapeles está vacío', sub: 'Lo que copies desde ahora aparece aquí (las contraseñas no se guardan)' }];
+  else if (atajos === 'estilos' && !crudo) apps = [['', 'Como la barra', cfgBarra?.cristal], ['liso', 'Sin estilo'], ...Object.entries(NOMBRES)].map(([k, n, de = k]) => ({ estilo: k, n, c: EF[de] || ['var(--s2)', 'var(--txt)'] }));
+  else if (atajos && !crudo) filas = ATAJOS.map(([k, d]) => ({ t: 'nada', i: '', n: k, sub: d }));
+  else if (p === ':') filas = buscar(EMOJIS, ([, n]) => n, q).slice(0, 40).map(([e, n]) => ({ t: 'emoji', e, i: '', n: `${e}  ${n.split(' ')[0]}`, emoji: 1 }));
+  else if (p === '>') filas = VENTANAS.length
+    ? buscar(VENTANAS, ([, t]) => t, q).map(([hwnd, tit]) => ({ t: 'ventana', hwnd, i: '', n: tit, sub: 'Enter salta a esta ventana' }))
+    : [{ t: 'nada', i: '', n: 'No hay ventanas abiertas', sub: '' }];
+  else if (p && EXTRA.prefijos.includes(p)) filas = EXTRA.filas(p, resto, q);     // `p &&`: sin prefijo p es '' y cualquier texto «incluye» la cadena vacia
+  else if (menuTab === 'ptrp') {
+    const mPtrp = buscar(PTRP_APPS, (a) => `${a.n} ${a.sub} ${a.kw}`, q);
+    apps = mPtrp.map((a) => ({ ptrp: a }));
+    fondos = buscar(FONDOS, (f) => nomFondo(f) + ' ' + f, q);
+  } else {
+    apps = buscar(APPS, ([n]) => n, q, ([, r]) => USOS[r] || 0).slice(0, 40);
+    if (q.length >= 2) {
+      const mPtrp = buscar(PTRP_APPS, (a) => `${a.n} ${a.sub} ${a.kw}`, q).slice(0, 4)
+        .map((a) => ({ t: 'ptrp', app: a, i: a.i, n: a.n, sub: `${a.sub} · App integrada Wallposelenia`, ptrpTag: 1 }));
+      const mBib = BIB_ITEMS.length ? buscar(BIB_ITEMS, (x) => `${x.titulo} ${x.sub || ''}`, q).slice(0, 5).map(bibAFila) : [];
+      filas = [...mPtrp, ...mBib];
+    }
+    fondos = buscar(FONDOS, (f) => nomFondo(f) + ' ' + f, q);
+  }
+  nFilas = filas.length; nApps = apps.length;
+  vis = [...filas, ...apps.map((a) => a.n ? { t: 'estilo', k: a.estilo } : a.ptrp ? { t: 'ptrp', app: a.ptrp } : { t: 'app', a }), ...fondos.map((f) => ({ t: 'fondo', f }))];
+  sel = Math.min(sel, Math.max(0, vis.length - 1));
+  $('titulo').textContent = { '@': 'Biblioteca (Juegos, Anime, Música)', '=': 'Calculadora', '?': 'Web', '$': 'Orden', '/': 'Acciones', '!': 'Avisos', ';': 'Portapapeles', ':': 'Emoji', '>': 'Ventanas', ...EXTRA.titulos }[p] || (atajos && !crudo ? (atajos === 'estilos' ? 'Configurar fondo · Estilo del menú' : 'Atajos') : (menuTab === 'ptrp' ? 'Apps integradas de Wallposelenia' : 'Apps'));
+  const enTemaCfg = atajos === 'estilos' && !crudo;
+  if ($('menu-apps-tabs')) $('menu-apps-tabs').hidden = !!p || (atajos && !crudo);
+  if ($('tema-barra')) { $('tema-barra').hidden = !enTemaCfg; if (enTemaCfg) pintarTemaBarra(); }
+  if ($('verTemaCfg')) $('verTemaCfg').setAttribute('aria-pressed', String(enTemaCfg));
+  $('fondos').parentElement.hidden = !!p || (atajos && !crudo);
+
+  const appsFirma = [menuTab, p, atajos, estilo(true), cfgBarra?.cristal, filas.map((f) => `${f.t}:${f.n}:${f.sub || ''}`).join('\x1f'), apps.map((a) => a.n || (a.ptrp ? a.ptrp.id : a[1])).join('\x1f')].join('|');
+  const persFondos = (cfgBarra?.temas_personalizados || []).join(',');
+  const fondosFirma = [p ? 1 : 0, est[0] || '', persFondos, fondos.join('\x1f')].join('|');
+
+  if (forzar || appsFirma !== ultAppsFirma || !$('apps').childElementCount) {
+    ultAppsFirma = appsFirma;
+    $('apps').innerHTML = '<div class="sel-guia" id="sel-guia" aria-hidden="true"></div>'
+      + (filas.map((f, k) => `<button class="${f.emoji ? 'emo' : 'fila'}${k === sel ? ' sel' : ''}${f.peligro ? ' peligro' : ''}" data-k="${k}"${f.emoji ? ` title="${esc(f.n)}"` : ''}>
+        ${f.emoji ? `<span class="e">${f.e}</span><small>${esc(f.n.split('  ')[1])}</small>` : `${f.img ? `<img class="clipimg" src="http://clip.localhost/${f.id}" alt="" decoding="async">` : f.ptrpTag ? `<img class="ico-ptrp chico" src="logos/${f.app.id}.svg" alt="">` : `<span class="i">${f.i}</span>`}<span><b>${esc(f.n)}${f.ptrpTag ? '<span class="ptrp-tag">✿ Wallposelenia</span>' : ''}</b>${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</span>`}</button>`).join('')
+      + apps.map((item, i) => {
+        const k = nFilas + i;
+        if (item.n) return `<button class="app${k === sel ? ' sel' : ''}" data-k="${k}" aria-pressed="${item.estilo === estilo(true)}"><span class="ico-ptrp muestra" style="--m1:${item.c[0]};--m2:${item.c[1]}"></span><span class="nom">${item.n}</span></button>`;
+        if (item.ptrp) {
+          const a = item.ptrp;
+          return `<button class="app${k === sel ? ' sel' : ''}" data-k="${k}" title="${esc(a.n + ' — ' + a.sub)}">
+            <img class="ico-ptrp" src="logos/${a.id}.svg" alt="" decoding="async">
+            <span class="nom">${esc(a.n)}</span>${i < 9 ? `<kbd class="num">${i + 1}</kbd>` : ''}</button>`;
+        }
+        const [n, r] = item;
+        return `<button class="app${k === sel ? ' sel' : ''}" data-k="${k}" title="${esc(n)}">
+          <span class="ico"><img src="${ICO(r)}" alt="" loading="lazy" decoding="async" data-fallo="quitar" data-carga="quitar-sig"><span class="letra" style="background:${tono(n)}">${esc(n[0] || '?').toUpperCase()}</span></span>
+          <span class="nom">${esc(n)}</span>${i < 9 ? `<kbd class="num">${i + 1}</kbd>` : ''}</button>`;
+      }).join('')
+      || '<p class="tenue">Nada coincide.</p>');
+  } else {
+    $('apps').querySelectorAll('[data-k].sel').forEach((el) => el.classList.remove('sel'));
+    const cur = $('apps').querySelector(`[data-k="${sel}"]`);
+    if (cur) cur.classList.add('sel');
+  }
+
+  if (forzar || fondosFirma !== ultFondosFirma || (!$('fondos').childElementCount && !p)) {
+    ultFondosFirma = fondosFirma;
+    const persSet = new Set(cfgBarra?.temas_personalizados || []);
+    $('fondos').innerHTML = fondos.map((f, j) => { const k = nFilas + nApps + j, act = f === est[0], star = persSet.has(f) ? '★ ' : ''; return `<button class="fondo${k === sel ? ' sel' : ''}${act ? ' activo' : ''}" data-k="${k}" title="Poner ${esc(nomFondo(f))}${star ? ' (con configuración guardada)' : ''}">
+        <span class="mini-wrap"><img src="${MINI(f)}" alt="" loading="lazy" decoding="async" data-fallo="sin-miniatura">${act ? '<span class="chip ok insignia"><span class="punto"></span>En uso</span>' : ''}</span><span class="nom-f">${star}${esc(nomFondo(f))}</span></button>`; }).join('')
+      || '<p class="tenue">Ningún fondo coincide.</p>';
+  }
+  const elSel = document.querySelector('.sel');
+  elSel?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  moverGuiaApps(elSel && $('apps').contains(elSel) ? elSel : null, true);
+}
+// ---------- cristal líquido y estilos ----------
+let cfgBarra = null, gl = null, minimo = .5, dibujado = false; const UV = {};
+/** La ventana entera, sin contar la animación de entrada (getBoundingClientRect sí la cuenta). */
+const hoja = () => { const c = $('carta'); return [c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight]; };
+const sitio = () => [(screen.width - innerWidth) / 2, (screen.height - innerHeight) / 2];   // la ventana se abre siempre centrada
+/** Estilo del menú: el elegido aquí (guardado por tema en Rust) o, si no se ha elegido, el de la barra de tareas. `crudo` = lo elegido, sin resolver. */
+const estilo = (crudo) => { const vale = (k) => k === 'liso' || Object.hasOwn(EF, k) ? k : '', e = vale(localStorage.getItem('menuEstilo')); return crudo ? e : e || vale(cfgBarra?.cristal); };
+let puesto = null, jgl = null, jU = {}, jpr = null, jUlt = 0, jAnda = false, shellPend = false;
+function sincronizarShellMenu(c, enSegundoPlano = false) {
+  if (!c) return;
+  const opAntes = cfgBarra?.barra_opacidad;
+  cfgBarra = c;
+  if (typeof c.menu_estilo === 'string') {
+    try {
+      if (!localStorage.getItem('flor.shellMigradoMenu')) {
+        localStorage.setItem('flor.shellMigradoMenu', '1');
+        const viejo = localStorage.getItem('menuEstilo') || '';
+        if (!c.menu_estilo && !c.tema_personalizado && (viejo === 'liso' || Object.hasOwn(EF, viejo))) {
+          cfgBarra = { ...c, menu_estilo: viejo };
+          inv('barra_tareas_parche', { cambios: { menu_estilo: viejo } }).catch(() => {});
+        } else {
+          localStorage.setItem('menuEstilo', c.menu_estilo);
+        }
+      } else {
+        localStorage.setItem('menuEstilo', c.menu_estilo);
+      }
+    } catch {}
+  }
+  if (enSegundoPlano) { shellPend = true; return; }
+  shellPend = false;
+  vestirEstilo();
+  if (opAntes !== c.barra_opacidad) pintaCristal();
+  if (atajos === 'estilos') pintarTemaBarra();
+}
+const EFECTOS_BARRA = ['Líquido', 'Barras', 'Anillo', 'Chispas', 'Sin efecto'];
+function pintarTemaBarra() {
+  const c = cfgBarra || {};
+  const nom = est[0] ? nomFondo(est[0]) : (c.tema_activo ? nomFondo(c.tema_activo) : 'Global');
+  const chip = $('tm-estado');
+  if (chip) {
+    chip.className = 'chip ' + (c.tema_personalizado ? 'ok' : '');
+    chip.innerHTML = `<span class="punto"></span>${esc(nom)} · ${c.tema_personalizado ? 'Guardado' : 'Por defecto'}`;
+  }
+  if ($('tm-reset')) $('tm-reset').disabled = !c.tema_personalizado;
+  document.querySelectorAll('#tema-barra [data-tmm]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tmm === (c.modo || 'normal'))));
+  const bAct = c.barra_activa !== false;
+  if ($('tm-bactiva')) { $('tm-bactiva').textContent = bAct ? 'Visible' : 'Oculta'; $('tm-bactiva').setAttribute('aria-pressed', String(bAct)); }
+  const pos = c.barra_pos || 'arriba';
+  if ($('tm-bpos')) $('tm-bpos').textContent = { arriba: 'Arriba', abajo: 'Abajo', izquierda: 'Izq.', derecha: 'Der.' }[pos] || 'Arriba';
+  if ($('tm-befecto')) $('tm-befecto').textContent = '♪ ' + (c.barra_efecto || 'Líquido');
+  const me = estilo(true);
+  if ($('tm-copiar-cristal')) $('tm-copiar-cristal').setAttribute('aria-pressed', String(!!c.cristal && c.cristal === me));
+}
+async function guardarParcheMenu(cambios, msg) {
+  try {
+    const r = await inv('barra_tareas_parche', { cambios });
+    if (r) { sincronizarShellMenu(r, false); pintar(true); }
+    if (msg) estado(msg);
+  } catch (e) { estado(String(e), true); }
+}
+function vestirEstilo(sinVestir = false) {
+  const e = estilo(), c = EF[e], b = document.body; if (e === puesto) return; puesto = e; b.classList.toggle('estilo', !!c);
+  for (const [k, v] of Object.entries({ '--base': c?.[0], '--s0': c?.[0], '--ac-1': c?.[1], '--ac-2': c?.[1], '--txt': c && '#f7f8fc' })) v ? b.style.setProperty(k, v) : b.style.removeProperty(k);
+  if (dibujado && !sinVestir) vestir(); if (c) try { joya(Object.keys(EF).indexOf(e), c); } catch (x) { b.classList.remove('estilo'); console.error('joya:', x); }
+}
+/** Lienzo aparte y pequeño: así la joya se mueve sin redibujar la hoja de cristal. Compila solo la elegida. */
+function joya(ef, c) {
+  const cv = $('joya'), K = 1.3 * devicePixelRatio; if (!jgl) { jgl = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!jgl) return; cv.addEventListener('webglcontextlost', (x) => { x.preventDefault(); setTimeout(() => location.reload(), 1000); }); jgl.bindBuffer(jgl.ARRAY_BUFFER, jgl.createBuffer()); jgl.bufferData(jgl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), jgl.STATIC_DRAW); jgl.enableVertexAttribArray(0); jgl.vertexAttribPointer(0, 2, jgl.FLOAT, false, 0, 0); }
+  const g = jgl, pr = g.createProgram(), P = c.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+  for (const [t, f] of [[g.VERTEX_SHADER, '#version 300 es\nlayout(location = 0) in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'], [g.FRAGMENT_SHADER, JOYAS.replace('EFECTO', ef) + `void main(){ vec2 q = vec2(gl_FragCoord.x, Al * K - gl_FragCoord.y) / K; vec4 f = efecto(q, forma(q), T) * smoothstep(0., 26., min(q.x, An - q.x)); vec3 c = clamp(f.rgb, 0., 1.); o = vec4(c, max(clamp(f.a, 0., 1.), max(c.r, max(c.g, c.b)))); }`]]) { const s = g.createShader(t); g.shaderSource(s, f); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s)); g.attachShader(pr, s); g.deleteShader(s); }
+  g.linkProgram(pr); g.useProgram(pr); g.deleteProgram(jpr); jpr = pr; for (const k of ['T', 'K', 'An', 'Al', 'n', 'pz', 'pan', 'ac']) jU[k] = g.getUniformLocation(pr, k);
+  cv.width = Math.round(320 * K); cv.height = Math.round(48 * K); g.viewport(0, 0, cv.width, cv.height); g.uniform1f(jU.K, K); g.uniform1f(jU.An, 320); g.uniform1f(jU.Al, 48); g.uniform1i(jU.n, 1); g.uniform4f(jU.pz, -240, 30, 800, 60); g.uniform3fv(jU.pan, P[0]); g.uniform3fv(jU.ac, P[1]);
+  pintaJoya(performance.now()); andaJoya();
+}
+function pintaJoya(t) { jUlt = t; jgl.uniform1f(jU.T, t / 1000 % 3600 + 20); jgl.drawArrays(jgl.TRIANGLES, 0, 3); }
+/** 20 cuadros por segundo y solo con el menú abierto; en ahorro o con movimiento reducido se queda quieta. */
+function andaJoya() { if (jAnda) return; jAnda = true; requestAnimationFrame(function c(t) { if (!jpr || !document.body.classList.contains('estilo') || !$('carta').classList.contains('abierta') || reducido()) { jAnda = false; return; } if (t - jUlt >= 47) pintaJoya(t); requestAnimationFrame(c); }); }
+function pintaCristal() {
+  if (!gl || !dibujado) return; const k = devicePixelRatio, cv = $('cristal'), W = Math.round(innerWidth * k), H = Math.round(innerHeight * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+  const p = hoja(); gl.uniform2f(UV.pant, screen.width, screen.height); gl.uniform2fv(UV.base, sitio()); gl.uniform1f(UV.alto, innerHeight); gl.uniform1f(UV.esc, k); gl.uniform4fv(UV.r, p); gl.uniform1fv(UV.rad, [26]);
+  gl.uniform1f(UV.tinte, tinteDe(minimo, Math.max(58, cfgBarra?.barra_opacidad ?? 58))); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+let vez = 0;   // si llega antes la foto de un cambio posterior, la vieja se descarta
+async function vestir() {
+  const mia = ++vez; try {
+    gl ||= crearVidrio($('cristal'), 1, UV); if (!gl) return; const foto = await leerFoto(inv); if (mia !== vez) return foto.close();
+    minimo = vestirVidrio(gl, UV, foto, sitio(), [hoja()], ...(EF[estilo()] ? [8.5, .12] : [6.6])); foto.close(); dibujado = true; document.body.classList.add('vidrio'); pintaCristal();
+  } catch (e) { if (mia !== vez) return; dibujado = false; document.body.classList.remove('vidrio'); console.error('menu:', e); }
+}
+addEventListener('resize', pintaCristal);
+function pintarControl() {
+  $('aFondo').textContent = est[0] ? nomFondo(est[0]) : 'Sin fondo';
+  document.documentElement.style.setProperty('--anim', est[2] ? 0 : 1);   // modo ahorro = sin animaciones (Caelestia anim.durations.scale)
+  [['pausa', 1], ['ahorro', 2], ['cafeina', 4], ['dnd', 5], ['barra', 6], ['solo_fondo', 7]].forEach(([a, k]) => document.querySelector(`.tg[data-a=${a}]`).setAttribute('aria-pressed', !!est[k]));
+  const qb = $('quitar'); qb.dataset.a = est[3] ? 'quitar' : 'poner'; qb.title = est[3] ? 'Quitar fondo' : 'Poner fondo';
+  qb.setAttribute('aria-label', qb.title); qb.textContent = est[3] ? '' : '';
+  $('nAvisos').textContent = HIST.length ? Math.min(HIST.length, 99) : '';
+}
+
+// sonido y brillo: se leen al abrir y cada segundo mientras el menu tiene el foco (asi se ven las teclas multimedia)
+let tocando = 0;                                             // mientras se arrastra no se pisa el deslizador con lo leido
+const ponV = (el, n) => el.style.setProperty('--v', `${Math.max(0, Math.min(100, +n || 0))}%`);
+function pintarSonido([v, mudo, mic]) {
+  const n = Math.round(v * 100);
+  if (Date.now() - tocando > 800) { $('vol').value = n; ponV($('vol'), mudo ? 0 : n); }
+  $('volN').textContent = mudo ? '—' : n;
+  $('mudo').textContent = mudo ? '' : '';
+  $('mudo').setAttribute('aria-label', mudo ? 'Quitar silencio' : 'Silenciar');
+  $('mic').disabled = mic === null; $('mic').setAttribute('aria-pressed', !!mic);
+}
+const leerSonido = (a = {}) => inv('sonido', a).then(pintarSonido).catch(() => { $('vol').disabled = true; });
+let volPend = null;                                          // un solo envio a la vez; el ultimo valor gana
+async function mandarVol(n) {
+  if (volPend !== null) { volPend = n; return; }
+  volPend = n;
+  while (volPend !== null) { const x = volPend; await leerSonido({ volumen: x / 100, silencio: false }); if (volPend === x) volPend = null; }
+}
+$('vol').addEventListener('input', (e) => { tocando = Date.now(); ponV(e.target, e.target.value); $('volN').textContent = e.target.value; mandarVol(+e.target.value); });
+$('mudo').addEventListener('click', (e) => { e.preventDefault(); leerSonido({ silencio: $('volN').textContent !== '—' }); });
+let brilloSop = null, brilloCargadoEn = 0;
+async function leerBrillo(valor) {
+  if (valor === undefined && brilloSop === false) return;
+  if (valor === undefined && brilloCargadoEn && Date.now() - brilloCargadoEn < 20000) return;
+  const b = await inv('brillo', valor === undefined ? {} : { valor }).catch(() => null);
+  brilloSop = b !== null;
+  brilloCargadoEn = Date.now();
+  $('brilloF').hidden = b === null; if (b !== null) { if (Date.now() - tocando > 800) { $('bri').value = b; ponV($('bri'), b); } $('briN').textContent = b; }
+}
+$('bri').addEventListener('input', (e) => { tocando = Date.now(); ponV(e.target, e.target.value); $('briN').textContent = e.target.value; });
+$('bri').addEventListener('change', (e) => leerBrillo(+e.target.value));   // PowerShell tarda: solo al soltar
+for (const id of ['vol', 'bri']) $(id).closest('.desl').addEventListener('wheel', (e) => {
+  const s = $(id); if (s.disabled) return; e.preventDefault();
+  s.value = +s.value + (e.deltaY < 0 ? 2 : -2); s.dispatchEvent(new Event('input'));
+  if (id === 'bri') { clearTimeout(s.t); s.t = setTimeout(() => s.dispatchEvent(new Event('change')), 400); }
+}, { passive: false });
+
+// reproductor: lo que suene en Spotify, el navegador... (controles multimedia de Windows)
+let pistaVista = '';
+async function leerMusica(accion) {
+  let m = null; try { m = await inv('medios', accion ? { accion } : {}); } catch {}
+  $('musica').hidden = !m; if (!m) return;
+  const [tit, art, sonando] = m;
+  $('pTit').textContent = tit || 'Sin título'; $('pArt').textContent = art || ''; $('play').textContent = sonando ? '' : '';
+  if (tit + art !== pistaVista) { pistaVista = tit + art; $('cara').src = `http://cara.localhost/${Date.now()}`; }
+}
+setInterval(() => { if (!document.hasFocus() || !$('carta').classList.contains('abierta')) return; leerSonido(); leerMusica(); }, 1000);
+let bibCargadoEn = 0, paletaCargada = false;
+async function refrescar(forzarBib = false) {
+  let ms, bibR = null;
+  const pedirBib = forzarBib || !bibCargadoEn || (Date.now() - bibCargadoEn > 30000);
+  [est, FONDOS, HIST, CLIPS, ms, VENTANAS, bibR] = await Promise.all([
+    inv('estado_menu'), inv('fondos'), inv('historial').catch(() => []), inv('portapapeles').catch(() => []), inv('encendido'),
+    inv('ventanas_abiertas').catch(() => []),
+    pedirBib ? inv('biblioteca_buscar_global').catch(() => ({ items: [] })) : Promise.resolve(null),
+  ]);
+  if (bibR) { BIB_ITEMS = bibR.items || []; bibCargadoEn = Date.now(); }
+  await EXTRA.cargar(); sincronizarShellMenu(await inv('barra_tareas_leer').catch(() => null));
+  pintarControl(); pintar(); pintaCristal();
+  if (!paletaCargada) { paletaCargada = true; Promise.resolve(Flor.paleta()).then(vestir); }
+  $('aEncendido').textContent = `encendido hace ${hace(ms)}`;
+}
+const STUDIO_ACCIONES = new Set(['estudio', 'crear', 'etiquetas', 'animacion', 'paleta', 'herramientas', 'apps', 'ajustes', 'biblioteca']);
+async function activar(it, admin = false, alt = false) {
+  if (it?.t === 'estilo') {
+    localStorage.setItem('menuEstilo', it.k);
+    if (cfgBarra) cfgBarra = { ...cfgBarra, menu_estilo: it.k };
+    vestirEstilo(); pintar(true);
+    inv('barra_tareas_parche', { cambios: { menu_estilo: it.k } }).then((c) => { if (c) cfgBarra = c; }).catch(() => {});
+    return $('q').focus();
+  }   // se queda abierto para probar otro
+  if (!it) return;
+  try {
+    if (it.x) return await EXTRA.activar(it, admin, alt);
+    if (it.t === 'ptrp') {
+      await inv('abrir_miniapp', { id: it.app.id });
+      cerrarSuave();
+      return;
+    }
+    if (it.t === 'bib') {
+      const x = it.item;
+      if (x.tipo === 'juego') { await inv('juego_lanzar', { id: x.id }); cerrarSuave(); }
+      else if ((x.tipo === 'anime' || x.tipo === 'video' || x.tipo === 'musica') && x.ruta) {
+        await inv('biblioteca_abrir_externo', { ruta: x.ruta, pos: x.pos > 3 ? x.pos : null });
+        cerrarSuave();
+      } else {
+        await inv('control', { accion: 'biblioteca' });
+        cerrarSuave();
+      }
+      return;
+    }
+    if (it.t === 'app') { contar(it.a[1]); await inv('abrir_app', { ruta: it.a[1], admin }); }
+    else if (it.t === 'ventana') await inv('enfocar_ventana', { hwnd: it.hwnd });
+    else if (it.t === 'fondo') { estado(`Poniendo ${it.f}…`); await inv('cambiar_fondo', { nombre: it.f }); await refrescar(); estado(`${it.f} puesto.`); }
+    else if (it.t === 'calc') { if (it.v !== null) { await navigator.clipboard.writeText(String(it.v)); estado(`Copiado: ${it.v}`); } }
+    else if (it.t === 'web') { if (it.q) await inv('buscar_web', { q: it.q }); }
+    else if (it.t === 'orden') { if (it.q) await inv('ejecutar', { orden: it.q }); }
+    else if (it.t === 'aviso' || it.t === 'nada') return;
+    else if (it.t === 'clip') await inv('pegar', { id: it.id, pegar: !admin });
+    else if (it.t === 'emoji') await inv('pegar', { texto: it.e, pegar: !admin });
+    else if (it.t === 'borrarClips') { await inv('borrar_portapapeles'); await refrescar(); }
+    else if (it.pp) { $('q').value = ';'; sel = 0; pintar(); }
+    else if (it.at) { atajos = true; $('q').value = ''; sel = 0; pintar(); }
+    else if (it.t === 'borrar') { await inv('borrar_historial'); await refrescar(); }
+    else if (it.h) { $('q').value = '!'; sel = 0; pintar(); }
+    else if (it.e) {                                           // energia: apagar, reiniciar y salir piden Enter (o clic) dos veces en 3 s
+      if (it.peligro && armado !== it.e) { armado = it.e; setTimeout(() => { if (armado === it.e) armado = null; }, 3000); return estado(`Pulsa otra vez para ${it.n.toLowerCase()}.`, true); }
+      await inv('energia', { accion: it.e });
+    } else if (STUDIO_ACCIONES.has(it.a)) {
+      inv('control', { accion: it.a }).catch((er) => estado(String(er), true));
+      cerrarSuave();
+      return;
+    } else { await inv('control', { accion: it.a === 'quitarponer' ? (est[3] ? 'quitar' : 'poner') : it.a }); await refrescar(); }
+  } catch (e) { estado(String(e), true); }
+}
+// la llama Rust cada vez que se muestra: transición GPU 2-estados 100 % interrumpible, 0 flash, 0 reflows
+const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches || est[2];
+let finSalida = 0, refTimer = 0, cerrando = false, abiertoEn = 0, guiaRaf = 0, guiaPend = null;
+function moverGuiaApps(el, instantaneo = false) {
+  const g = $('sel-guia'); if (!g) return;
+  if (!el || !$('apps').contains(el)) { g.style.opacity = '0'; return; }
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const r = el.classList.contains('fila') ? 'var(--r-control)' : 'var(--r-tarjeta)';
+  if (instantaneo || reducido()) g.style.transition = 'none';
+  // Solo tocar width/height/radius si cambió el tipo de ítem: moverse entre apps es 100 % transform GPU
+  if (g._w !== w) { g.style.width = w + 'px'; g._w = w; }
+  if (g._h !== h) { g.style.height = h + 'px'; g._h = h; }
+  if (g._r !== r) { g.style.borderRadius = r; g._r = r; }
+  g.style.transform = `translate3d(${el.offsetLeft}px, ${el.offsetTop}px, 0)`;
+  g.style.opacity = '1';
+  if (instantaneo || reducido()) requestAnimationFrame(() => { g.style.transition = ''; });
+}
+$('apps').addEventListener('mouseover', (e) => {
+  const it = e.target.closest('[data-k]');
+  if (!it || !$('apps').contains(it)) return;
+  guiaPend = it;
+  if (guiaRaf) return;
+  guiaRaf = requestAnimationFrame(() => { guiaRaf = 0; if (guiaPend) moverGuiaApps(guiaPend, false); });
+});
+$('apps').addEventListener('mouseleave', () => {
+  guiaPend = null;
+  const act = $('apps').querySelector('.sel'); moverGuiaApps(act, false);
+});
+function cerrarSuave(desdeFoco = false) {
+  if (cerrando) return;
+  if (desdeFoco && performance.now() - abiertoEn < 220) return;
+  clearTimeout(refTimer);
+  const c = $('carta');
+  if (reducido()) { c.classList.remove('abierta'); return inv('cerrar_menu'); }
+  cerrando = true;
+  c.classList.remove('abierta');
+  clearTimeout(finSalida);
+  finSalida = setTimeout(() => { cerrando = false; inv('cerrar_menu'); }, 185);
+}
+window.cerrarSuave = cerrarSuave;
+function actualizarSel() {
+  document.querySelectorAll('[data-k].sel').forEach((el) => el.classList.remove('sel'));
+  const act = document.querySelector(`[data-k="${sel}"]`);
+  if (act) {
+    act.classList.add('sel');
+    act.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+  }
+  moverGuiaApps(act && $('apps').contains(act) ? act : null, false);
+}
+window.abrir = () => {
+  clearTimeout(finSalida); clearTimeout(refTimer);
+  cerrando = false; abiertoEn = performance.now();
+  const c = $('carta');
+  const qEl = $('q');
+  const teniaBusqueda = qEl.value !== '' || atajos;
+  qEl.value = ''; atajos = false; sel = 0; estado('');
+  if (teniaBusqueda) pintar();
+  else {
+    const act = $('apps').querySelector('.sel') || $('apps').querySelector('[data-k="0"]');
+    if (act) {
+      $('apps').querySelectorAll('[data-k].sel').forEach((el) => el.classList.remove('sel'));
+      act.classList.add('sel');
+      moverGuiaApps(act, true);
+    }
+  }
+  moverGuiaMtabs(true);
+  if (shellPend) { shellPend = false; vestirEstilo(); }
+  pintaCristal();
+  // Abrir en el siguiente vsync: 0 flash de contenido viejo, 100 % GPU compositor, interrumpible en 144 Hz
+  requestAnimationFrame(() => {
+    c.classList.add('abierta'); andaJoya();
+    qEl.focus({ preventScroll: true });
+  });
+  // Refrescar datos en segundo plano DESPUÉS de que termine la curva de entrada (cero tirones a mitad de vuelo)
+  refTimer = setTimeout(() => {
+    if (!c.classList.contains('abierta')) return;
+    refrescar().then(() => {
+      moverGuiaMtabs(true);
+      const act = $('apps').querySelector('.sel');
+      if (act && !guiaPend) moverGuiaApps(act, true);
+    });
+    leerSonido(); leerBrillo(); leerMusica();
+  }, 240);
+};
+
+$('q').addEventListener('input', () => { sel = 0; atajos = false; pintar(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return cerrarSuave();
+  if (e.key === 'F1') { e.preventDefault(); atajos = !atajos; $('q').value = ''; sel = 0; return pintar(); }
+  if (document.activeElement !== $('q')) return;
+  const cols = Math.max(1, Math.floor($('apps').clientWidth / 126)), enApps = (sel >= nFilas && sel < nFilas + nApps) || vis[sel]?.t === 'emoji';   // los emojis tambien van en rejilla
+  const tecla = e.ctrlKey && e.key === 'j' ? 'ArrowDown' : e.ctrlKey && e.key === 'k' ? 'ArrowUp' : e.key;   // Ctrl+J/K como en rofi
+  const mover = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: enApps ? cols : 1, ArrowUp: enApps ? -cols : -1 }[tecla];
+  if (mover) { e.preventDefault(); sel = Math.max(0, Math.min(vis.length - 1, sel + mover)); return actualizarSel(); }
+  if (e.key === 'Tab') {                                       // salta entre apps y fondos
+    e.preventDefault(); const fondos = nFilas + nApps; sel = sel < fondos && vis.length > fondos ? fondos : 0; return actualizarSel();
+  }
+  const n = e.altKey && /^Digit[1-9]$/.test(e.code) ? +e.code.slice(5) : 0;   // Alt+1..9 abre la app numerada
+  if (n && n <= nApps) { e.preventDefault(); return activar(vis[nFilas + n - 1]); }
+  if (e.key === 'Enter') activar(vis[sel], e.shiftKey, e.altKey);
+});
+document.addEventListener('click', (e) => {
+  const k = e.target.closest('[data-k]'); if (k) return activar(vis[+k.dataset.k], e.shiftKey);
+  const en = e.target.closest('[data-e]');
+  if (en) {                                                  // apagar, reiniciar y salir: segundo clic en 3 s para confirmar
+    if (en.dataset.confirmar && !en.classList.contains('seguro')) {
+      en.classList.add('seguro'); estado(`Pulsa otra vez para ${en.title.toLowerCase()}.`, true);
+      return setTimeout(() => en.classList.remove('seguro'), 3000);
+    }
+    return inv('energia', { accion: en.dataset.e }).catch((er) => estado(String(er), true));
+  }
+  const b = e.target.closest('[data-a]');
+  if (b) {
+    const ac = b.dataset.a;
+    if (STUDIO_ACCIONES.has(ac)) {
+      inv('control', { accion: ac }).catch((er) => estado(String(er), true));
+      cerrarSuave();
+      return;
+    }
+    const cerrarDespues = ac === 'solo_fondo' && b.getAttribute('aria-pressed') !== 'true';
+    return inv('control', { accion: ac }).then(() => { refrescar(); if (ac === 'mic') leerSonido(); if (cerrarDespues) cerrarSuave(); }).catch((er) => estado(String(er), true));
+  }
+  const m = e.target.closest('[data-m]');
+  if (m) return leerMusica(m.dataset.m).then(() => setTimeout(leerMusica, 500));   // el estado de la app tarda un poco en cambiar
+  if (e.target.closest('#verEstilos') || e.target.closest('#verTemaCfg')) { atajos = atajos === 'estilos' ? false : 'estilos'; $('q').value = ''; sel = 0; pintar(true); return $('q').focus(); }
+  if (e.target.closest('#tm-cerrar')) { atajos = false; sel = 0; pintar(true); return $('q').focus(); }
+  const tmm = e.target.closest('#tema-barra [data-tmm]');
+  if (tmm) {
+    const m = tmm.dataset.tmm;
+    return guardarParcheMenu({ modo: m, flotante: m === 'isla', cristal: m === 'transparente' ? (cfgBarra?.cristal || '') : '' }, `Barra de tareas: ${tmm.textContent} (guardado en este fondo)`);
+  }
+  if (e.target.closest('#tm-copiar-cristal')) {
+    const eAct = estilo();
+    const k = eAct && Object.hasOwn(EF, eAct) ? eAct : (eAct === 'liso' ? 'liso' : '');
+    return guardarParcheMenu({ modo: k ? 'transparente' : (cfgBarra?.modo || 'normal'), flotante: false, cristal: k }, k ? `Cristal de barra de tareas: ${NOMBRES[k] || 'Liso'} (guardado)` : 'Cristal quitado de la barra de tareas');
+  }
+  if (e.target.closest('#tm-bactiva')) {
+    const sig = cfgBarra?.barra_activa === false;
+    return guardarParcheMenu({ barra_activa: sig }, sig ? 'Barra superior visible en este fondo' : 'Barra superior oculta en este fondo');
+  }
+  if (e.target.closest('#tm-bpos')) {
+    const ordenPos = ['arriba', 'abajo', 'izquierda', 'derecha'];
+    const sig = ordenPos[(ordenPos.indexOf(cfgBarra?.barra_pos || 'arriba') + 1) % ordenPos.length];
+    return guardarParcheMenu({ barra_pos: sig, barra_activa: true }, `Barra superior: ${sig} (guardado en este fondo)`);
+  }
+  if (e.target.closest('#tm-befecto')) {
+    const sig = EFECTOS_BARRA[(EFECTOS_BARRA.indexOf(cfgBarra?.barra_efecto || 'Líquido') + 1) % EFECTOS_BARRA.length];
+    return guardarParcheMenu({ barra_efecto: sig }, `Música en barra superior: ${sig} (guardado)`);
+  }
+  if (e.target.closest('#tm-guardar')) {
+    const c = cfgBarra || {};
+    const snap = {
+      modo: c.modo || 'normal', opacidad: c.opacidad ?? 62, flotante: !!c.flotante, alineacion: c.alineacion || 'centro',
+      dinamica: c.dinamica !== false, auto_ocultar: !!c.auto_ocultar, cristal: c.cristal || '',
+      menu_estilo: estilo(true), barra_activa: c.barra_activa !== false, barra_pos: c.barra_pos || 'arriba',
+      barra_opacidad: c.barra_opacidad ?? 66, barra_encima: !!c.barra_encima, barra_efecto: c.barra_efecto || 'Líquido'
+    };
+    const nom = est[0] ? nomFondo(est[0]) : 'este fondo';
+    return guardarParcheMenu(snap, `Configuración guardada para ${nom}.`);
+  }
+  if (e.target.closest('#tm-reset')) {
+    return inv('barra_tareas_restablecer_tema', {}).then((r) => {
+      if (r) { sincronizarShellMenu(r, false); pintar(true); }
+      estado('Este fondo vuelve a usar la configuración por defecto.');
+    }).catch((er) => estado(String(er), true));
+  }
+  const btnTodos = e.target.closest('#tm-todos');
+  if (btnTodos) {
+    if (!btnTodos.classList.contains('seguro')) {
+      btnTodos.classList.add('seguro'); estado('Pulsa otra vez «A todos» para aplicarlo a todos los fondos.', true);
+      return setTimeout(() => btnTodos.classList.remove('seguro'), 3000);
+    }
+    btnTodos.classList.remove('seguro');
+    return inv('barra_tareas_aplicar_todos', { cfg: { menu_estilo: estilo(true) } }).then((r) => {
+      if (r) { sincronizarShellMenu(r, false); pintar(true); }
+      estado('Configuración aplicada a todos los fondos.');
+    }).catch((er) => estado(String(er), true));
+  }
+  if (e.target.closest('#verAvisos')) { $('q').value = '!'; sel = 0; pintar(); return $('q').focus(); }
+  if (!e.target.closest('#carta')) cerrarSuave();                     // clic fuera de la carta = cerrar, como un menu de rice
+});
+T.event?.listen?.('paleta', () => {
+  paletaCargada = true;
+  if (shellPend) { shellPend = false; vestirEstilo(true); }
+  Promise.resolve(Flor.paleta()).then(vestir);
+});
+T.event?.listen?.('shell_cfg', (ev) => {
+  const abierta = !!$('carta')?.classList.contains('abierta');
+  sincronizarShellMenu(ev?.payload, !abierta);
+  if (abierta) pintar(true);
+});
+(async () => {
+  const esPre = new URLSearchParams(location.search).has('pre');
+  APPS = await inv('apps');
+  await refrescar(true);
+  leerSonido(); leerMusica();
+  if (!esPre) window.abrir();
+})();
+</script>
+</body>
+</html>

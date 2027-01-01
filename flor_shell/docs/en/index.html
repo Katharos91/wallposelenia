@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallposelenia Studio — Live 144 FPS Desktop, Local AI Creator &amp; 0% GPU | Mistic_Labs</title>
+<meta name="description" content="Complete free Rust + WebGL2 desktop studio for Windows 10/11 by Mistic_Labs: 144 FPS live wallpapers, 0% GPU pause (0.18s resume), 100% local AI wallpaper creator (bones, cloth flow & fireworks), Light Video Mode, auto app palette, local anime library & 9 mini-apps.">
+<meta name="theme-color" content="#070912">
+<meta property="og:site_name" content="Wallposelenia Studio">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Wallposelenia Studio — 144 FPS Wallpapers, Local AI Creator &amp; 0% GPU">
+<meta property="og:description" content="Complete free edition for Windows 10/11: WebGL2 live wallpapers (0% GPU in games, 0.18s resume), local AI animator, Light Mode, auto palette & anime library.">
+<meta property="og:image" content="../assets/og_cover_en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wallposelenia Studio — 144 FPS Wallpapers, Local AI Creator &amp; 0% GPU">
+<meta name="twitter:description" content="Complete free Rust desktop studio for Windows 10/11 by Mistic_Labs. 144 FPS wallpapers, local AI creator, Light Mode & anime library. 100% local.">
+<meta name="twitter:image" content="../assets/og_cover_en.png">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Wallposelenia Studio",
+  "author": { "@type": "Organization", "name": "Mistic_Labs" },
+  "publisher": { "@type": "Organization", "name": "Mistic_Labs" },
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "DesktopEnhancementApplication",
+  "softwareVersion": "1.0.0",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Complete free Rust + Tauri v2 + WebGL2 desktop studio for Windows 10/11: 144 FPS live wallpapers with 0% GPU pause (0.18s resume), 100% local AI creator, Light Video Mode, auto app palette, local anime library & 9 active built-in mini-apps."
+}
+</script>
+</head>
+<body>
+<div class="cosmos" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav-bar">
+  <a class="brand" href="#top">
+    <img src="../assets/logo.png" alt="Wallposelenia Studio logo">
+    <span>Wallposelenia</span>
+    <small id="nav-ver">v1.0.0</small>
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#tour">Tour</a>
+    <a href="#modules">Modules</a>
+    <a href="#compare">Compare</a>
+    <a href="#security">Security</a>
+    <a href="#faq">FAQ</a>
+    <a id="nav-github" href="#download">Releases</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <a class="btn btn-sm" href="../" lang="es" title="Cambiar a Español" style="padding:7px 11px;min-width:auto">ES</a>
+    <a class="btn btn-primary btn-sm" data-download href="#download">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download
+    </a>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero" id="download">
+    <div class="pill-badge">
+      <span class="pill-dot"></span>
+      <span id="hero-pill">Windows 10/11 · Complete Free Edition · Drive Picker · No Admin</span>
+    </div>
+    <h1>Your desktop alive at <span class="grad-txt">144&nbsp;FPS, Local AI Creator</span> &amp;&nbsp;0%&nbsp;GPU in games.</h1>
+    <p class="lead">
+      A complete <strong>Rust + WebGL2</strong> studio by <strong>Mistic_Labs</strong> uniting live wallpapers (resumes in <strong>0.18s</strong>), a <strong>100% local AI creator</strong> (hair/cloth bones &amp; fireworks), <strong>Light Video Mode</strong>, quick menu (<span class="kbd">Win+Alt+Space</span>), auto app theming &amp; local library — free and account-free.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" data-download href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="cta-main-txt">Download Complete Edition (.exe)</span>
+      </a>
+      <button type="button" class="btn" id="btn-share" hidden>Send link to my PC</button>
+      <a class="btn" href="#security">Verify SHA-256</a>
+    </div>
+
+    <div class="hero-meta">
+      <span>100% Free · No accounts or subscriptions</span>
+      <span>•</span>
+      <span>Single-screen installer with drive picker</span>
+      <span>•</span>
+      <span>Optional local AI (~3.25 GB)</span>
+    </div>
+
+    <div class="showcase-shell">
+      <div class="showcase-stage">
+        <video id="stage-video" src="../assets/hero_demo.mp4" poster="../assets/cap_desktop.webp" autoplay muted loop playsinline preload="metadata"></video>
+        <img id="stage-img" src="../assets/cap_desktop.webp" alt="Animated desktop running Wallposelenia Studio" hidden>
+        <div class="stage-bar">
+          <div class="stage-pill">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="stage-cap">Live demo: WebGL2 animated desktop + Win + Alt + Space quick menu</span>
+          </div>
+          <button type="button" class="stage-pill stage-action" id="btn-video-toggle">Pause</button>
+        </div>
+      </div>
+
+      <div class="showcase-tabs" role="tablist" aria-label="Real Studio views">
+        <button type="button" class="tab-btn active" data-shot="video">▶ Live demo</button>
+        <button type="button" class="tab-btn" data-shot="desktop">Desktop</button>
+        <button type="button" class="tab-btn" data-shot="menu">Quick menu</button>
+        <button type="button" class="tab-btn" data-shot="proyectos">Projects</button>
+        <button type="button" class="tab-btn" data-shot="crear">Local AI</button>
+        <button type="button" class="tab-btn" data-shot="paleta">App palette</button>
+        <button type="button" class="tab-btn" data-shot="biblioteca">Anime library</button>
+        <button type="button" class="tab-btn" data-shot="apps">Mini-apps</button>
+        <button type="button" class="tab-btn" data-shot="animacion">GPU &amp; FPS</button>
+        <button type="button" class="tab-btn" data-shot="widgets">Widgets</button>
+        <button type="button" class="tab-btn" data-shot="setup">Installer</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Key metrics">
+    <div class="stat"><strong>0% GPU</strong><span>Pauses in games · 0.18s resume</span></div>
+    <div class="stat"><strong>Local AI</strong><span>Hair/cloth bones &amp; fireworks</span></div>
+    <div class="stat"><strong>Light Mode</strong><span>Stutter-free video bake in 1 click</span></div>
+    <div class="stat"><strong>100% Free</strong><span>Drive picker · no admin or accounts</span></div>
+  </section>
+
+  <section class="block" id="tour">
+    <div class="sec-head">
+      <span class="sec-kicker">Built for daily use</span>
+      <h2>Every screen handcrafted, zero bloat</h2>
+      <p>Click any screenshot to inspect it full-screen.</p>
+    </div>
+
+    <div class="split-list">
+      <article class="split">
+        <div class="split-copy">
+          <span class="sec-kicker" style="color:var(--blue)">Live Wallpapers &amp; Gallery</span>
+          <h3>Your entire collection in one click, with Day / Night rotation</h3>
+          <p>Switch between animated WebGL2 scenes, MP4/WebM videos, GIFs, or the bundled procedural <strong>Aurora Nocturna</strong> wallpaper — no sluggish reloads.</p>
+          <ul class="check-list">
+            <li>Fast in-memory switch (~40–150 ms) and instant widget hide with <span class="kbd">Win+Alt+H</span> (<em>Wallpaper-Only</em>).</li>
+            <li><strong>Light Wallpaper Mode:</strong> bake any WebGL2 scene into a stutter-free looping video for laptops &amp; low-end PCs.</li>
+            <li>Multi-monitor modes: Primary only (−50% RAM), Duplicate with smart VSync, or Extend.</li>
+          </ul>
+        </div>
+        <div class="split-media" data-zoom>
+          <img src="../assets/cap_proyectos.webp" alt="Wallposelenia Studio Projects gallery" loading="lazy">
+          <span class="zoom-tag">Expand</span>
+        </div>
+      </article>
+
+      <article class="split flip">
+        <div class="split-copy">
+          <span class="sec-kicker" style="color:var(--orchid)">Dynamic App Palette</span>
+          <h3>One click and your browser, terminal, and editor match your wallpaper</h3>
+          <p>Extracts harmonious colors from your active wallpaper with real-time WCAG contrast checks and syncs your favorite apps automatically.</p>
+          <ul class="check-list">
+            <li>Direct apply (with auto profile detection &amp; backup) for <strong>Vivaldi, Windows Terminal, VS Code, Obsidian, and GlazeWM</strong>.</li>
+            <li>Ready-to-use exports for Firefox/Zen, Discord (Vencord), Spicetify, and plain CSS.</li>
+            <li>Auto-sync mode: change your wallpaper and all checked apps update automatically.</li>
+          </ul>
+        </div>
+        <div class="split-media" data-zoom>
+          <img src="../assets/cap_paleta.webp" alt="Dynamic Palette generator with live Vivaldi preview" loading="lazy">
+          <span class="zoom-tag">Expand</span>
+        </div>
+      </article>
+
+      <article class="split">
+        <div class="split-copy">
+          <span class="sec-kicker" style="color:var(--cyan)">Quick Menu &amp; Performance</span>
+          <h3>Full control with <span class="kbd">Win+Alt+Space</span> and 0% GPU in games</h3>
+          <p>A translucent command center always ready above any window, paired with live RAM/process metrics and FPS capping without losing sharpness.</p>
+          <ul class="check-list">
+            <li>App launcher, music, volume, 1-click routines (<em>Cinema, Game, Study</em>), and <span class="kbd">Win+Alt+H</span> <em>Wallpaper-Only</em> toggle.</li>
+            <li><strong>0% GPU pause</strong> even when multiple windows cover a monitor, <strong>~0.18s resume</strong>, and GPU crash auto-recovery.</li>
+            <li>Single-pass GPU finish (Bloom, CAS sharpening, 2.5D depth, and color temperature).</li>
+          </ul>
+        </div>
+        <div class="split-media" data-zoom>
+          <img src="../assets/cap_menu.webp" alt="Wallposelenia Studio quick menu overlay" loading="lazy">
+          <span class="zoom-tag">Expand</span>
+        </div>
+      </article>
+
+      <article class="split flip">
+        <div class="split-copy">
+          <span class="sec-kicker" style="color:var(--orchid)">Built-in Local Library</span>
+          <h3>Your anime, movies, games, and music with automatic posters</h3>
+          <p>Point to your local folders of anime, series, movies, portable games, manga/PDF, or music for a streaming-style library — 100% yours and offline-first.</p>
+          <ul class="check-list">
+            <li>Automatic background posters via <strong>AniList</strong> (anime), <strong>Wikipedia</strong> (movies), and offline <strong>FFmpeg</strong> fallback.</li>
+            <li><strong>Sofa Mode</strong> with PS4, PS5, and Xbox controller navigation from the couch.</li>
+            <li>External game launcher with playtime tracking and automatic Game Mode.</li>
+          </ul>
+        </div>
+        <div class="split-media" data-zoom>
+          <img src="../assets/cap_biblioteca.webp" alt="Local anime library with automatic posters" loading="lazy">
+          <span class="zoom-tag">Expand</span>
+        </div>
+      </article>
+
+      <article class="split">
+        <div class="split-copy">
+          <span class="sec-kicker" style="color:var(--cyan)">9 Active Mini-Apps (+ 4 Coming Soon)</span>
+          <h3>Everyday utilities in tabs, without cluttering your PC</h3>
+          <p>Only 100% native Windows/Rust tools are unlocked in v1.0 so everything works out of the box. Four heavier tools are honestly marked <em>Coming Soon</em> until bundled.</p>
+          <ul class="check-list">
+            <li><strong>Capture &amp; native Windows OCR</strong> with region snip and color eyedropper.</li>
+            <li><strong>PS4/PS5/Xbox Controllers</strong> (battery, LED, drift test, couch mouse) + <strong>Floating taskbar</strong>.</li>
+            <li><strong>Per-app WASAPI audio, Pomodoro</strong> with ambient sound, Notes, Modes, and System Monitor.</li>
+          </ul>
+        </div>
+        <div class="split-media" data-zoom>
+          <img src="../assets/cap_apps.webp" alt="Built-in mini-apps hub" loading="lazy">
+          <span class="zoom-tag">Expand</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="modules">
+    <div class="sec-head">
+      <span class="sec-kicker">Integrated ecosystem</span>
+      <h2>Replace 5 heavy programs with one Rust desktop studio</h2>
+      <p>Everything runs locally on your PC — no cloud servers, no subscriptions, no mandatory accounts.</p>
+    </div>
+    <div class="bento">
+      <article class="card">
+        <h3>100% Local AI Creator</h3>
+        <p>Animate your own static illustrations locally: bone-driven hair &amp; cloth, automatic skirt/cape flow in a unified breeze, fireworks, and per-gem colored halos.</p>
+      </article>
+      <article class="card">
+        <h3>Light Mode &amp; Video/GIF</h3>
+        <p>Bake any WebGL2 scene into a stutter-free looping video for laptops/low-end PCs, or play any MP4/WebM/GIF with per-monitor occlusion pause.</p>
+      </article>
+      <article class="card">
+        <h3>Widgets, Bar &amp; Wallpaper-Only</h3>
+        <p>Clock, battery, music, and native Win32 Rust metrics with a customizable top bar and <code>Win+Alt+H</code> instant widget hide.</p>
+      </article>
+      <article class="card">
+        <h3>Local Library &amp; 9 Mini-Apps</h3>
+        <p>Anime, movies, music, and games with auto posters (AniList + Wikipedia), controller Sofa Mode, OCR, WASAPI audio, Pomodoro &amp; Notes.</p>
+      </article>
+      <article class="card">
+        <h3>1-Click .zip Backups</h3>
+        <p>Export and import your entire configuration, library, and preferences in a single ZIP archive to migrate PCs effortlessly.</p>
+      </article>
+      <article class="card">
+        <h3>1-Screen Installer + Drive Picker</h3>
+        <p>Pick any drive with live free-space checks, toggle optional Local AI (~3.25 GB), no admin rights, and clean uninstall.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="compare">
+    <div class="sec-head">
+      <span class="sec-kicker">Why choose it</span>
+      <h2>Your whole desktop in a fraction of the weight</h2>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="hl">Wallposelenia Studio</th>
+            <th>Traditional wallpaper apps</th>
+            <th>Separate combo (Wallpapers + Rainmeter + Launcher)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Installer &amp; custom drive picker</td><td class="hl"><span class="ok">✓ 1-screen · Pick any drive</span></td><td class="dim">200–500 MB (Steam)</td><td class="dim">450+ MB (multiple installers)</td></tr>
+          <tr><td>0% GPU pause &amp; instant resume</td><td class="hl"><span class="ok">✓ 0% GPU · ~0.18s resume</span></td><td class="dim">Single-window only</td><td class="dim">Wallpaper engine only</td></tr>
+          <tr><td>Local AI wallpaper animation</td><td class="hl"><span class="ok">✓ Included free (100% local)</span></td><td class="dim">Manual editor / no local AI</td><td class="dim">Not included</td></tr>
+          <tr><td>Light Video Mode (low-end PCs)</td><td class="hl"><span class="ok">✓ 1-click stutter-free bake</span></td><td class="dim">Not included</td><td class="dim">Manual OBS / FFmpeg</td></tr>
+          <tr><td>Synced palette (Vivaldi, Terminal, VS Code, Obsidian)</td><td class="hl"><span class="ok">✓ Built-in (1 click)</span></td><td class="dim">Windows accent only</td><td class="dim">Manual setup</td></tr>
+          <tr><td>Top bar + Quick menu + Library + 9 Mini-apps</td><td class="hl"><span class="ok">✓ All in 1 free app</span></td><td class="dim">Not included</td><td class="dim">3–5 processes running</td></tr>
+          <tr><td>Admin rights / account / subscription</td><td class="hl"><span class="ok">✓ None · 100% free</span></td><td class="dim">Paid / Steam</td><td class="dim">Admin on several</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="editions">
+    <div class="sec-head">
+      <span class="sec-kicker">One complete edition · 100% free</span>
+      <h2>Everything in one installer — you pick what to enable</h2>
+      <p>No paid Pro tier, no subscriptions, no accounts. Pick your drive in the single-screen installer and toggle Local AI Creator whenever you want.</p>
+    </div>
+    <div class="editions">
+      <article class="ed-card">
+        <div class="ed-head"><h3>Complete Studio</h3><span class="ed-badge">Included · Free</span></div>
+        <div class="ed-price">Free <small>forever</small></div>
+        <p>Fast, lightweight install with your full animated Windows desktop ready right away.</p>
+        <ul class="check-list">
+          <li>WebGL2 engine up to 144 FPS + <strong>Light Video Mode</strong> + MP4, WebM &amp; GIF.</li>
+          <li><strong>0% GPU pause</strong> (~0.18s resume), GPU crash recovery &amp; <code>Win+Alt+H</code> Wallpaper-Only.</li>
+          <li>Floating bar, native widgets, and <code>Win+Alt+Space</code> quick menu.</li>
+          <li>Dynamic palette (Vivaldi, Terminal, VS Code, Obsidian, GlazeWM).</li>
+          <li>Local library (Anime, Movies, Games, Music) + Sofa Mode.</li>
+          <li>9 active built-in mini-apps (+ 4 coming soon), embedded Python &amp; <code>.zip</code> backups.</li>
+        </ul>
+        <div class="ed-actions"><a class="btn btn-primary" data-download href="#download">Download free</a></div>
+      </article>
+      <article class="ed-card pro">
+        <div class="ed-head"><h3>+ Local AI Creator</h3><span class="ed-badge">Optional checkbox · Free</span></div>
+        <div class="ed-price">Free <small>100% on your PC</small></div>
+        <p>Enable it with one checkbox in the same installer (custom drive picker; ~3.25 GB compressed).</p>
+        <ul class="check-list">
+          <li>Animate your own static illustrations with zero cloud uploads.</li>
+          <li><strong>Bone-driven hair &amp; cloth</strong> + automatic skirt/cape/ribbon flow in one unified breeze.</li>
+          <li><strong>Automatic fireworks</strong> with building &amp; moon protection.</li>
+          <li><strong>Per-gem colored halos</strong>, per-face eyes, and tilted-head blinking.</li>
+        </ul>
+        <div class="ed-actions"><a class="btn btn-primary" data-download href="#download">Download with AI toggle</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="security">
+    <div class="sec-head">
+      <span class="sec-kicker">Full transparency</span>
+      <h2>Safe installation &amp; SHA-256 verification</h2>
+      <p>Because this is a brand-new independent release without a commercial signing certificate yet, Windows SmartScreen displays a standard preventive warning.</p>
+    </div>
+    <div class="trust-panel">
+      <div>
+        <h3 style="font-size:18px; margin-bottom:6px">If you see “Windows protected your PC”</h3>
+        <p style="font-size:14px; color:var(--txt-2)">Verify the SHA-256 hash on the right, then continue in 2 clicks:</p>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-num">1</div><div><b>Run <code>WallposeleniaSetup-1.0.0.exe</code></b><span>Per-user install in <code>%LOCALAPPDATA%</code>; never asks for admin rights.</span></div></div>
+          <div class="step-item"><div class="step-num">2</div><div><b>Click “More info”</b><span>Located directly under the Microsoft Defender SmartScreen message.</span></div></div>
+          <div class="step-item"><div class="step-num">3</div><div><b>Click “Run anyway”</b><span>The dark installer opens and finishes in ~3 seconds.</span></div></div>
+        </div>
+      </div>
+      <div class="sha-box">
+        <div>
+          <span class="sec-kicker" style="color:var(--cyan)">Verifiable integrity</span>
+          <h3 style="font-size:16.5px; margin-bottom:6px">Official SHA-256 (<span id="sha-ver">v1.0.0</span>)</h3>
+          <p style="font-size:13px; color:var(--txt-2); margin-bottom:12px">Confirm in PowerShell that your download matches byte for byte:</p>
+          <div class="sha-code" id="sha-value">F42A4F486914C7854AD4AB8690FBD64F536769A21A1EFDE6AF392BEAE98447CE</div>
+        </div>
+        <div style="display:grid; gap:8px">
+          <div class="sha-code" id="sha-cmd" style="font-size:11.5px; color:var(--txt-2)">Get-FileHash .\WallposeleniaSetup-1.0.0.exe -Algorithm SHA256</div>
+          <div class="sha-actions">
+            <button type="button" class="btn btn-sm" id="btn-copy-sha">Copy hash</button>
+            <button type="button" class="btn btn-sm" id="btn-copy-cmd">Copy command</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="sec-head"><span class="sec-kicker">Common questions</span><h2>Quick FAQ</h2></div>
+    <div class="faq">
+      <details open>
+        <summary>Does it lower my FPS when playing Valorant, Genshin, or other games?</summary>
+        <p>No. Wallposelenia detects when a game, a maximized window, or even multiple windows together cover a monitor and freezes WebGL2 instantly (<strong>0% GPU</strong>, no cursor/data/audio polling). When uncovered, it resumes in <strong>~0.18s</strong> and auto-recovers if the GPU driver restarts.</p>
+      </details>
+      <details>
+        <summary>What is Light Wallpaper Mode for laptops &amp; low-end PCs?</summary>
+        <p>It bakes any WebGL2 scene into a stutter-free looping video (<code>&lt;name&gt;-ligero</code>) using a deterministic frame clock — so even slower PCs produce smooth loops while keeping per-monitor occlusion pause.</p>
+      </details>
+      <details>
+        <summary>What does Local AI Creator include and how much space does it take?</summary>
+        <p>It's included <strong>free</strong> as an optional checkbox in the single-screen installer, with a <strong>custom drive picker</strong>. Animate your own illustrations locally with bone-driven hair &amp; cloth, automatic skirt/cape flow, unified breeze, fireworks, and per-gem colored halos (~3.25 GB compressed models).</p>
+      </details>
+      <details>
+        <summary>What language is the desktop app interface in?</summary>
+        <p>The desktop app and installer UI are currently in <strong>Spanish</strong> (with clear icons throughout). Full in-app <strong>English localization</strong> is planned next.</p>
+      </details>
+      <details>
+        <summary>Does it work with mixed refresh-rate monitors (e.g., 144 Hz + 60 Hz)?</summary>
+        <p>Yes. Choose between <em>Primary only</em> (~50% less RAM/GPU), <em>Duplicate</em> with smart VSync interleaving on the secondary display, or <em>Extend</em>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <h2>Bring your desktop to life today</h2>
+    <p>Download the complete free edition for Windows 10 &amp; 11 by Mistic_Labs. Single-screen installer with drive picker, no accounts, 100% local.</p>
+    <div class="hero-cta" style="margin-bottom:0">
+      <a class="btn btn-primary" data-download href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="cta-foot-txt">Download Wallposelenia Studio v1.0.0</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>© 2026 <strong>Mistic_Labs</strong> · Wallposelenia Studio — Built with Rust, Tauri v2 &amp; WebGL2.</div>
+  <div class="foot-links">
+    <a id="link-releases" href="#download">GitHub Releases</a>
+    <a id="link-changelog" href="../CHANGELOG.md">Changelog</a>
+    <a id="link-privacy" href="../PRIVACY.md">Privacy</a>
+    <a id="link-license" href="../LICENSE.txt">License</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded view">
+  <button type="button" class="lightbox-close" id="lb-close" aria-label="Close">×</button>
+  <div class="lightbox-inner">
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../app.js"></script>
+</body>
+</html>

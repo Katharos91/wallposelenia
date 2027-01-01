@@ -1,0 +1,20 @@
+/* Vivaldi CSS Mod — Flor de Noche (miniatura.jpg) */
+/* Activar en vivaldi://experiments -> Allow CSS modifications y elegir %LOCALAPPDATA%\FlorDeNoche\vivaldi_css en Ajustes -> Apariencia. */
+:root, #browser {
+  --fn-fondo: #070716;
+  --fn-superficie: #151727;
+  --fn-acento: #93a9e4;
+  --fn-acento2: #e8a876;
+  --fn-claro: #f2f3f6;
+  --fn-oscuro: #06070f;
+  --fn-sobre-acento: #06070f;
+  --fn-radio: 10px;
+}
+#browser .UrlBar-AddressField {
+  border-color: color-mix(in oklab, var(--fn-claro) 16%, transparent);
+  background-color: color-mix(in oklab, var(--fn-oscuro) 82%, var(--fn-fondo));
+}
+#browser .UrlBar-AddressField:focus-within {
+  border-color: var(--fn-acento);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--fn-acento) 32%, transparent);
+}

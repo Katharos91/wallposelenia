@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Fondo de vídeo</title>
+<style>*{margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#070a14}video,img{position:absolute;object-fit:cover;display:block}</style>
+<body><script>
+const MEDIO = '__MEDIO__', ETIQUETA = '__ETIQUETA__';
+let cfg = null, vistas = [], pausado = false, modo = 'auto', tapadas = [];
+const tapa = (p) => tapadas.some(([x, y, w, h]) => p.x + p.w / 2 >= x && p.x + p.w / 2 < x + w && p.y + p.h / 2 >= y && p.y + p.h / 2 < y + h);
+function aplicar() {
+  for (const { el, p, quieta } of vistas) {
+    const parar = quieta || pausado || modo === 'juego' || (p && tapa(p));
+    const tapado = p ? tapa(p) : modo === 'juego' && tapadas.length > 0;
+    if (ETIQUETA === 'img') el.style.visibility = tapado ? 'hidden' : 'visible';   // un GIF no se puede pausar: tapado, se esconde
+    else if (parar) el.pause();
+    else if (el.paused) el.play().catch(() => {});
+  }
+}
+// Un vídeo por monitor, como hace el motor; si la forma de la ventana no cuadra con pantallas.json, uno solo a todo el ancho.
+function colocar() {
+  const e = cfg && cfg.escritorio, lista = (cfg && cfg.pantallas) || [];
+  const cuadra = e && innerHeight && Math.abs(innerWidth / innerHeight - e.w / e.h) / (e.w / e.h) <= 0.02;
+  const varias = cuadra && lista.length > 1 && cfg.modo !== 'extender';
+  const cajas = varias ? lista.map((p) => ({ p, caja: [(p.x - e.x) / e.w, (p.y - e.y) / e.h, p.w / e.w, p.h / e.h], quieta: cfg.modo === 'principal' && !p.principal })) : [{ p: null, caja: [0, 0, 1, 1], quieta: false }];
+  if (cajas.length !== vistas.length) {
+    document.body.replaceChildren();
+    vistas = cajas.map(() => {
+      const el = document.createElement(ETIQUETA);
+      if (ETIQUETA === 'video') Object.assign(el, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+      el.src = MEDIO;
+      document.body.append(el);
+      return { el };
+    });
+  }
+  cajas.forEach(({ p, caja, quieta }, i) => {
+    ['left', 'top', 'width', 'height'].forEach((k, j) => { vistas[i].el.style[k] = caja[j] * 100 + '%'; });
+    Object.assign(vistas[i], { p, quieta });
+  });
+  aplicar();
+}
+window.__florPause = (v) => { pausado = !!v; aplicar(); };
+window.__florTapadas = (r) => { tapadas = Array.isArray(r) ? r : []; aplicar(); };
+window.livelyPropertyListener = (n, v) => { if (n === 'modo') { modo = v; aplicar(); } };
+addEventListener('resize', colocar);
+fetch('pantallas.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { cfg = j; colocar(); });
+</script></body></html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wallposelenia · Widgets Rust</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+  }
+  #capa {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .wr-slot {
+    position: absolute;
+    transform-origin: top left;
+    will-change: transform;
+  }
+</style>
+<script src="widgets_rust.js"></script>
+</head>
+<body>
+<div id="capa"></div>
+<script>
+(() => {
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const capa = document.getElementById('capa');
+  WidgetsRust.inyectarEstilos(document);
+
+  let catalogo = new Map();
+  let instancias = [];
+  let paleta = { base: '#10141f', ac1: '#b89cff', ac2: '#7cc4ff' };
+  let shellCfg = { estilo: 'liso', opacidad: 68, efecto: 'Líquido' };
+  let datos = WidgetsRust.datosDemo('');
+  let audioActivo = false;
+  let climaCache = { t: 0, temp: 21, desc: 'Despejado', cod: 0, ciudad: 'Local' };
+
+  function leerClimaLocal() {
+    try {
+      const raw = localStorage.getItem('barraClima');
+      if (raw) {
+        const j = JSON.parse(raw);
+        if (j && j.temp != null) {
+          climaCache = {
+            t: j.t || Date.now(),
+            temp: j.temp,
+            desc: j.desc || 'Despejado',
+            cod: j.cod || 0,
+            ciudad: j.ciudad || 'Tu ciudad',
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function cargarPaleta() {
+    try {
+      const raw = await invoke('paleta_activa');
+      const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const r = (p && p.rice) || p;
+      if (r) {
+        paleta = {
+          base: r.panel || r.fondo || '#10141f',
+          ac1: r.ac || r.acento_1 || r.acento || '#b89cff',
+          ac2: r.ac2 || r.acento_2 || r.ac || '#7cc4ff',
+        };
+        document.documentElement.style.setProperty('--base', paleta.base);
+        document.documentElement.style.setProperty('--ac-1', paleta.ac1);
+        document.documentElement.style.setProperty('--ac-2', paleta.ac2);
+      }
+    } catch (_) {}
+  }
+
+  function aplicarShellObj(c) {
+    if (!c) return;
+    const est = c.menu_estilo || c.cristal || 'liso';
+    shellCfg = {
+      estilo: est,
+      opacidad: c.barra_opacidad != null ? Number(c.barra_opacidad) : 68,
+      efecto: c.barra_efecto || 'Líquido',
+    };
+  }
+
+  async function cargarShell() {
+    try {
+      const c = await invoke('barra_tareas_leer', { tema: null });
+      aplicarShellObj(c);
+    } catch (_) {}
+  }
+
+  async function cargarConfig() {
+    try {
+      const [cat, insts] = await Promise.all([
+        invoke('widgets_rust_catalogo'),
+        invoke('widgets_rust_leer', { tema: null }),
+      ]);
+      catalogo = new Map((cat || []).map((d) => [d.id, d]));
+      instancias = Array.isArray(insts) ? insts : [];
+      const necesitaAudio = instancias.some((i) => {
+        const d = catalogo.get(i.tipo);
+        return d && d.usa_audio;
+      });
+      if (necesitaAudio !== audioActivo) {
+        audioActivo = necesitaAudio;
+        invoke('barra_audio', { si: audioActivo }).catch(() => {});
+      }
+      pintar();
+    } catch (_) {}
+  }
+
+  async function refrescarDatos() {
+    if (document.hidden || !instancias.length) return;
+    leerClimaLocal();
+    try {
+      const d = await invoke('widgets_rust_datos');
+      if (d) {
+        const prevAudio = datos.audio;
+        datos = Object.assign(WidgetsRust.datosDemo(d.tema || ''), d, {
+          clima_temp: climaCache.temp,
+          clima_desc: climaCache.desc,
+          clima_cod: climaCache.cod,
+          ciudad: climaCache.ciudad,
+          caratula: d.sonando ? `http://cara.localhost/?t=${Math.floor(Date.now() / 6000)}` : '',
+          retrato: d.tema ? `http://mini.localhost/${encodeURIComponent(d.tema)}` : '',
+          audio: prevAudio,
+        });
+      }
+    } catch (_) {
+      const ahora = new Date();
+      datos.hh = String(ahora.getHours()).padStart(2, '0');
+      datos.mm = String(ahora.getMinutes()).padStart(2, '0');
+      datos.ss = String(ahora.getSeconds()).padStart(2, '0');
+      datos.hora = `${datos.hh}:${datos.mm}`;
+    }
+    pintar();
+  }
+
+  function pintar() {
+    if (!instancias.length) {
+      capa.innerHTML = '';
+      return;
+    }
+    const vw = window.innerWidth || 1920;
+    const vh = window.innerHeight || 1080;
+    const frag = [];
+    for (const inst of instancias) {
+      const def = catalogo.get(inst.tipo);
+      if (!def) continue;
+      const esc = Number(inst.escala) || 1;
+      const px = Math.round((Number(inst.x) || 0) * vw);
+      const py = Math.round((Number(inst.y) || 0) * vh);
+      frag.push(`<div class="wr-slot" style="left:${px}px;top:${py}px;width:${def.ancho}px;height:${def.alto}px;transform:scale(${esc.toFixed(3)})">
+        ${WidgetsRust.renderHtml(def, inst, datos, paleta, shellCfg)}
+      </div>`);
+    }
+    capa.innerHTML = frag.join('');
+  }
+
+  window.__florAudio = (bandas) => {
+    if (!Array.isArray(bandas) || document.hidden || !instancias.length) return;
+    datos.audio = bandas;
+    WidgetsRust.actualizarAudioEnDom(capa, bandas);
+  };
+
+  window.addEventListener('resize', pintar);
+  listen('paleta', () => { cargarPaleta().then(pintar); });
+  listen('shell_cfg', (ev) => {
+    if (ev && ev.payload) { aplicarShellObj(ev.payload); pintar(); }
+    else cargarShell().then(pintar);
+  });
+  listen('widgets_rust_cfg', () => { cargarConfig().then(refrescarDatos); });
+
+  (async () => {
+    await Promise.all([cargarPaleta(), cargarShell()]);
+    await cargarConfig();
+    await refrescarDatos();
+    setInterval(refrescarDatos, 1000);
+  })();
+})();
+</script>
+</body>
+</html>

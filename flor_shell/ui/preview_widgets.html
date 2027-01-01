@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #090e1c; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="ui" width="1280" height="720"></canvas>
+<script type="module">
+// Vista previa REAL en vivo de widgets, bordes y efectos usando el motor real (rice.js + retro.js).
+// Sin WebGL: corre sobre Canvas 2D ligero a ~18 fps solo mientras está visible en Widgets (0 % CPU al salir).
+const ui = document.getElementById('ui');
+const ctx = ui.getContext('2d');
+const bg = document.createElement('canvas');
+bg.width = 1280; bg.height = 720;
+const bgCtx = bg.getContext('2d');
+
+let WIDGETS = {};
+let listo = false;
+let activo = true;
+let rafId = 0;
+let ultimoFrame = 0;
+let widgetsBase = [];
+let hoverMarco = null;
+let hoverEfecto = null;
+let imgFondo = null;
+let palData = null;
+let escenaData = {};
+let miniReqId = 0;
+
+function cargarImg(urls) {
+  return new Promise((res) => {
+    let i = 0;
+    const intenta = () => {
+      if (i >= urls.length) return res(null);
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => { i++; intenta(); };
+      im.src = urls[i];
+    };
+    intenta();
+  });
+}
+
+function pintarFondoCover(targetCtx, w, h, im) {
+  targetCtx.fillStyle = '#0b1020';
+  targetCtx.fillRect(0, 0, w, h);
+  if (!im || !im.naturalWidth) return;
+  const ia = im.naturalWidth / im.naturalHeight, ca = w / h;
+  let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+  if (ia > ca) { sw = sh * ca; sx = (im.naturalWidth - sw) / 2; }
+  else { sh = sw / ca; sy = (im.naturalHeight - sh) / 2; }
+  targetCtx.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+}
+
+// Datos de demostración vivos para que Música, Vinilo, Espectro y Sistema luzcan reales en la vista previa
+const audioDemo = new Float32Array(32);
+for (let i = 0; i < 32; i++) audioDemo[i] = Math.max(0.12, 0.78 * Math.abs(Math.sin(1.4 + i * 0.42)) * (1 - i / 48));
+function crearMotor(canvasDestino, bgOrigen, tiempoIni = 3.5) {
+  const m = {
+    canvasGL: bgOrigen,
+    canvasUI: canvasDestino,
+    base: './',
+    escena: escenaData,
+    imagen: { w: imgFondo?.naturalWidth || 1920, h: imgFondo?.naturalHeight || 1080 },
+    tiempo: tiempoIni,
+    viento: 0.45,
+    modoActivo: 'normal',
+    mostrarHuecos: true,
+    _alfaWidgets: 1,
+    mouse: [0.5, 0.5],
+    mouseSuave: [0.5, 0.5],
+    cabezaDeriva: [0, 0],
+    espectro: { bajo: 0.36, medio: 0.42, agudo: 0.30 },
+    audio: audioDemo,
+    ultimoAudio: performance.now(),
+    cancion: { titulo: 'Nocturne · Wallposelenia', artista: 'Vista previa en vivo', sonando: true, pos: 64, dur: 210, tPos: performance.now() },
+    _palW: palData,
+    url(p) { return p.startsWith('http') || p.startsWith('./') ? p : './' + p; },
+    cubrir() {
+      const sa = this.canvasUI.width / this.canvasUI.height;
+      const ia = this.imagen.w / this.imagen.h;
+      return sa > ia ? [1, ia / sa] : [sa / ia, 1];
+    },
+    aPantalla(x, y) {
+      const [cx, cy] = this.cubrir();
+      return [((x - 0.5) / cx + 0.5) * this.canvasUI.width, ((y - 0.5) / cy + 0.5) * this.canvasUI.height];
+    },
+    aPantallaProf(x, y, z = 1) { return this.aPantalla(x, y); },
+    escalaWidget(w) { return (w.escala || 1) * this.canvasUI.height / 1080; },
+    _paletaWidget() { return this._palW; },
+    estrella(c, x, y, r, giro, alfa, rgbTxt) {
+      if (r < 0.5) return;
+      c.save(); c.translate(x, y); c.rotate(giro); c.globalAlpha *= alfa;
+      c.fillStyle = `rgba(${rgbTxt},0.95)`;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.18, ang = (i / 8) * Math.PI * 2;
+        if (!i) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      c.closePath(); c.fill(); c.restore();
+    },
+  };
+  return m;
+}
+
+let motor = null;
+let listaEfectiva = [];
+
+function reconstruirLista() {
+  const base = widgetsBase.map((w) => ({ ...w }));
+  if (hoverEfecto) {
+    const i = base.findIndex((w) => w.tipo === 'efecto');
+    const ef = { id: 'efecto', tipo: 'efecto', forma: hoverEfecto, intensidad: i >= 0 ? (base[i].intensidad ?? 0.72) : 0.75, velocidad: i >= 0 ? (base[i].velocidad ?? 0.55) : 0.55 };
+    if (i >= 0) base[i] = ef; else base.unshift(ef);
+  }
+  if (hoverMarco) {
+    const i = base.findIndex((w) => w.tipo === 'marco');
+    const ma = { id: 'marco', tipo: 'marco', variante: hoverMarco };
+    if (i >= 0) base[i] = ma; else base.push(ma);
+  }
+  // Orden real: 1) efecto detrás de la figura, 2) widgets normales/retro, 3) marco rodeando todo
+  const efectos = base.filter((w) => w.tipo === 'efecto');
+  const marcos = base.filter((w) => w.tipo === 'marco');
+  const resto = base.filter((w) => w.tipo !== 'efecto' && w.tipo !== 'marco');
+  listaEfectiva = [...efectos, ...resto, ...marcos];
+  if (motor) motor.escena = { ...escenaData, widgets: listaEfectiva };
+}
+
+function pintarCuadro(ts) {
+  if (!activo || document.hidden) { rafId = 0; return; }
+  rafId = requestAnimationFrame(pintarCuadro);
+  if (ts - ultimoFrame < 55) return; // ~18 fps: fluido y muy ligero
+  const dt = Math.min(0.1, ultimoFrame ? (ts - ultimoFrame) / 1000 : 0.055);
+  ultimoFrame = ts;
+  if (!listo || !motor) return;
+
+  motor.tiempo += dt;
+  motor.viento = 0.4 + 0.3 * Math.sin(motor.tiempo * 0.7);
+  motor.ultimoAudio = performance.now();
+  const b = 0.25 + 0.22 * Math.abs(Math.sin(motor.tiempo * 2.3));
+  motor.espectro.bajo = b;
+  for (let i = 0; i < 32; i++) {
+    audioDemo[i] = Math.max(0.06, Math.min(0.95, 0.2 + 0.55 * Math.abs(Math.sin(motor.tiempo * (2.2 + i * 0.14) + i * 0.45)) * (1 - i / 46)));
+  }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(bg, 0, 0);
+
+  for (const w of listaEfectiva) {
+    const fn = WIDGETS[w.tipo];
+    if (!fn) continue;
+    try { fn(motor, ctx, w, dt); } catch {}
+  }
+}
+
+function asegurarBucle() {
+  if (activo && !document.hidden && listo && !rafId) {
+    ultimoFrame = 0;
+    rafId = requestAnimationFrame(pintarCuadro);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  else asegurarBucle();
+});
+
+// ---------- Renderizador real de miniaturas bajo demanda (cola por categoría, 3 ítems por cuadro) ----------
+const miniCanvas = document.createElement('canvas');
+const miniBg = document.createElement('canvas');
+const miniReqPorCat = {};
+
+function renderMiniatura(categoria, clave, opts) {
+  if (!listo) return null;
+  if (categoria === 'marco') {
+    const W = 560, H = 315;
+    miniCanvas.width = W; miniCanvas.height = H;
+    miniBg.width = W; miniBg.height = H;
+    const g = miniCanvas.getContext('2d'), bgG = miniBg.getContext('2d');
+    pintarFondoCover(bgG, W, H, imgFondo);
+    bgG.fillStyle = 'rgba(7,11,22,0.74)'; bgG.fillRect(0, 0, W, H);
+    const m = crearMotor(miniCanvas, miniBg, 5.2);
+    g.drawImage(miniBg, 0, 0);
+    try { WIDGETS.marco?.(m, g, { id: 'marco', tipo: 'marco', variante: clave }, 0.05); } catch { return null; }
+    return miniCanvas.toDataURL('image/webp', 0.84);
+  }
+  if (categoria === 'efecto') {
+    const W = 480, H = 270;
+    miniCanvas.width = W; miniCanvas.height = H;
+    miniBg.width = W; miniBg.height = H;
+    const g = miniCanvas.getContext('2d'), bgG = miniBg.getContext('2d');
+    pintarFondoCover(bgG, W, H, imgFondo);
+    bgG.fillStyle = 'rgba(5,8,18,0.34)'; bgG.fillRect(0, 0, W, H);
+    const m = crearMotor(miniCanvas, miniBg, 7.6);
+    if (motor?._recorte) m._recorte = motor._recorte;
+    if (motor?._laminaLuz) m._laminaLuz = motor._laminaLuz;
+    g.drawImage(miniBg, 0, 0);
+    const w = { id: 'efecto', tipo: 'efecto', forma: clave, intensidad: 1.0, velocidad: 0.65 };
+    m.escena = { ...escenaData, widgets: [w] };
+    try { WIDGETS.efecto?.(m, g, w, 0.05); } catch { return null; }
+    return miniCanvas.toDataURL('image/webp', 0.82);
+  }
+  if (categoria === 'widget') {
+    const fn = WIDGETS[clave]; if (!fn) return null;
+    const W = 680, H = 382;
+    miniCanvas.width = W; miniCanvas.height = H;
+    miniBg.width = W; miniBg.height = H;
+    const g = miniCanvas.getContext('2d'), bgG = miniBg.getContext('2d');
+    pintarFondoCover(bgG, W, H, imgFondo);
+    bgG.fillStyle = 'rgba(7,11,22,0.40)'; bgG.fillRect(0, 0, W, H);
+    const m = crearMotor(miniCanvas, miniBg, 4.0);
+    g.drawImage(miniBg, 0, 0);
+    const w = {
+      id: 'prev_' + clave, tipo: clave, x: 0.06, y: 0.12, escala: 1.55, _m: 1,
+      estilo: opts?.estilo || 'auto', tema: opts?.tema || 'auto',
+      siempre: true, animar: false, noche: false, formato24: true, fecha: true, barras: true, portada: true,
+    };
+    let box = null;
+    try {
+      box = fn(m, g, w, 0.05);
+      // Segunda pasada rápida para widgets con fase de horneado o espectro vivo
+      g.drawImage(miniBg, 0, 0);
+      m.tiempo += 0.06;
+      box = fn(m, g, w, 0.05) || box;
+    } catch { return null; }
+    let bx = 0.06 * W, by = 0.12 * H, bw = 280, bh = 150;
+    if (box && box.w > 0.02 && box.h > 0.02) {
+      bx = box.x * W; by = box.y * H; bw = box.w * W; bh = box.h * H;
+    } else if (Array.isArray(w._caja) && w._caja[2] > 10) {
+      [bx, by, bw, bh] = w._caja;
+    }
+    const padX = Math.max(16, bw * 0.12), padY = Math.max(12, bh * 0.14);
+    const sx = Math.max(0, Math.floor(bx - padX)), sy = Math.max(0, Math.floor(by - padY));
+    const sw = Math.min(W - sx, Math.ceil(bw + padX * 2)), sh = Math.min(H - sy, Math.ceil(bh + padY * 2));
+    const out = document.createElement('canvas');
+    out.width = 240; out.height = 112;
+    const og = out.getContext('2d');
+    pintarFondoCover(og, out.width, out.height, imgFondo);
+    og.fillStyle = 'rgba(7,11,22,0.46)'; og.fillRect(0, 0, out.width, out.height);
+    const k = Math.min((out.width - 10) / sw, (out.height - 8) / sh);
+    const dw = sw * k, dh = sh * k;
+    og.drawImage(miniCanvas, sx, sy, sw, sh, (out.width - dw) / 2, (out.height - dh) / 2, dw, dh);
+    return out.toDataURL('image/webp', 0.84);
+  }
+  return null;
+}
+
+function atenderMiniaturas(req) {
+  const cat = req.categoria;
+  const mia = (miniReqPorCat[cat] = (miniReqPorCat[cat] || 0) + 1);
+  const claves = Array.isArray(req.claves) ? req.claves.slice() : [];
+  let idx = 0;
+  function lote() {
+    if (mia !== miniReqPorCat[cat] || !listo) return;
+    const items = {};
+    let n = 0;
+    while (idx < claves.length && n < 3) {
+      const k = claves[idx++];
+      const url = renderMiniatura(cat, k, req);
+      if (url) items[k] = url;
+      n++;
+    }
+    if (Object.keys(items).length) {
+      window.parent.postMessage({ tipo: 'miniaturas_ok', categoria: cat, items }, '*');
+    }
+    if (idx < claves.length) requestAnimationFrame(lote);
+  }
+  requestAnimationFrame(lote);
+}
+
+window.addEventListener('message', (ev) => {
+  const d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.tipo === 'estado') {
+    if (Array.isArray(d.widgets)) widgetsBase = d.widgets;
+    if ('hoverMarco' in d) hoverMarco = d.hoverMarco || null;
+    if ('hoverEfecto' in d) hoverEfecto = d.hoverEfecto || null;
+    if ('activo' in d) activo = !!d.activo;
+    reconstruirLista();
+    if (!activo && rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    else asegurarBucle();
+  } else if (d.tipo === 'miniaturas') {
+    atenderMiniaturas(d);
+  }
+});
+
+(async () => {
+  try {
+    const [im, palR, escR] = await Promise.all([
+      cargarImg(['./original.jpg', './original_hd.png', './fondo_sin.jpg', './miniatura.jpg']),
+      fetch('./datos/paleta.json').then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch('./escena.json').then((r) => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    imgFondo = im;
+    palData = palR?.rice || null;
+    escenaData = escR || {};
+    pintarFondoCover(bgCtx, bg.width, bg.height, imgFondo);
+    ctx.drawImage(bg, 0, 0);
+
+    const eng = await import('./engine.js');
+    WIDGETS = eng.WIDGETS || {};
+    await Promise.allSettled([import('./widgets/rice.js'), import('./widgets/retro.js')]);
+
+    motor = crearMotor(ui, bg, 3.5);
+    listo = true;
+    reconstruirLista();
+    asegurarBucle();
+    window.parent.postMessage({ tipo: 'prev_listo' }, '*');
+  } catch (err) {
+    console.error('preview_widgets:', err);
+    window.parent.postMessage({ tipo: 'prev_error', error: String(err) }, '*');
+  }
+})();
+</script>
+</body>
+</html>

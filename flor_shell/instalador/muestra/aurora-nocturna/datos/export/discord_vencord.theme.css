@@ -1,0 +1,31 @@
+/**
+ * @name Flor de Noche · miniatura.jpg
+ * @author Flor de Noche Studio
+ * @version 1.0.0
+ * @description Paleta generada automáticamente desde tu fondo (miniatura.jpg) para Vencord / BetterDiscord.
+ */
+
+:root, .theme-dark {
+  --bg-overlay-app-frame: #06070f;
+  --background-primary: #070716;
+  --background-secondary: #06070f;
+  --background-secondary-alt: #06070f;
+  --background-tertiary: #06070f;
+  --background-floating: #151727;
+  --background-accent: #93a9e4;
+  --channeltextarea-background: #151727;
+  --text-normal: #f2f3f6;
+  --text-muted: #c3c4c9;
+  --header-primary: #f2f3f6;
+  --header-secondary: #c3c4c9;
+  --interactive-normal: #c3c4c9;
+  --interactive-hover: #f2f3f6;
+  --interactive-active: #93a9e4;
+  --brand-experiment: #93a9e4;
+  --brand-experiment-500: #93a9e4;
+  --brand-experiment-560: #7e91c4;
+  --brand-experiment-600: #7080af;
+  --mention-foreground: #e8a876;
+  --mention-background: color-mix(in oklab, #e8a876 18%, transparent);
+  --fn-sobre-acento: #06070f;
+}

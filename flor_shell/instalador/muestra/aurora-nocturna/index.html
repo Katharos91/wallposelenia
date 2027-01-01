@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora Nocturna — Wallposelenia Studio</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c18; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d', { alpha: false, desynchronized: true });
+  let W = 1920, H = 1080, dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = Math.max(320, Math.round(innerWidth * dpr));
+    H = Math.max(240, Math.round(innerHeight * dpr));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  // Estrellas deterministas + pétalos flotantes translúcidos
+  const stars = Array.from({ length: 140 }, (_, i) => {
+    const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const r1 = s - Math.floor(s);
+    const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const r2 = s2 - Math.floor(s2);
+    const s3 = Math.sin(i * 419.2 + 97.1) * 43758.5453;
+    const r3 = s3 - Math.floor(s3);
+    return { x: r1, y: r2 * 0.72, r: 0.6 + r3 * 1.9, ph: r1 * 6.283, sp: 0.6 + r2 * 1.6, depth: 0.2 + r3 * 0.8 };
+  });
+
+  const petals = Array.from({ length: 28 }, (_, i) => ({
+    x: (i / 28) + ((i * 37) % 19) * 0.013,
+    y: ((i * 53) % 100) / 100,
+    vx: 0.008 + (i % 5) * 0.003,
+    vy: 0.011 + (i % 4) * 0.004,
+    rot: i * 0.9,
+    vr: (i % 2 ? 1 : -1) * (0.3 + (i % 4) * 0.16),
+    sz: 5 + (i % 5) * 2.4,
+    hue: i % 2 ? 'rgba(154,186,255,' : 'rgba(214,156,226,',
+    a: 0.24 + (i % 4) * 0.11,
+  }));
+
+  let mx = 0, my = 0, smx = 0, smy = 0;
+  let lastT = performance.now(), simT = 0;
+
+  function drawAurora(t, yBase, amp, freq, colorA, colorB, px) {
+    const g = ctx.createLinearGradient(0, yBase - amp * 2.2, 0, yBase + amp * 2.1);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.45, colorA);
+    g.addColorStop(0.7, colorB);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const steps = 42;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = u * W;
+      const wave = Math.sin(u * freq + t * 0.45 + px) * amp
+                 + Math.cos(u * freq * 1.8 - t * 0.28) * (amp * 0.48);
+      ctx.lineTo(x, yBase + wave);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const modo = window.__florModo || 'normal';
+    if (modo === 'juego' || modo === 'pausa' || document.hidden) { lastT = now; return; }
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    if (modo === 'ahorro' && dt < 1 / 20) return;
+    lastT = now;
+    simT += dt;
+
+    // Paralaje suave con __florMouse de flor_shell
+    const fm = window.__florMouse;
+    if (fm && typeof fm.x === 'number') {
+      mx = (fm.x / Math.max(1, screen.width) - 0.5) * 2;
+      my = (fm.y / Math.max(1, screen.height) - 0.5) * 2;
+    }
+    smx += (mx - smx) * Math.min(1, dt * 4);
+    smy += (my - smy) * Math.min(1, dt * 4);
+
+    // 1) Cielo nocturno degradado
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#090b18');
+    sky.addColorStop(0.52, '#14132e');
+    sky.addColorStop(0.84, '#1b1d3d');
+    sky.addColorStop(1, '#0e1326');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2) Nebulosas suaves
+    const nx1 = W * 0.74 - smx * 26 * dpr, ny1 = H * 0.24 - smy * 18 * dpr;
+    const g1 = ctx.createRadialGradient(nx1, ny1, 0, nx1, ny1, W * 0.42);
+    g1.addColorStop(0, 'rgba(147,180,255,0.22)');
+    g1.addColorStop(0.5, 'rgba(147,180,255,0.06)');
+    g1.addColorStop(1, 'rgba(147,180,255,0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const nx2 = W * 0.24 - smx * 20 * dpr, ny2 = H * 0.58 - smy * 14 * dpr;
+    const g2 = ctx.createRadialGradient(nx2, ny2, 0, nx2, ny2, W * 0.38);
+    g2.addColorStop(0, 'rgba(212,152,222,0.20)');
+    g2.addColorStop(0.55, 'rgba(212,152,222,0.05)');
+    g2.addColorStop(1, 'rgba(212,152,222,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3) Estrellas centelleantes
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const tw = 0.45 + 0.55 * Math.sin(simT * s.sp + s.ph);
+      const sx = s.x * W - smx * 16 * s.depth * dpr;
+      const sy = s.y * H - smy * 12 * s.depth * dpr;
+      ctx.fillStyle = `rgba(236,242,255,${(0.28 + 0.68 * tw).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * dpr, 0, 6.283);
+      ctx.fill();
+    }
+
+    // 4) Luna creciente y anillos orbitales
+    const lx = W * 0.72 - smx * 28 * dpr, ly = H * 0.25 - smy * 20 * dpr;
+    const lr = Math.min(W, H) * 0.068;
+    ctx.strokeStyle = 'rgba(200,210,255,0.10)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 2.1, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,160,228,0.08)';
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 3.1, 0, 6.283); ctx.stroke();
+
+    const halo = ctx.createRadialGradient(lx, ly, lr * 0.6, lx, ly, lr * 3.2);
+    halo.addColorStop(0, 'rgba(210,224,255,0.34)');
+    halo.addColorStop(0.45, 'rgba(170,185,255,0.10)');
+    halo.addColorStop(1, 'rgba(147,180,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 3.2, 0, 6.283); ctx.fill();
+
+    ctx.fillStyle = '#f2f5ff';
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#151735';
+    ctx.beginPath(); ctx.arc(lx - lr * 0.34, ly - lr * 0.14, lr * 0.88, 0, 6.283); ctx.fill();
+
+    // 5) Bandas de aurora en movimiento
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    drawAurora(simT, H * 0.44, H * 0.065, 4.2, 'rgba(130,178,255,0.14)', 'rgba(212,152,222,0.06)', smx * 0.35);
+    drawAurora(simT * 0.8 + 1.8, H * 0.54, H * 0.055, 5.4, 'rgba(212,152,222,0.12)', 'rgba(92,214,210,0.06)', -smx * 0.25);
+    ctx.restore();
+
+    // 6) Silueta suave de colinas nocturnas
+    for (let layer = 0; layer < 2; layer++) {
+      const base = H * (0.82 + layer * 0.07);
+      const offX = -smx * (18 + layer * 16) * dpr;
+      ctx.fillStyle = layer === 0 ? '#11142c' : '#0a0d1d';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const hx = u * W;
+        const hy = base + Math.sin(u * (3.6 + layer * 1.4) + layer * 2.1 + offX * 0.001) * (H * (0.045 - layer * 0.012))
+                        + Math.cos(u * 7.2 - layer) * (H * 0.015);
+        ctx.lineTo(hx, hy);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 7) Pétalos flotantes de Flor de Noche
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      p.x += (p.vx + Math.sin(simT * 0.7 + i) * 0.004) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      if (p.x > 1.06) p.x = -0.06;
+      if (p.y > 1.06) { p.y = -0.06; p.x = (p.x + 0.31) % 1; }
+      ctx.save();
+      ctx.translate(p.x * W - smx * 34 * dpr, p.y * H - smy * 22 * dpr);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.hue + p.a + ')';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.sz * dpr, p.sz * 0.48 * dpr, 0, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

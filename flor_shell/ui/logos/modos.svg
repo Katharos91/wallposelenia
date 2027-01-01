@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg_mod" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c101b"/>
+      <stop offset="52%" stop-color="#10141f"/>
+      <stop offset="100%" stop-color="#191e30"/>
+    </linearGradient>
+    <radialGradient id="amb_mod" cx="50%" cy="44%" r="56%">
+      <stop offset="0%" stop-color="#d9a0e0" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#9bb8ff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#10141f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim_mod" x1="0" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.46"/>
+      <stop offset="42%" stop-color="#d9a0e0" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#9bb8ff" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="glass_mod" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#f2f4f8" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#f2f4f8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ac_mod" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f4f8"/>
+      <stop offset="32%" stop-color="#d9a0e0"/>
+      <stop offset="100%" stop-color="#9bb8ff"/>
+    </linearGradient>
+    <linearGradient id="ac2_mod" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9bb8ff"/>
+      <stop offset="100%" stop-color="#d9a0e0"/>
+    </linearGradient>
+    <clipPath id="sq_mod"><rect x="24" y="24" width="464" height="464" rx="112"/></clipPath>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg_mod)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#amb_mod)"/>
+  <path d="M 136 28 H 376 C 436 28 484 76 484 136 V 192 C 390 232 122 232 28 192 V 136 C 28 76 76 28 136 28 Z" fill="url(#glass_mod)"/>
+  <g clip-path="url(#sq_mod)">
+    <g transform="translate(256,256)" opacity="0.09"><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(0)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(45)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(90)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(135)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(180)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(225)" fill="#d9a0e0"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(270)" fill="#9bb8ff"/><ellipse cx="0" cy="-102" rx="30" ry="82" transform="rotate(315)" fill="#d9a0e0"/></g>
+    <path d="M 256 324 L 404 252 L 256 180 L 108 252 Z" transform="translate(0, 72)" fill="#151a2c" stroke="#9bb8ff" stroke-opacity="0.48" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 256 324 L 404 252 L 256 180 L 108 252 Z" transform="translate(0, 26)" fill="#181c32" stroke="#d9a0e0" stroke-opacity="0.72" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M 256 296 L 404 224 L 256 152 L 108 224 Z" fill="#131828" fill-opacity="0.96" stroke="url(#ac_mod)" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 256.0 180.0 L 268.3 211.7 L 300.0 224.0 L 268.3 236.3 L 256.0 268.0 L 243.7 236.3 L 212.0 224.0 L 243.7 211.7 Z" fill="#f2f4f8" opacity="0.96"/>
+    <path d="M 386.0 108.0 L 391.6 122.4 L 406.0 128.0 L 391.6 133.6 L 386.0 148.0 L 380.4 133.6 L 366.0 128.0 L 380.4 122.4 Z" fill="#d9a0e0" opacity="0.9"/>
+  </g>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#rim_mod)" stroke-width="4.5"/>
+</svg>
