@@ -9365,7 +9365,7 @@ fn origen_instalado() -> Option<(String, String, bool)> {
 
 /// "v0.10.0" es mas nueva que "v0.9.1": se comparan los numeros, no el texto.
 fn version_mas_nueva(a: &str, b: &str) -> bool {
-    let n = |s: &str| s.trim().trim_start_matches('v').split('.').map(|x| x.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
+    let n = |s: &str| s.trim().trim_start_matches('v').split('.').map(|x| x.split('-').next().unwrap_or("").parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
     n(a) > n(b)
 }
 
@@ -9401,22 +9401,25 @@ async fn actualizacion_buscar() -> Option<serde_json::Value> {
     let (actual_r, repo, _) = origen_instalado()?;
     if !privado {
         // GitHub Releases API pública por HTTPS (sin gh.exe)
-        let api_url = format!("https://api.github.com/repos/{repo}/releases/latest");
+        let api_url = format!("https://api.github.com/repos/{repo}/releases?per_page=1");
         if let Some(res) = tauri::async_runtime::spawn_blocking(move || -> Option<serde_json::Value> {
-            let ps = "$ProgressPreference='SilentlyContinue'; try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Headers @{'User-Agent'='WallposeleniaStudio'} -Uri $env:FLOR_FEED).Content } catch {}";
+            let ps = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'; try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Headers @{'User-Agent'='WallposeleniaStudio'} -Uri $env:FLOR_FEED).Content } catch {}";
             let mut c = Command::new("powershell.exe");
             c.args(["-NoProfile", "-NonInteractive", "-Command", ps]).env("FLOR_FEED", &api_url);
             #[cfg(windows)]
             std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000);
             let o = c.output().ok().filter(|o| o.status.success())?;
-            let j: serde_json::Value = serde_json::from_slice(&o.stdout).ok()?;
+            // lista, no /latest: /latest ignora las pre-release (la v1 Beta lo es)
+            let lista: serde_json::Value = serde_json::from_slice(&o.stdout).ok()?;
+            let j = lista.get(0)?;
             let nueva = j.get("tag_name").and_then(|x| x.as_str())?.trim().to_string();
-            let exe_url = j.get("assets").and_then(|a| a.as_array()).and_then(|arr| {
+            let exe = j.get("assets").and_then(|a| a.as_array()).and_then(|arr| {
                 arr.iter().find(|it| it["name"].as_str().is_some_and(|n| n.ends_with(".exe") && n.to_lowercase().contains("setup")))
-                    .and_then(|it| it["browser_download_url"].as_str())
-            }).filter(|u| u.starts_with("https://")).map(String::from);
+            });
+            let exe_url = exe.and_then(|it| it["browser_download_url"].as_str()).filter(|u| u.starts_with("https://")).map(String::from);
+            let sha256 = exe.and_then(|it| it["digest"].as_str()).and_then(|d| d.strip_prefix("sha256:")).unwrap_or("");
             version_mas_nueva(&nueva, &actual_r).then(|| serde_json::json!({
-                "actual": actual_r, "nueva": nueva, "url": exe_url, "modo": if exe_url.is_some() { "https" } else { "gh" }
+                "actual": actual_r, "nueva": nueva, "url": exe_url, "sha256": sha256, "modo": if exe_url.is_some() { "https" } else { "gh" }
             }))
         }).await.ok().flatten() {
             return Some(res);
@@ -9487,6 +9490,7 @@ mod pruebas_version {
     use super::version_mas_nueva as v;
     #[test]
     fn compara_numeros() {
+        assert!(v("v1.0.0", "v1-beta") && v("v2-beta", "v1-beta") && !v("v1-beta", "v1-beta"));
         assert!(v("v0.3.0", "v0.2.0") && v("v0.10.0", "v0.9.1") && v("v1.0", "v0.99.0") && v("0.2.1", "v0.2.0"));
         assert!(!v("v0.2.0", "v0.2.0") && !v("v0.1.9", "v0.2.0") && !v("", "v0.2.0"));
     }

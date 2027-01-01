@@ -16,6 +16,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
+# $ErrorActionPreference no corta cuando falla un .exe (pip, python): se mira su codigo de salida
+function Comprobar($que) {
+    if ($LASTEXITCODE) { throw "Fallo $que (codigo $LASTEXITCODE). Revisa el error de arriba y vuelve a ejecutar este instalador." }
+}
+
 Write-Host ""
 Write-Host "==============================================================" -ForegroundColor Cyan
 Write-Host "  Wallposelenia Studio · Instalador Crear con IA + Mirada" -ForegroundColor Cyan
@@ -92,21 +97,28 @@ $pyVenv = Join-Path $venvDir "Scripts\python.exe"
 if (-not (Test-Path $pyVenv)) {
     Write-Host "      Creando entorno aislado en $venvDir..." -ForegroundColor Gray
     & $pyBase -m venv $venvDir
+    Comprobar "al crear el entorno de Python"
 }
 
 # 3. Instalar dependencias Python (CUDA o DirectML)
 Write-Host "[3/5] Instalando librerias de IA (esto toma unos minutos la primera vez)..." -ForegroundColor Yellow
 & $pyVenv -m pip install --upgrade pip --quiet
+Comprobar "al instalar las librerias (pip)"
 
 if ($usarCuda) {
     & $pyVenv -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+    Comprobar "al instalar las librerias (pip)"
     & $pyVenv -m pip install onnxruntime-gpu
+    Comprobar "al instalar las librerias (pip)"
 } else {
     & $pyVenv -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+    Comprobar "al instalar las librerias (pip)"
     & $pyVenv -m pip install onnxruntime-directml
+    Comprobar "al instalar las librerias (pip)"
 }
 
 & $pyVenv -m pip install numpy scipy Pillow opencv-python-headless scikit-learn scikit-image rembg segment-anything transformers huggingface_hub safetensors timm
+Comprobar "al instalar las librerias (pip)"
 
 # 4. Asegurar codigo fuente abierto de sidecar/ (incluyendo Mirada partes.py)
 if (-not (Test-Path (Join-Path $gpuDir "studio\partes.py"))) {
@@ -161,12 +173,14 @@ for repo_id, folder in [('openai/clip-vit-large-patch14', 'clip-vit-large-patch1
         print('      Descargando', repo_id, '...')
         snapshot_download(repo_id=repo_id, local_dir=str(dst), local_dir_use_symlinks=False)
 "
+Comprobar "al descargar CLIP / GroundingDINO"
 
 # Crear lanzador abierto flor-estudio-sidecar.cmd y registrar variables de entorno de usuario
 $cmdPath = Join-Path $sidecarDir "flor-estudio-sidecar.cmd"
-$cmdBody = "@echo off`r`n`"$pyVenv`" `"$gpuDir\flor_sidecar.py`" %*`r`n"
+# rutas relativas al .cmd: con un usuario con tilde o n, la ruta completa en ASCII quedaba rota
+$cmdBody = "@echo off`r`n`"%~dp0..\python-env\Scripts\python.exe`" `"%~dp0gpu\flor_sidecar.py`" %*`r`n"
 [IO.File]::WriteAllText($cmdPath, $cmdBody, [System.Text.Encoding]::ASCII)
-[IO.File]::WriteAllText((Join-Path $gpuDir "python.txt"), $pyVenv, [System.Text.Encoding]::UTF8)
+[IO.File]::WriteAllText((Join-Path $gpuDir "python.txt"), $pyVenv, (New-Object System.Text.UTF8Encoding($false)))  # sin BOM: Rust no lo quita
 
 [Environment]::SetEnvironmentVariable("FLOR_SIDECAR", $cmdPath, "User")
 [Environment]::SetEnvironmentVariable("FLOR_MODELS_DIR", $modelosDir, "User")

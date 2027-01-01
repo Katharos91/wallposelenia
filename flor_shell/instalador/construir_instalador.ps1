@@ -65,7 +65,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $utf8Bom   = New-Object System.Text.UTF8Encoding($true)
 # Copia UTF-8 con BOM para que NSIS MUI_PAGE_LICENSE muestre tildes y comillas sin mojibake
 [IO.File]::WriteAllText((Join-Path $instDir 'arte\LICENSE_nsis.txt'), [IO.File]::ReadAllText((Join-Path $root 'LICENSE.txt'), $utf8NoBom), $utf8Bom)
-[IO.File]::WriteAllText((Join-Path $stage 'version.json'), ("{`"version`": `"$Version`", `"etiqueta`": `"$Etiqueta`"}"), $utf8NoBom)
+[IO.File]::WriteAllText((Join-Path $stage 'version.json'), ("{`"version`": `"$Version`", `"etiqueta`": `"$Etiqueta`", `"repo`": `"Katharos91/wallposelenia`"}"), $utf8NoBom)
 
 # Fondo procedural de muestra 100% original (sin arte de terceros)
 $muestraSrc = Join-Path $instDir 'muestra\aurora-nocturna'
