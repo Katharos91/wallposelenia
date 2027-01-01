@@ -1,0 +1,68 @@
+# Prueba en un Windows real lo que no se puede probar fuera: Rust, instalador, arranque y librerias de «Crear».
+name: Windows
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  programa:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas
+        run: cargo test --locked
+      - name: Instalador NSIS
+        shell: powershell
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
+            choco install nsis -y --no-progress
+          }
+          .\flor_shell\instalador\construir_instalador.ps1
+      - name: El programa arranca y sigue abierto 20 s
+        shell: powershell
+        run: |
+          $p = Start-Process -FilePath .\target\release\flor_shell.exe -PassThru
+          Start-Sleep -Seconds 20
+          $log = "$env:LOCALAPPDATA\FlorDeNoche\ultimo_crash.log"
+          if (Test-Path $log) { Get-Content $log; throw 'El programa dejo un registro de fallo' }
+          if ($p.HasExited) { throw "El programa se cerro solo (codigo $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: flor_shell/instalador/dist/WallposeleniaSetup-*
+
+  crear:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Librerias (las mismas del instalador, rama DirectML)
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install onnxruntime-directml
+          python -m pip install numpy scipy Pillow opencv-python-headless scikit-learn scikit-image rembg segment-anything transformers huggingface_hub safetensors timm
+      - name: Todos los modulos se importan
+        working-directory: sidecar
+        run: python -c "import sys,pathlib,importlib; sys.path.insert(0,'.'); [importlib.import_module('studio.'+f.stem) for f in pathlib.Path('studio').glob('*.py')]"
+      - name: Crear escribe por tuberia sin caerse por la codificacion
+        shell: powershell
+        run: |
+          python -c "from PIL import Image; Image.new('RGB',(64,64)).save('x.png')"
+          $salida = python sidecar\flor_sidecar.py prepare --image-path x.png --output-dir out --project-name p --json 2>&1 | Out-String
+          $salida
+          # sin modelos tiene que llegar hasta pedirlos, no caerse antes
+          if ($salida -match 'UnicodeEncodeError' -or $salida -notmatch 'isnet-anime') { throw 'Crear no llego a cargar los modelos' }
+      - name: publicar-modelos.ps1 arma los paquetes
+        shell: powershell
+        run: |
+          $m = New-Item -ItemType Directory -Force modelos-falsos
+          $n = 'sam_vit_b.pth','isnet-anime.onnx','instancias-anime.onnx','anime_6B.pth','lama_fp32.onnx',
+               'partes-dino.pt','partes-dino-2.pt','partes-dino-3.pt','partes-dino.dml.onnx','partes-dino-2.dml.onnx','partes-dino-3.dml.onnx'
+          $n | ForEach-Object { Set-Content (Join-Path $m $_) $_ }
+          .\flor_shell\instalador\publicar-modelos.ps1 -ModelosDir $m.FullName -SoloArmar
