@@ -1530,6 +1530,7 @@ fn lanzar_sidecar(imagen: &str, salida: &Path, nombre: &str, pid_slot: Option<&M
         .arg(salida)
         .args(["--project-name", nombre, "--device", "cpu", "--json"])
         .env("FLOR_MODELS_DIR", modelos)
+        .env("PYTHONIOENCODING", "utf-8")
         .stdout(Stdio::piped());
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW: sin consola parpadeando
@@ -4013,9 +4014,8 @@ fn cerrar_menu(app: AppHandle) {
     }
 }
 
-/// Lee miniatura.jpg de un fondo; si no la tiene (los que instala el Studio desde una imagen), la hace una vez con ffmpeg.
+/// Lee miniatura.jpg de un fondo; si no la tiene (los que instala el Studio desde una imagen), la hace una vez.
 fn leer_miniatura(d: &Path) -> Option<Vec<u8>> {
-    use std::os::windows::process::CommandExt;
     static UNA: Mutex<()> = Mutex::new(());   // menu, barra y Studio la piden a la vez
     let m = d.join("miniatura.jpg");
     if let Ok(b) = std::fs::read(&m) { return Some(b); }
@@ -4023,8 +4023,9 @@ fn leer_miniatura(d: &Path) -> Option<Vec<u8>> {
     if !m.is_file() {
         let o = ["original.jpg", "original_hd.png"].iter().map(|f| d.join(f)).find(|p| p.is_file())?;
         let tmp = d.join("miniatura.tmp.jpg");   // aparte y renombrar: un corte no deja media imagen
-        let ok = Command::new("ffmpeg").args(["-y", "-v", "error", "-i"]).arg(&o).args(["-frames:v", "1", "-vf", "scale=384:-2", "-q:v", "4"]).arg(&tmp)
-            .creation_flags(0x0800_0000).status().is_ok_and(|s| s.success());
+        // con `image` y no con ffmpeg: el instalador no lo trae. El formato se mira por el contenido, no por la extension.
+        let img = image::ImageReader::open(&o).ok()?.with_guessed_format().ok()?.decode().ok()?;
+        let ok = img.thumbnail(384, 4096).to_rgb8().save_with_format(&tmp, image::ImageFormat::Jpeg).is_ok();
         if !ok || std::fs::rename(&tmp, &m).is_err() { let _ = std::fs::remove_file(&tmp); return None; }
     }
     std::fs::read(&m).ok()
@@ -9365,7 +9366,7 @@ fn origen_instalado() -> Option<(String, String, bool)> {
 
 /// "v0.10.0" es mas nueva que "v0.9.1": se comparan los numeros, no el texto.
 fn version_mas_nueva(a: &str, b: &str) -> bool {
-    let n = |s: &str| s.trim().trim_start_matches('v').split('.').map(|x| x.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
+    let n = |s: &str| s.trim().trim_start_matches('v').split('.').map(|x| x.split('-').next().unwrap_or("").parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
     n(a) > n(b)
 }
 
@@ -9401,22 +9402,25 @@ async fn actualizacion_buscar() -> Option<serde_json::Value> {
     let (actual_r, repo, _) = origen_instalado()?;
     if !privado {
         // GitHub Releases API pública por HTTPS (sin gh.exe)
-        let api_url = format!("https://api.github.com/repos/{repo}/releases/latest");
+        let api_url = format!("https://api.github.com/repos/{repo}/releases?per_page=1");
         if let Some(res) = tauri::async_runtime::spawn_blocking(move || -> Option<serde_json::Value> {
-            let ps = "$ProgressPreference='SilentlyContinue'; try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Headers @{'User-Agent'='WallposeleniaStudio'} -Uri $env:FLOR_FEED).Content } catch {}";
+            let ps = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'; try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Headers @{'User-Agent'='WallposeleniaStudio'} -Uri $env:FLOR_FEED).Content } catch {}";
             let mut c = Command::new("powershell.exe");
             c.args(["-NoProfile", "-NonInteractive", "-Command", ps]).env("FLOR_FEED", &api_url);
             #[cfg(windows)]
             std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000);
             let o = c.output().ok().filter(|o| o.status.success())?;
-            let j: serde_json::Value = serde_json::from_slice(&o.stdout).ok()?;
+            // lista, no /latest: /latest ignora las pre-release (la v1 Beta lo es)
+            let lista: serde_json::Value = serde_json::from_slice(&o.stdout).ok()?;
+            let j = lista.get(0)?;
             let nueva = j.get("tag_name").and_then(|x| x.as_str())?.trim().to_string();
-            let exe_url = j.get("assets").and_then(|a| a.as_array()).and_then(|arr| {
+            let exe = j.get("assets").and_then(|a| a.as_array()).and_then(|arr| {
                 arr.iter().find(|it| it["name"].as_str().is_some_and(|n| n.ends_with(".exe") && n.to_lowercase().contains("setup")))
-                    .and_then(|it| it["browser_download_url"].as_str())
-            }).filter(|u| u.starts_with("https://")).map(String::from);
+            });
+            let exe_url = exe.and_then(|it| it["browser_download_url"].as_str()).filter(|u| u.starts_with("https://")).map(String::from);
+            let sha256 = exe.and_then(|it| it["digest"].as_str()).and_then(|d| d.strip_prefix("sha256:")).unwrap_or("");
             version_mas_nueva(&nueva, &actual_r).then(|| serde_json::json!({
-                "actual": actual_r, "nueva": nueva, "url": exe_url, "modo": if exe_url.is_some() { "https" } else { "gh" }
+                "actual": actual_r, "nueva": nueva, "url": exe_url, "sha256": sha256, "modo": if exe_url.is_some() { "https" } else { "gh" }
             }))
         }).await.ok().flatten() {
             return Some(res);
@@ -9487,6 +9491,7 @@ mod pruebas_version {
     use super::version_mas_nueva as v;
     #[test]
     fn compara_numeros() {
+        assert!(v("v1.0.0", "v1-beta") && v("v2-beta", "v1-beta") && !v("v1-beta", "v1-beta"));
         assert!(v("v0.3.0", "v0.2.0") && v("v0.10.0", "v0.9.1") && v("v1.0", "v0.99.0") && v("0.2.1", "v0.2.0"));
         assert!(!v("v0.2.0", "v0.2.0") && !v("v0.1.9", "v0.2.0") && !v("", "v0.2.0"));
     }
