@@ -122,28 +122,38 @@ if (-not (Test-Path (Join-Path $gpuDir "studio\partes.py"))) {
     Write-Host "[4/5] Codigo del sidecar (incluyendo Mirada) ya presente." -ForegroundColor Green
 }
 
-# 5. Descargar modelos (Base + Mirada CUDA/DirectML desde GitHub Release + CLIP/GroundingDINO desde HuggingFace)
+# 5. Descargar modelos individuales (Base + Mirada CUDA/DirectML desde GitHub Release + CLIP/GroundingDINO desde HuggingFace)
 Write-Host "[5/5] Descargando modelos de IA y Mirada en $modelosDir..." -ForegroundColor Yellow
 $baseUrl = "https://github.com/$Repo/releases/download/$ReleaseTag"
 
-function Descargar-Pack($nombreZip, $archivoControl) {
-    if (Test-Path (Join-Path $modelosDir $archivoControl)) {
-        Write-Host "      [OK] $nombreZip ya instalado." -ForegroundColor DarkGreen
+function Descargar-Modelo($nombreArchivo) {
+    $dest = Join-Path $modelosDir $nombreArchivo
+    if ((Test-Path $dest) -and (Get-Item $dest).Length -gt 1000000) {
+        Write-Host "      [OK] $nombreArchivo ya instalado." -ForegroundColor DarkGreen
         return
     }
-    $destZip = Join-Path $tmpDir $nombreZip
-    Write-Host "      Descargando $nombreZip..." -ForegroundColor Cyan
-    Invoke-WebRequest -Uri "$baseUrl/$nombreZip" -OutFile $destZip -UseBasicParsing
-    Write-Host "      Extrayendo $nombreZip..." -ForegroundColor Gray
-    Expand-Archive -Path $destZip -DestinationPath $modelosDir -Force
-    Remove-Item $destZip -Force -ErrorAction SilentlyContinue
+    $tmp = "$dest.tmp"
+    Write-Host "      Descargando $nombreArchivo..." -ForegroundColor Cyan
+    Invoke-WebRequest -Uri "$baseUrl/$nombreArchivo" -OutFile $tmp -UseBasicParsing
+    Move-Item -LiteralPath $tmp -Destination $dest -Force
 }
 
-Descargar-Pack "Wallposelenia-Modelos-Base.zip" "sam_vit_b.pth"
+$modelosBase = @(
+    "lineas.onnx",
+    "anime_6B.pth",
+    "partes-piel-ropa-pelo.onnx",
+    "partes-14clases.onnx",
+    "isnet-anime.onnx",
+    "lama_fp32.onnx",
+    "instancias-anime.onnx",
+    "sam_vit_b.pth"
+)
+foreach ($m in $modelosBase) { Descargar-Modelo $m }
+
 if ($usarCuda) {
-    Descargar-Pack "Wallposelenia-Modelos-Mirada-CUDA.zip" "partes-dino.pt"
+    foreach ($m in @("partes-dino-2.pt", "partes-dino-3.pt", "partes-dino.pt")) { Descargar-Modelo $m }
 } else {
-    Descargar-Pack "Wallposelenia-Modelos-Mirada-DML.zip" "partes-dino.dml.onnx"
+    foreach ($m in @("partes-dino.dml.onnx", "partes-dino-2.dml.onnx", "partes-dino-3.dml.onnx")) { Descargar-Modelo $m }
 }
 
 # Modelos publicos de HuggingFace (CLIP + GroundingDINO)
