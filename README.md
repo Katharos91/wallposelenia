@@ -112,7 +112,7 @@ irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/i
 > **Verificar integridad (SHA-256 oficial):**
 > ```powershell
 > Get-FileHash "$env:TEMP\WallposeleniaSetup-v1-beta.exe" -Algorithm SHA256
-> # Esperado: D73A39CEDC675DC8C448CEB701EDCEFF9A844C267C24B8C9B85CEF2B785C6E01
+> # Esperado: 8F339DB49B5783D2667FDA51C1382778063BDA65878EF2C33E21058C6048CF51
 > ```
 > **Nota de opcionales:** el único complemento opcional en la edición base es **FFmpeg** (instalable en 1 clic desde *Inicio*) si quieres grabar pantalla en MP4/GIF o sacar miniaturas automáticas de vídeos.
 
