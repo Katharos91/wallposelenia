@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Configuración unificada de barra de tareas, menú rápido y barra superior guardada por tema (fondo) en Rust.
 //!
 //! Persiste en `%LOCALAPPDATA%\FlorDeNoche\temas_shell.json` con estructura:

@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Color de un accesorio: ¿es de luz (sable) o de metal?, y de qué tono van sus chispas. Solo numpy.
 
 Examen: C:/personalizacion/agentes/v4/encargos/color_acc/examen.py"""

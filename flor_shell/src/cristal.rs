@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Cristal animado detras de la barra de tareas de Windows (27-12-2026 — [Claude]).
 //! Por cada barra (la principal y la de cada pantalla mas), una ventana transparente y sin clics va pegada justo debajo en el orden de ventanas y la sigue cuando se esconde o asoma;
 //! ui/cristal.html dibuja una pieza de cristal bajo cada grupo de botones. La barra tiene que ser transparente (TranslucentTB).

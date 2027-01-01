@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Portadas sin Python: AniList y Wikipedia para anime/películas, Steam y Wikipedia para juegos.
 
 use serde_json::{json, Value};

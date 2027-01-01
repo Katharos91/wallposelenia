@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Pelo y telas con huesos para «Crear» (22-12-2026, COPIA de prueba: efectos_22-12/crear).
 
 `generar(proyecto)` limpia la separación del pelo (el recorte trae fondo pegado entre los mechones), saca cadenas de huesos

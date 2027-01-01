@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Cada cosa que se mueve por su cuenta, en su propia pieza: los mechones del pelo, los accesorios que
 cuelgan y los objetos del primer plano.
 

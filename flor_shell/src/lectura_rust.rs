@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Lector de manga/PDF sin Python: carpeta de imágenes, `.cbz`/`.zip` (flate2) y PDF (Windows.Data.Pdf).
 
 use serde_json::{json, Value};

@@ -300,6 +300,7 @@ Section "Núcleo de Wallposelenia" SecCore
   File "${STAGE_DIR}\README.md"
   File "${STAGE_DIR}\GUIA_LUMA.md"
   File "${STAGE_DIR}\guia_luma.html"
+  File "${STAGE_DIR}\instalar-crear-ia.ps1"
   File "${STAGE_DIR}\LICENSE.txt"
   File "${STAGE_DIR}\PRIVACY.md"
   File "${STAGE_DIR}\THIRD_PARTY_LICENSES.txt"
@@ -308,6 +309,9 @@ Section "Núcleo de Wallposelenia" SecCore
 
   SetOutPath "$INSTDIR\motor"
   File /r "${STAGE_DIR}\motor\*.*"
+
+  SetOutPath "$INSTDIR\sidecar\gpu"
+  File /r "${STAGE_DIR}\sidecar\gpu\*.*"
 
   ; Accesos en Menú Inicio (incluye acceso directo a la guía visual de Luma)
   ; (los scripts Python heredados ya no son necesarios en v1 Beta: todo corre en Rust)
@@ -330,6 +334,7 @@ Section "Núcleo de Wallposelenia" SecCore
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "--estudio" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Fondo animado (${APP_NAME}).lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Guía visual con Luma.lnk" "$INSTDIR\guia_luma.html" "" "$INSTDIR\${APP_EXE}" 0
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Instalar Crear con IA (Mirada).lnk" "powershell.exe" '-NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"' "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Desinstalar ${APP_NAME}.lnk" "$INSTDIR\Desinstalar.exe" "" "$INSTDIR\Desinstalar.exe" 0
 
   ; Registro en Configuración de Windows > Aplicaciones (HKCU, sin admin)
@@ -357,11 +362,17 @@ Section "Arrancar con Windows" SecStartup
   WriteRegStr HKCU "${RUN_KEY}" "FlorDeNoche" '"$INSTDIR\${APP_EXE}"'
 SectionEnd
 
+Section /o "Crear con IA + Mirada (modelos CUDA / DirectML)" SecCrearIA
+  DetailPrint "Lanzando instalador automático de Crear con IA + Mirada..."
+  Exec 'powershell.exe -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"'
+SectionEnd
+
 ; Descripciones en el selector de componentes
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Ejecutable principal, motor WebGL2 optimizado, widgets, paleta, biblioteca y utilidades."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Ejecutable principal, motor WebGL2 optimizado, 10 widgets Rust, paleta, biblioteca, utilidades y código de Mirada."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Crea un acceso directo a Wallposelenia Studio en tu Escritorio."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStartup} "Arranca tu fondo animado y barra automáticamente al iniciar sesión en Windows."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCrearIA} "Opcional (~4,5 GB): descarga Python 3.11 aislado + modelos de IA y Mirada (NVIDIA CUDA o AMD/Intel DirectML) para convertir cualquier imagen en fondo animado."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 ; ==================== DESINSTALADOR ====================

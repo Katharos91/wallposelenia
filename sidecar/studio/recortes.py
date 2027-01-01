@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Recortes por color con las líneas del dibujo como barrera, y a cada recorte la clase que más votos tiene del modelo
 de 14 clases (idea del usuario, 11-12-2026). Solo con FLOR_RECORTES=<lineas.onnx> (la red de líneas C,
 training\\kaggle_lineas\\salida_c); sin esa variable partes.py no cambia.

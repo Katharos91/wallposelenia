@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 // Motor de Flor de Noche Studio (escena v18).
 // - Capas de movimiento con zona pintada: ondular, respirar y mirada van en el shader;
 //   burbujas y destellos son partículas que nacen dentro de su zona.

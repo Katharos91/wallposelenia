@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Gestión 100 % nativa en Rust de `escena.json` (widgets clásicos, bordes de pantalla y los 10 efectos universales detrás de la figura).
 //! Sustituye por completo a `ajustes.py` y embebe `rice.js`/`muelle.js`/`base.js`/`px.js`/`retro.js`/`temas.json` dentro de `flor_shell.exe`
 //! para que cualquier usuario pueda usar Wallposelenia Studio sin instalar Python ni carpetas externas.

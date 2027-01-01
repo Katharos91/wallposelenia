@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 // Nombre visible del programa (24-11-2026). Los textos fijos de las paginas ya lo llevan; esto lo usan los que se arman en JavaScript y Ronova.
 var NOMBRE_APP = 'Wallposelenia';
 // Como se lee un fondo; su carpeta no cambia, porque temas.json y las escenas la buscan por ese nombre.

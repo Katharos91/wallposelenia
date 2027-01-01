@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Armas en diagonal y gemas (19-12-2026). Las usa accesorios.detectar_accesorios con DINO y SAM ya cargados.
 
 WHY las armas: la caja de una lanza o espada en diagonal ocupa hasta el 72 % de la figura; _filtrar la tiraba (CAJA_MAX) y SAM,

@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """
 Arranque del sidecar de Flor de Noche con GPU.
 
@@ -76,7 +80,6 @@ if 'prepare' in sys.argv[1:]:
 
 principal = aqui / 'sidecar_main.pyc'
 sys.path.insert(0, str(aqui))
-sys.argv[0] = str(principal)
 try:   # rehacer un fondo con una pieza que gira: se parte de la lámina sin ella (studio/sin_piezas.py)
     if 'prepare' in sys.argv[1:]:
         v = lambda n: sys.argv.index(n) + 1
@@ -86,4 +89,48 @@ try:   # rehacer un fondo con una pieza que gira: se parte de la lámina sin ell
             print('   Se parte de la lámina sin la pieza que gira')
 except Exception as e:
     print(f'   Pieza que gira: se sigue con la lámina de siempre ({type(e).__name__}: {e})')
-runpy.run_path(str(principal), run_name='__main__')
+
+if principal.exists():
+    sys.argv[0] = str(principal)
+    runpy.run_path(str(principal), run_name='__main__')
+elif 'prepare' in sys.argv[1:]:
+    # Ruta 100 % open-source (sin sidecar_main.pyc): traduce CLI de FlorShell a studio.preparar
+    import argparse
+    import json
+    from types import SimpleNamespace
+    from studio.preparar import cmd_preparar
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd')
+    ap.add_argument('--image-path', required=True)
+    ap.add_argument('--output-dir', required=True)
+    ap.add_argument('--project-name', required=True)
+    ap.add_argument('--device', default='cpu')
+    ap.add_argument('--json', action='store_true')
+    ns, _ = ap.parse_known_args(sys.argv[1:])
+
+    salida = Path(ns.output_dir) / ns.project_name
+    salida.mkdir(parents=True, exist_ok=True)
+    if ns.json:
+        print(json.dumps({'event': 'progress', 'step': 'prepare', 'pct': 5, 'msg': 'Iniciando Mirada y pipeline de escenas...'}), flush=True)
+    prep_args = SimpleNamespace(
+        imagen=ns.image_path,
+        salida=str(salida),
+        modelo_isnet='auto',
+        modelo_esrgan='auto',
+        models_dir=os.environ.get('FLOR_MODELS_DIR'),
+        device=ns.device,
+        skip_segmentar=False,
+        skip_esrgan=False,
+        fuerza_viento=1.0,
+        fuerza_ropa=1.0,
+        no_preview=False,
+        verbose=True,
+    )
+    rc = cmd_preparar(prep_args)
+    if ns.json and rc == 0:
+        print(json.dumps({'event': 'done', 'pct': 100, 'output_dir': str(salida)}), flush=True)
+    sys.exit(rc)
+else:
+    print('Uso: flor_sidecar.py prepare --image-path <IMG> --output-dir <DIR> --project-name <NAME>', file=sys.stderr)
+    sys.exit(1)

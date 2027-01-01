@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Fondo ligero (26-12-2026): graba un fondo animado como vídeo en bucle y lo deja como un proyecto aparte, `<nombre>-ligero`.
 //! Una ventana pequeña dibuja el motor cuadro a cuadro (reloj propio: un PC lento tarda más, pero no graba sus tirones) y manda
 //! cada cuadro por `graba://` a ffmpeg. El fondo original no se toca; cerrar la ventana cancela.

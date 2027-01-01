@@ -29,7 +29,7 @@
   "publisher": { "@type": "Organization", "name": "Mistic_Labs" },
   "operatingSystem": "Windows 10, Windows 11",
   "applicationCategory": "DesktopEnhancementApplication",
-  "softwareVersion": "1.0.0",
+  "softwareVersion": "1.0.0-beta.1",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "description": "Complete free Rust + Tauri v2 + WebGL2 desktop studio for Windows 10/11: 144 FPS live wallpapers with 0% GPU pause (0.18s resume), 100% local AI creator, Light Video Mode, auto app palette, local anime library & 9 active built-in mini-apps."
 }
@@ -43,11 +43,12 @@
   <a class="brand" href="#top">
     <img src="../assets/logo.png" alt="Wallposelenia Studio logo">
     <span>Wallposelenia</span>
-    <small id="nav-ver">v1.0.0</small>
+    <small id="nav-ver">v1 Beta</small>
   </a>
   <nav class="nav-links" aria-label="Main navigation">
     <a href="#tour">Tour</a>
     <a href="#modules">Modules</a>
+    <a href="../guia.html?lang=en">Luma Guide</a>
     <a href="#compare">Compare</a>
     <a href="#security">Security</a>
     <a href="#faq">FAQ</a>
@@ -330,7 +331,7 @@
         <h3 style="font-size:18px; margin-bottom:6px">If you see “Windows protected your PC”</h3>
         <p style="font-size:14px; color:var(--txt-2)">Verify the SHA-256 hash on the right, then continue in 2 clicks:</p>
         <div class="steps-list">
-          <div class="step-item"><div class="step-num">1</div><div><b>Run <code>WallposeleniaSetup-1.0.0.exe</code></b><span>Per-user install in <code>%LOCALAPPDATA%</code>; never asks for admin rights.</span></div></div>
+          <div class="step-item"><div class="step-num">1</div><div><b>Run <code>WallposeleniaSetup-v1-beta.exe</code></b><span>Per-user install in <code>%LOCALAPPDATA%</code>; never asks for admin rights or Python. Luma opens a visual guide while installing.</span></div></div>
           <div class="step-item"><div class="step-num">2</div><div><b>Click “More info”</b><span>Located directly under the Microsoft Defender SmartScreen message.</span></div></div>
           <div class="step-item"><div class="step-num">3</div><div><b>Click “Run anyway”</b><span>The dark installer opens and finishes in ~3 seconds.</span></div></div>
         </div>
@@ -338,12 +339,12 @@
       <div class="sha-box">
         <div>
           <span class="sec-kicker" style="color:var(--cyan)">Verifiable integrity</span>
-          <h3 style="font-size:16.5px; margin-bottom:6px">Official SHA-256 (<span id="sha-ver">v1.0.0</span>)</h3>
+          <h3 style="font-size:16.5px; margin-bottom:6px">Official SHA-256 (<span id="sha-ver">v1 Beta</span>)</h3>
           <p style="font-size:13px; color:var(--txt-2); margin-bottom:12px">Confirm in PowerShell that your download matches byte for byte:</p>
-          <div class="sha-code" id="sha-value">F42A4F486914C7854AD4AB8690FBD64F536769A21A1EFDE6AF392BEAE98447CE</div>
+          <div class="sha-code" id="sha-value">D73A39CEDC675DC8C448CEB701EDCEFF9A844C267C24B8C9B85CEF2B785C6E01</div>
         </div>
         <div style="display:grid; gap:8px">
-          <div class="sha-code" id="sha-cmd" style="font-size:11.5px; color:var(--txt-2)">Get-FileHash .\WallposeleniaSetup-1.0.0.exe -Algorithm SHA256</div>
+          <div class="sha-code" id="sha-cmd" style="font-size:11.5px; color:var(--txt-2)">Get-FileHash .\WallposeleniaSetup-v1-beta.exe -Algorithm SHA256</div>
           <div class="sha-actions">
             <button type="button" class="btn btn-sm" id="btn-copy-sha">Copy hash</button>
             <button type="button" class="btn btn-sm" id="btn-copy-cmd">Copy command</button>
@@ -370,7 +371,7 @@
       </details>
       <details>
         <summary>What language is the desktop app interface in?</summary>
-        <p>The desktop app and installer UI are currently in <strong>Spanish</strong> (with clear icons throughout). Full in-app <strong>English localization</strong> is planned next.</p>
+        <p>Wallposelenia v1 Beta includes live <strong>Spanish &amp; English (`ES / EN`)</strong> switching built right into the sidebar (and auto-detects English Windows on first run), including Studio, Quick Menu, Top Bar, Widgets and Luma.</p>
       </details>
       <details>
         <summary>Does it work with mixed refresh-rate monitors (e.g., 144 Hz + 60 Hz)?</summary>
@@ -385,7 +386,7 @@
     <div class="hero-cta" style="margin-bottom:0">
       <a class="btn btn-primary" data-download href="#">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span id="cta-foot-txt">Download Wallposelenia Studio v1.0.0</span>
+        <span id="cta-foot-txt">Download Wallposelenia Studio v1 Beta</span>
       </a>
     </div>
   </section>
@@ -394,6 +395,7 @@
 <footer class="wrap">
   <div>© 2026 <strong>Mistic_Labs</strong> · Wallposelenia Studio — Built with Rust, Tauri v2 &amp; WebGL2.</div>
   <div class="foot-links">
+    <a id="link-guia" href="../guia.html?lang=en">Luma Guide</a>
     <a id="link-releases" href="#download">GitHub Releases</a>
     <a id="link-changelog" href="../CHANGELOG.md">Changelog</a>
     <a id="link-privacy" href="../PRIVACY.md">Privacy</a>

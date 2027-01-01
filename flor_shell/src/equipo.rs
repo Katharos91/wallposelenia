@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Estado del equipo para el panel de la barra de arriba: gráfica (NVML, viene con el controlador de NVIDIA), memoria, disco y red.
 //! Nada de esto pide permisos de administrador; la temperatura del procesador sí los pediría, por eso no está. (27-12-2026 — [Claude])
 // shortcut: solo la primera gráfica NVIDIA; sin ella el panel no la enseña. Si hace falta AMD o Intel, usar los contadores «GPU Engine».

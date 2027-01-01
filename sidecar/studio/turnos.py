@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """SAM con menos memoria: la atención global se calcula por turnos de dos cabezas (mismas cuentas, sin 12 matrices de 4096x4096 a la vez)."""
 from contextlib import contextmanager
 

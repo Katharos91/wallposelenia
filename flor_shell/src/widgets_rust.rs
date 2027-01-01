@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Motor nativo en Rust para los 10 widgets de cristal líquido ornamental y widgets personalizados del usuario.
 //!
 //! - Catálogo integrado (10 diseños ornamentales anime en cristal líquido, escritos y gestionados en Rust).

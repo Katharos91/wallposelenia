@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Motor 100 % nativo en Rust para extracción de paletas en OKLab (k-means + contraste WCAG >= 4.5:1),
 //! exportación completa (incluido `vivaldi_tema.zip`) y aplicación directa a Windows Terminal, Obsidian,
 //! GlazeWM, Discord y Spicetify — cero dependencia de Python, NumPy ni OpenCV.

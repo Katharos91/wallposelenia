@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Fuegos artificiales pintados: los encuentra y separa su luz para que el motor los abra, titile y apague (engine.js, pirotecnia.json).
 CLIP dice si la lámina los tiene y confirma cada uno; dónde están lo dice el dibujo: una explosión es un punto del que salen trazos en todas direcciones.
 Ante la duda no marca: un fuego sin marcar se queda quieto; uno inventado apaga una farola. 24-12-2026: 16 láminas de examen y 48 sin fuegos (ninguna pasó CLIP_LAMINA)."""

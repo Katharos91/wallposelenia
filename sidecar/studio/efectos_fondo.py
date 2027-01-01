@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Efectos de fondo y detección mejorada de agua y plantas para «Crear» (31-12-2026).
 
 Módulo independiente (Camino 2 de EFECTOS.md):

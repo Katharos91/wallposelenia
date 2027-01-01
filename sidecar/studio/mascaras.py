@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """
 Piel, ropa y pelo por modelo (partes.py).
 Salida: mascaras.png (R = pelo), ropa_mascara.png (gris), piel_mascara.png (gris)

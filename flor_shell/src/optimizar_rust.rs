@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Pre-escala la copia VIVA de un fondo a la resolución de pantalla (port de `optimizar_viva.py`).
 //! Nunca toca los originales del proyecto. El alfa no se premultiplica: el RGB bajo alfa=0 se conserva.
 

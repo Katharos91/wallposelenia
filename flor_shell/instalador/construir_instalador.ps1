@@ -38,6 +38,18 @@ foreach ($doc in 'README.md', 'GUIA_LUMA.md', 'LICENSE.txt', 'PRIVACY.md', 'THIR
     Copy-Item -LiteralPath (Join-Path $root $doc) -Destination (Join-Path $stage $doc) -Force
 }
 Copy-Item -LiteralPath (Join-Path $instDir 'guia_luma.html') -Destination (Join-Path $stage 'guia_luma.html') -Force
+Copy-Item -LiteralPath (Join-Path $instDir 'instalar-crear-ia.ps1') -Destination (Join-Path $stage 'instalar-crear-ia.ps1') -Force
+
+# Sidecar abierto (incluye Mirada partes.py + efectos_fondo.py) para «Crear con IA»
+$sidecarSrc = Join-Path $wsRoot 'sidecar'
+if (Test-Path $sidecarSrc) {
+    $sidecarDst = Join-Path $stage 'sidecar\gpu'
+    New-Item -ItemType Directory -Force (Join-Path $sidecarDst 'studio') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $sidecarSrc 'flor_sidecar.py') -Destination (Join-Path $sidecarDst 'flor_sidecar.py') -Force
+    Get-ChildItem (Join-Path $sidecarSrc 'studio') -Filter '*.py' -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $sidecarDst "studio\$($_.Name)") -Force
+    }
+}
 
 # Motor: plantillas base + nuestro motor especializado vivo (sin parches ni respaldos de desarrollo)
 $motorBase = Join-Path $basePtrp 'motor'

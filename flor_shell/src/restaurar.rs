@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! «Restaurar» devuelve SOLO lo que cambió la paleta; lo que el usuario editó después se queda.
 //! `ahora` es el archivo actual y `antes` el respaldo `.antes-flor`.
 

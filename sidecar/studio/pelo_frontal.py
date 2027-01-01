@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """El pelo en su propia capa, delante del cuerpo (documento de especificaciones §6: fondo | espectro |
 cuerpo | CABELLO FRONTAL | widgets).
 

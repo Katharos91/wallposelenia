@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Vuelo de capas, faldas, lazos y velos (25-12-2026): una capa «mecer» que crece de la raíz a la punta de cada tela suelta.
 
 Sale del vuelo que el usuario aprobó en Frieren («Ese es»), pero sin marcar nada a mano: usa los huesos de telas (rig_telas.json, huesos.py).

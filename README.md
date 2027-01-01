@@ -1,12 +1,14 @@
 <div align="center">
 
+**🌐 Español · [English](README.en.md)**
+
 <img src="flor_shell/docs/assets/og_cover.png" alt="Wallposelenia Studio" width="100%" style="border-radius:16px">
 
 # Wallposelenia Studio `v1 Beta`
 
 ### Dale vida a tu escritorio de Windows sin matar tus FPS ni instalar nada raro.
 
-Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador propio), **paleta automática** para Vivaldi/VS Code/Terminal/Obsidian, **menú rápido `Win + Alt + Espacio`**, **9 herramientas integradas** y **Luma** como asistente visual — todo **100 % local** y en **3,5 MB**.
+Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador propio), **paleta automática** para Vivaldi/VS Code/Terminal/Obsidian, **menú rápido `Win + Alt + Espacio`**, **9 herramientas integradas**, selector **`ES / EN` en vivo** y **Luma** como asistente visual — todo **100 % local** y en **3,5 MB**.
 
 <p>
   <img src="https://img.shields.io/badge/Versión-v1%20Beta-6f93ff?style=for-the-badge" alt="v1 Beta">
@@ -16,7 +18,7 @@ Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador pr
   <img src="https://img.shields.io/badge/Python%20en%20base-0%20MB-a855f7?style=for-the-badge" alt="0 MB Python">
 </p>
 
-**[Descargar v1 Beta (3,5 MB)](https://github.com/Katharos91/wallposelenia/releases) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Guía en texto](flor_shell/GUIA_LUMA.md) · [Novedades](flor_shell/CHANGELOG.md)**
+**[Descargar v1 Beta (3,5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1-beta) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Documentación completa](DOCUMENTACION_COMPLETA.md) · [Novedades](flor_shell/CHANGELOG.md)**
 
 </div>
 
@@ -78,7 +80,7 @@ wallposelenia/
 │   ├── instalador/              ← Instalador NSIS (v1 Beta), guía visual de Luma y fondo de muestra
 │   └── docs/                    ← Landing web oficial y guía interactiva (guia.html)
 └── sidecar/                     ← Motor «Crear con IA» (anima ilustraciones estáticas)
-    └── studio/                  ← 30 módulos abiertos (.py) + Mirada (binario nativo compilado .pyd)
+    └── studio/                  ← 31 módulos 100 % abiertos (.py), incluyendo Mirada (partes.py) y efectos automáticos
 ```
 
 ---
@@ -95,14 +97,22 @@ $f="$env:TEMP\WallposeleniaSetup-v1-beta.exe"; Invoke-WebRequest "https://github
 
 ### Opción 2 — Descarga directa
 
-1. Descarga **[`WallposeleniaSetup-v1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1-beta)** (`3,52 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
-2. Ejecútalo (no pide administrador ni Python). Mientras se instala, **Luma** abrirá la guía visual interactiva.
+1. Descarga **[`WallposeleniaSetup-v1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1-beta)** (`3,67 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
+2. Ejecútalo (no pide administrador ni Python). Marca la casilla opcional **«Crear con IA + Mirada»** si quieres instalar también el módulo de IA y los modelos automáticamente (NVIDIA CUDA o AMD/Intel DirectML). Mientras se instala, **Luma** abrirá la guía visual interactiva.
 3. Pulsa **`Win + Alt + Espacio`** cuando quieras para abrir el menú rápido, o **`Win + Alt + H`** para ocultar los widgets.
+
+### Instalar o añadir «Crear con IA + Mirada» en 1 clic (NVIDIA CUDA / AMD-Intel DirectML)
+
+También puedes activar el módulo completo de IA en cualquier momento desde el acceso directo **«Instalar Crear con IA (Mirada)»** del Menú Inicio o pegando esta línea en PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/instalador/instalar-crear-ia.ps1 | iex
+```
 
 > **Verificar integridad (SHA-256 oficial):**
 > ```powershell
 > Get-FileHash "$env:TEMP\WallposeleniaSetup-v1-beta.exe" -Algorithm SHA256
-> # Esperado: BB489986B5F45A51E12A62D7DA6A1BD097AF032D80DB7A162B971D85F8BD940A
+> # Esperado: D73A39CEDC675DC8C448CEB701EDCEFF9A844C267C24B8C9B85CEF2B785C6E01
 > ```
 > **Nota de opcionales:** el único complemento opcional en la edición base es **FFmpeg** (instalable en 1 clic desde *Inicio*) si quieres grabar pantalla en MP4/GIF o sacar miniaturas automáticas de vídeos.
 
@@ -125,10 +135,10 @@ powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_insta
 
 ---
 
-## Código abierto y licencia (modelo *Open-Core*)
+## Código abierto y licencia (100 % Open Source)
 
-- **Código abierto:** toda la aplicación en Rust (`flor_shell/src`), la interfaz y Luma (`flor_shell/ui`), el motor WebGL2 (`flor_shell/motor`), el instalador, la web y los **30 módulos del pipeline de animación** en `sidecar/studio/` (`huesos`, `mechones`, `piezas`, `orbita`, `fuegos`, `vuelo`, `efectos_fondo`, `generar_escena`, etc.) son abiertos bajo [LICENSE.txt](flor_shell/LICENSE.txt).
-- **Módulo propietario «Mirada»:** el segmentador neuronal de partes **Mirada** (`sidecar/studio/partes.cp311-win_amd64.pyd` y sus pesos entrenados) se distribuye **compilado en binario nativo** (*All Rights Reserved*) para que el pipeline funcione completo protegiendo su código fuente y entrenamiento. Su interfaz de tipos está documentada en [`sidecar/studio/partes.pyi`](sidecar/studio/partes.pyi).
+- **Todo el código es abierto bajo licencia MIT ([LICENSE.txt](flor_shell/LICENSE.txt)):** la aplicación en Rust (`flor_shell/src`), la interfaz bilingüe y Luma (`flor_shell/ui`), el motor WebGL2 (`flor_shell/motor`), el instalador unificado (`flor_shell/instalador`), la web y los **31 módulos del pipeline de IA** en `sidecar/studio/`, **incluyendo «Mirada» (`sidecar/studio/partes.py`)** y los efectos automáticos (`efectos_fondo.py`, `huesos.py`, `mechones.py`, `orbita.py`, `fuegos.py`, `vuelo.py`).
+- **Marca de autoría:** todos los módulos llevan el encabezado de autoría de **Wallposelenia Studio / Mistic_Labs / Katharos91** — agradecemos conservar esta atribución en derivados y forks.
 
 ---
 

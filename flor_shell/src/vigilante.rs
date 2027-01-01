@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 //! Se mira a sí mismo cada 5 minutos: apunta hilos y handles en `vigilante.log` y avisa si se disparan
 //! (el 30-12 el programa llegó a 11 000 hilos y 80 000 handles sin que nadie lo notara). Normal: ~50 y ~800.
 

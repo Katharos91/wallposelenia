@@ -4,7 +4,6 @@ target/
 node_modules/
 __pycache__/
 *.py[cod]
-!sidecar/studio/partes.cp311-win_amd64.pyd
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -64,6 +63,8 @@ flor_shell/instalador/tools/
 flor_shell/instalador/arte/LICENSE_nsis.txt
 flor_shell/instalador/dist/_archivo_pruebas/
 flor_shell/instalador/dist/*.exe
+flor_shell/instalador/dist/*.zip
+flor_shell/instalador/dist/*.mp4
 flor_shell/instalador/dist/*.mp4
 flor_shell/instalador/dist/LAUNCH_KIT_REDES.md
 flor_shell/instalador/dist/thumbnail_youtube.png

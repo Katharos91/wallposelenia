@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 // Shell de Flor de Noche, reconstruido el 07-11-2026: el original (Tauri 0.1.0) no tenia
 // codigo fuente. Hace lo que el LEEME_CLAUDE del sidecar describe: sirve la carpeta del
 // proyecto (motor + escena) a una ventana y la pega al escritorio (WorkerW), con bandeja.
@@ -1506,10 +1510,11 @@ fn modelos_dir() -> PathBuf {
     flor("modelos").filter(|p| p.is_dir()).unwrap_or_else(|| PathBuf::from(r"C:\Program Files\Flor de Noche\models"))
 }
 
-/// Lanzador del sidecar: FLOR_SIDECAR -> %LOCALAPPDATA%\FlorDeNoche\sidecar -> el de la app vieja.
+/// Lanzador del sidecar: FLOR_SIDECAR -> %LOCALAPPDATA%\FlorDeNoche\sidecar (.exe o .cmd abierto) -> app vieja.
 fn sidecar_exe() -> PathBuf {
     if let Some(p) = std::env::var_os("FLOR_SIDECAR") { return PathBuf::from(p); }
     flor(r"sidecar\flor-estudio-sidecar.exe").filter(|p| p.is_file())
+        .or_else(|| flor(r"sidecar\flor-estudio-sidecar.cmd").filter(|p| p.is_file()))
         .unwrap_or_else(|| PathBuf::from(r"C:\Program Files\Flor de Noche\bin\flor-estudio-sidecar.exe"))
 }
 

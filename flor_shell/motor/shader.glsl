@@ -1,4 +1,8 @@
 #version 300 es
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 // Motor de Flor de Noche Studio, escena v18: la imagen se desplaza por capas de movimiento,
 // cada una limitada a su zona pintada. Burbujas, destellos y widgets se dibujan en el lienzo 2D.
 // Optimizado para especializacion por escena (#define HAY_* y CAPAS_DESENROLLADAS) + textureLod(..., 0.0)

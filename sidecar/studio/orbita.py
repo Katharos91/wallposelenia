@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Lunas que orbitan (31-12-2026): si la lámina trae varios discos sobre un mismo aro, se recortan y giran solos.
 
 El detector de lunas busca discos brillantes; las de media cara oscura se le escapan. Aquí se mira el borde circular

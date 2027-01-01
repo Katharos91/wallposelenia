@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Mechones de pelo con física propia.
 
 WHY (2026-09-24, el usuario: "animaciones para los cabellos como cosas independientes que sean

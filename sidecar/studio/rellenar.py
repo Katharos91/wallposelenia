@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Relleno del fondo detrás de la figura con LaMa (fase 2, punto 1; 2026-09-24).
 
 WHY: el relleno era cv2.inpaint (Telea) a 1024 px: una mancha borrosa con la forma de la figura. Con

@@ -1,3 +1,7 @@
+// ============================================================================
+// Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+// https://github.com/Katharos91/wallposelenia · Licensed under MIT
+// ============================================================================
 /* Luma — Asistente minimalista de Wallposelenia Studio (26-11-2026).
    Diseño vectorial en cristal líquido («Cristal Nocturno»), tintado dinámicamente con --ac-1 / --ac-2.
    Sustituye a las mascotas pixel-art anteriores (Ronova y Flor) con estética limpia, compacta y profesional. */
@@ -92,3 +96,68 @@ window.PERSONAJES = {
     },
   },
 };
+
+// Soporte automático en inglés para Luma cuando localStorage['flor.lang'] === 'en'
+(() => {
+  const EN = {
+    saludo: {
+      manana: ['Good morning. Everything is ready in Wallposelenia Studio.', 'Ready for the day. Click me anytime if you need help.'],
+      tarde: ['Good afternoon. Your desktop workspace is ready.', 'Hi there. Ask me anything about Wallposelenia Studio.'],
+      noche: ['Good evening. Night session ready.', 'Night mode ready. Let me know whenever you want to start.'],
+    },
+    seccion: {
+      inicio: 'Your daily overview: 1-click routines, Day/Night wallpaper rotation, portable .zip backup & system health.',
+      proyectos: 'Click any wallpaper to apply it instantly, star ★ favorites, or create a low-GPU Light Video Mode loop.',
+      crear: 'Drop an illustration (in the full AI edition) or open Video/GIF to turn any clip into a live wallpaper.',
+      widgets: 'Choose from 10 native Rust ornamental widgets, build your own, or preview behind-figure effects live.',
+      animacion: 'Try 1-pass cinematic presets or tune FPS cap, GPU scale & multi-monitor power saving.',
+      paleta: 'Extract a theme palette, preview Vivaldi & VS Code live, and apply or restore safely with .antes-flor backups.',
+      apps: 'Open multiple built-in tools in tabs or pin favorites with 📌. Everything active runs natively with 0 Python.',
+      biblioteca: 'Local Anime/Video, portable Games, Manga/PDF reader and 5-band EQ Music — all offline.',
+      notas: 'Quick tasks and scheduled reminders, also available via «+» in Win+Alt+Space.',
+      juegos: 'Enable Game Mode for 0% wallpaper GPU usage, switch Windows power plans and track playtime.',
+      modos: '1-click desk profiles, Luma controls, Always-on-Top windows and automatic rules.',
+    },
+    vuelve: ['Luma is back.', 'Here whenever you need me.'],
+    silencioOff: 'Notifications re-enabled.',
+    abreChat: ['How can I help?', 'Ready. Ask me about wallpapers, widgets, palette, shortcuts or apps.'],
+    placeholder: 'Ask Luma about Wallposelenia…',
+    sinServidor: 'Local offline mode active.',
+    localQA: [
+      [/wallpap|project|light mode|switch/i, 'In Projects, click any wallpaper to apply it, star ★ favorites, or click Light Mode for a smooth low-GPU 30 fps loop.'],
+      [/video|gif|mp4|webm|create/i, 'In Create → Video / GIF, drop any .mp4, .webm or .gif to turn it into a live wallpaper with automatic 0% GPU pause.'],
+      [/ram|gpu|fps|lag|slow|battery|monitor/i, 'In Animation → Performance you can cap FPS (24/30), lower GPU Scale (60–85%), or use Primary Monitor Only. Fullscreen games automatically pause the wallpaper to 0% GPU.'],
+      [/widget|clock|music|border|custom|behind/i, 'In Widgets you have 10 native Rust ornamental widgets that auto-match your bar style, a Custom Widget creator, and 10 universal behind-figure effects with live preview.'],
+      [/bar|menu|crystal|theme|taskbar/i, 'In Bars & Menu pick from 12 elemental crystal styles (or 0% transparent) and click Save for This Theme so each wallpaper keeps its own look.'],
+      [/palette|color|vivaldi|vscode|vs code|obsidian|terminal|restore/i, 'In Palette extract colors from the active wallpaper, check the live Vivaldi/VS Code preview, apply, or use fine Restore (.antes-flor) anytime.'],
+      [/library|anime|manga|pdf|cbz|music|eq/i, 'In Apps → Library manage Anime/Videos, external Games, Manga/PDF (.cbz/.pdf) and local Music with a 5-band EQ — 100% Rust, zero Python.'],
+      [/capture|ocr|eyedropper|record/i, 'In Apps → Capture snip regions, extract text with native Windows 11 OCR (press T), pick colors, or record MP4/GIF (optional FFmpeg).'],
+      [/controller|ps4|ps5|xbox|gamepad|couch/i, 'In Apps → Controllers connect PS4/PS5/Xbox gamepads directly (battery, LED bar, drift test, global media controls & couch mouse — no DS4Windows needed).'],
+      [/install|python|ffmpeg|size|amd|nvidia/i, 'Base edition is 100% Rust (~25 MB on disk, 0 MB Python) and works on NVIDIA, AMD and Intel via WebGL2. Only FFmpeg (~90 MB) is optional for MP4/GIF recording.'],
+      [/shortcut|key|f1|prefix/i, 'Press [F1] for all shortcuts. Essentials: [Win+Alt+Space] Quick Menu (prefixes = + ~ > & # @), [Win+Alt+H] Wallpaper Only, [Alt+R] toggle Luma.'],
+      [/hello|hi|help|who are you|guide/i, 'I am Luma, your offline assistant in Wallposelenia Studio. Ask me about wallpapers, widgets, palettes, performance, tools or shortcuts!'],
+    ],
+  };
+  const ES = window.PERSONAJES.luma.voz;
+  function aplicarIdiomaLuma(lang) {
+    const esEn = lang === 'en';
+    const v = window.PERSONAJES.luma.voz;
+    if (esEn) {
+      v.saludo = EN.saludo; v.seccion = { ...ES.seccion, ...EN.seccion };
+      v.vuelve = EN.vuelve; v.silencioOff = EN.silencioOff; v.abreChat = EN.abreChat;
+      v.placeholder = EN.placeholder; v.sinServidor = EN.sinServidor; v.localQA = EN.localQA;
+    } else {
+      Object.assign(v, ES);
+    }
+  }
+  const initLang = (() => {
+    try { const g = localStorage.getItem('flor.lang'); if (g) return g; } catch {}
+    return (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'es';
+  })();
+  const ES_CLONE = { ...ES, seccion: { ...ES.seccion } };
+  if (initLang === 'en') aplicarIdiomaLuma('en');
+  window.addEventListener('flor:idioma', (ev) => {
+    if (ev.detail?.lang === 'en') aplicarIdiomaLuma('en');
+    else Object.assign(window.PERSONAJES.luma.voz, ES_CLONE);
+  });
+})();

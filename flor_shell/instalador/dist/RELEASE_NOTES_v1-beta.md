@@ -1,25 +1,31 @@
-# Wallposelenia Studio — v1 Beta (`1.0.0-beta.1`)
+# Wallposelenia Studio — `v1 Beta` (`ES / EN` · 100 % Open Source)
 
-Primera beta pública 100 % nativa en **Rust + Tauri v2 + WebGL2** para Windows 10 y Windows 11.
+Un solo instalador fácil y completo para Windows 10/11 (**NVIDIA, AMD Radeon e Intel**), bilingüe **Español / Inglés** y con **Mirada (IA de 14 clases)** 100 % código abierto.
 
-- **Instalador:** `WallposeleniaSetup-v1-beta.exe` (**3,52 MB**, sin permisos de administrador, **0 MB de Python**)
-- **SHA-256:** `BB489986B5F45A51E12A62D7DA6A1BD097AF032D80DB7A162B971D85F8BD940A`
+## Descarga rápida · Quick Install
+
+- **Instalador unificado:** `WallposeleniaSetup-v1-beta.exe` (**3,67 MB**, sin permisos de administrador, sin Python en la base)
+- **SHA-256 oficial:** `D73A39CEDC675DC8C448CEB701EDCEFF9A844C267C24B8C9B85CEF2B785C6E01`
+
+### 1 línea en PowerShell (recomendada)
 
 ```powershell
-Get-FileHash .\WallposeleniaSetup-v1-beta.exe -Algorithm SHA256
+$f="$env:TEMP\WallposeleniaSetup-v1-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1-beta/WallposeleniaSetup-v1-beta.exe" -OutFile $f; Start-Process $f
 ```
 
-## Novedades principales de v1 Beta
+### Verificar integridad (SHA-256)
 
-- **Guía visual interactiva con Luma durante la instalación:** mientras el instalador copia los archivos, Luma abre automáticamente una guía visual interactiva (`guia_luma.html`) de 6 pasos con capturas reales, explorador interactivo de prefijos de `Win+Alt+Espacio` y atajos esenciales (y queda guardada en tu Menú Inicio).
-- **100 % Rust nativo sin Python:** widgets, bordes, paleta multi-app, restaurar fino, barras y menú por tema, lector de Manga/PDF sin fugas de handles, portadas automáticas y optimizador corren dentro de `flor_shell.exe`.
-- **10 nuevos widgets ornamentales en Rust + creador de widgets propios:** se adaptan automáticamente a los 12 estilos de cristal de las barras y el menú (`+ Liso + 0 % transparente`) y viven siempre debajo de los iconos del escritorio.
-- **10 efectos universales detrás de la figura + vista previa real en vivo (`prev://`):** ves en el Studio exactamente lo que quedará en tu escritorio antes de pulsar *Aplicar*.
-- **Paleta multi-app con vista previa `Vivaldi | VS Code` y Restaurar fino:** aplica colores OKLab a Vivaldi, VS Code, Antigravity, Cursor, Windows Terminal, Obsidian, GlazeWM, Discord y Spicetify guardando respaldo `.antes-flor`.
-- **Barras y menú rápido (`Win + Alt + Espacio`) guardados por tema:** barra superior flotante con visualizador de audio, barra de tareas de cristal y menú rápido con prefijos (`= + ~ > & # @`).
-- **9 mini-apps activas en Rust nativo:** Biblioteca (Anime/Vídeos, Juegos externos con Modo Juego 0 % GPU, Manga/PDF, Música con EQ 5 bandas), Captura + OCR nativo Windows 11 + Cuentagotas, Mezclador WASAPI + Pomodoro, Controles PS4/PS5/Xbox directos (sin DS4Windows), Modos/Luma/Ventanas, Monitor/Red/Limpieza, Notas y Perfilador de Juegos/Energía.
-- **Estabilidad y rendimiento medidos:** pausa automática a `0 %` GPU al tapar el monitor (vuelve en ~0,18 s), recuperación automática tras reiniciar el Explorador de Windows, Modo Fondo ligero (vídeo en bucle 30 fps) y vigilante integrado de hilos/handles.
+```powershell
+Get-FileHash "$env:TEMP\WallposeleniaSetup-v1-beta.exe" -Algorithm SHA256
+```
 
-## Qué se instala (y opcionales)
-- **Base incluida (~25 MB en disco):** `flor_shell.exe`, motor WebGL2, fondo de muestra *Aurora Nocturna* y guía visual con Luma. Solo requiere WebView2 (ya incluido en Windows 11/10).
-- **FFmpeg (opcional, ~90 MB):** instalable en 1 clic desde *Inicio* únicamente si quieres grabar pantalla en MP4/GIF o sacar miniaturas automáticas de vídeos locales.
+## Qué incluye esta versión · What's New
+
+- **Interfaz bilingüe en vivo (`ES / EN`):** detección automática de Windows en inglés + botón `ES / EN` sincronizado en Studio, Menú rápido, Barra superior, Widgets y Luma.
+- **Guía visual interactiva con Luma:** se abre automáticamente mientras se instala (6 pasos en español e inglés).
+- **10 widgets ornamentales nativos en Rust + creador de widgets propios:** 12 estilos adaptables al fondo, `0 MB` de Python, guardados independientemente por tema junto a las barras y el menú rápido.
+- **Paleta OKLab multi-app con restauración limpia:** Vivaldi, VS Code, Windows Terminal, Obsidian y Discord en 1 clic.
+- **Mirada 100 % Open Source + instalador 1-clic «Crear con IA»:**
+  - Marca la casilla **«Crear con IA + Mirada»** dentro del instalador (o usa el acceso directo *Instalar Crear con IA (Mirada)* en Menú Inicio).
+  - Detecta automáticamente **NVIDIA CUDA 12.6** (VRAM ≥ 6 GB) o **AMD Radeon / Intel DirectML** y descarga los paquetes de modelos adjuntos en este Release (`Wallposelenia-Modelos-Base.zip` + `Mirada-CUDA` o `Mirada-DML`).
+- **Documentación completa:** [DOCUMENTACION_COMPLETA.md](https://github.com/Katharos91/wallposelenia/blob/main/DOCUMENTACION_COMPLETA.md) · [README (English)](https://github.com/Katharos91/wallposelenia/blob/main/README.en.md)

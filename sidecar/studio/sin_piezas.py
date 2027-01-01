@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Rehacer un fondo que ya tiene una pieza que gira (capa `rotar`: las lunas de Columbina, el ventilador): sus imágenes llevaban la pieza
 borrada a mano y «Crear» volvía a sacarlas de la lámina original, así que salía doble, una girando y otra quieta (24-12-2026).
 `lamina(proyecto, imagen)` -> ruta de la lámina sin la pieza, o None si no hace falta. El parche se guarda para las veces siguientes."""

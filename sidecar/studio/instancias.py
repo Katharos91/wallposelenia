@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Una máscara por cosa: personajes, mascotas y objetos, cada uno por separado.
 
 RTMDet-Ins de CartoonSegmentation (pesos MIT). El recorte de `segmentar.py` dice qué es primer

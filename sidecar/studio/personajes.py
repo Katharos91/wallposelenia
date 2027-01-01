@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Separa la figura en personajes y sitúa las anclas de cada uno.
 
 El pipeline asumía UN personaje y las anclas eran literales del arte de Columbina

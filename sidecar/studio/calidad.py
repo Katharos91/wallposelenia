@@ -1,3 +1,7 @@
+# ============================================================================
+# Wallposelenia Studio (Flor de Noche) · © 2026 Mistic_Labs / Katharos91
+# https://github.com/Katharos91/wallposelenia · Licensed under MIT
+# ============================================================================
 """Calidad de la lámina de entrada: resolución, compresión JPEG, nitidez y trazo del dibujo.
 
 WHY (2026-09-25, el usuario: "la IA debe identificar las imágenes con menos calidad y trazos"): el
