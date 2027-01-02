@@ -4,21 +4,21 @@
 
 <img src="flor_shell/docs/assets/og_cover.png" alt="Wallposelenia Studio" width="100%" style="border-radius:16px">
 
-# Wallposelenia Studio `v1 Beta`
+# Wallposelenia Studio `v1.0.5 Beta`
 
 ### Dale vida a tu escritorio de Windows sin matar tus FPS ni instalar nada raro.
 
-Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador propio), **paleta automática** para Vivaldi/VS Code/Terminal/Obsidian, **menú rápido `Win + Alt + Espacio`**, **9 herramientas integradas**, selector **`ES / EN` en vivo** y **Luma** como asistente visual — todo **100 % local** y en **3,5 MB**.
+Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador propio), **paleta automática** para Vivaldi/VS Code/Terminal/Obsidian, **menú rápido `Win + Alt + Espacio`**, **9 herramientas integradas**, selector **`ES / EN` en vivo** y **Luma** como asistente visual — todo **100 % local** y en **3,7 MB**.
 
 <p>
-  <img src="https://img.shields.io/badge/Versión-v1.0.4%20Beta-6f93ff?style=for-the-badge" alt="v1 Beta">
+  <img src="https://img.shields.io/badge/Versión-v1.0.5%20Beta-6f93ff?style=for-the-badge" alt="v1.0.5 Beta">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0ea5e9?style=for-the-badge&logo=windows" alt="Windows 10/11">
   <img src="https://img.shields.io/badge/Núcleo-Rust%20%2B%20Tauri%20v2-f97316?style=for-the-badge&logo=rust" alt="Rust + Tauri v2">
   <img src="https://img.shields.io/badge/GPU%20al%20jugar-0%25%20automático-10b981?style=for-the-badge" alt="0% GPU al jugar">
   <img src="https://img.shields.io/badge/Python%20en%20base-0%20MB-a855f7?style=for-the-badge" alt="0 MB Python">
 </p>
 
-**[Descargar v1.0.4 Beta (3,5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.4-beta) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Documentación completa](DOCUMENTACION_COMPLETA.md) · [Novedades](flor_shell/CHANGELOG.md)**
+**[Descargar v1.0.5 Beta (3,7 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.5-beta) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Documentación completa](DOCUMENTACION_COMPLETA.md) · [Novedades](flor_shell/CHANGELOG.md)**
 
 </div>
 
@@ -54,7 +54,7 @@ Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador pr
 ## Por qué la gente se queda con Wallposelenia
 
 - **0 % GPU cuando juegas o trabajas:** al tapar el monitor con un juego o ventanas maximizadas, el motor se congela al instante y vuelve en `~0,18 s` al destaparlo. Incluye **Modo Fondo Ligero** (vídeo fluido 30 fps) para portátiles.
-- **Un instalador de 3,5 MB, sin Python ni permisos de admin:** todo el Studio, widgets, paleta, barras, lector Manga/PDF, portadas y herramientas corren en **Rust nativo**.
+- **Un instalador de 3,7 MB, sin Python ni permisos de admin:** todo el Studio, widgets, paleta, barras, lector Manga/PDF, portadas y herramientas corren en **Rust nativo**.
 - **Tu escritorio entero combina solo:** elige uno de los **12 estilos de cristal elemental** (o `0 %` transparente), guárdalo por tema y tus barras, menú rápido y widgets ornamentales cambian juntos al cambiar de fondo.
 - **Luma te guía mientras instalas:** mientras corre el instalador, se abre una guía visual interactiva de 6 pasos para que en 1 minuto sepas usar todo.
 - **9 utilidades integradas sin instalar apps extra:**
@@ -77,7 +77,7 @@ wallposelenia/
 │   ├── ui/                      ← Studio, menú rápido, barra superior flotante y asistente Luma
 │   ├── motor/                   ← Motor WebGL2 de fondos animados (engine.js + shader.glsl)
 │   ├── kit_embebido/            ← Kit de widgets clásicos y efectos detrás de la figura
-│   ├── instalador/              ← Instalador NSIS (v1 Beta), guía visual de Luma y fondo de muestra
+│   ├── instalador/              ← Instalador NSIS, guía visual de Luma y fondo de muestra
 │   └── docs/                    ← Landing web oficial y guía interactiva (guia.html)
 └── sidecar/                     ← Motor «Crear con IA» (anima ilustraciones estáticas)
     └── studio/                  ← 31 módulos 100 % abiertos (.py), incluyendo Mirada (partes.py) y efectos automáticos
@@ -92,12 +92,12 @@ wallposelenia/
 Abre **PowerShell** en Windows 10/11, pega esto y pulsa `Enter`:
 
 ```powershell
-$f="$env:TEMP\WallposeleniaSetup-v1.0.4-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.4-beta/WallposeleniaSetup-v1.0.4-beta.exe" -OutFile $f; Start-Process $f
+$f="$env:TEMP\WallposeleniaSetup-v1.0.5-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.5-beta/WallposeleniaSetup-v1.0.5-beta.exe" -OutFile $f; Start-Process $f
 ```
 
 ### Opción 2 — Descarga directa
 
-1. Descarga **[`WallposeleniaSetup-v1.0.4-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.4-beta)** (`3,71 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
+1. Descarga **[`WallposeleniaSetup-v1.0.5-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.5-beta)** (`3,72 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
 2. Ejecútalo (no pide administrador ni Python). Marca la casilla opcional **«Crear con IA + Mirada»** si quieres instalar también el módulo de IA y los modelos automáticamente (NVIDIA CUDA o AMD/Intel DirectML). Mientras se instala, **Luma** abrirá la guía visual interactiva.
 3. Pulsa **`Win + Alt + Espacio`** cuando quieras para abrir el menú rápido, o **`Win + Alt + H`** para ocultar los widgets.
 
@@ -111,7 +111,7 @@ irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/i
 
 > **Verificar integridad (SHA-256 oficial):**
 > ```powershell
-> Get-FileHash "$env:TEMP\WallposeleniaSetup-v1.0.4-beta.exe" -Algorithm SHA256
+> Get-FileHash "$env:TEMP\WallposeleniaSetup-v1.0.5-beta.exe" -Algorithm SHA256
 > # Debe coincidir con el archivo .sha256 publicado junto al instalador en la Release
 > ```
 > **Nota de opcionales:** el único complemento opcional en la edición base es **FFmpeg** (instalable en 1 clic desde *Inicio*) si quieres grabar pantalla en MP4/GIF o sacar miniaturas automáticas de vídeos.
@@ -129,7 +129,7 @@ cargo test
 # 2. Compilar la edición pública en release
 cargo build --release -p flor_shell --features publico
 
-# 3. (Opcional) Generar el instalador NSIS v1 Beta
+# 3. (Opcional) Generar el instalador NSIS
 powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_instalador.ps1
 ```
 

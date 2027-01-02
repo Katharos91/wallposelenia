@@ -189,7 +189,7 @@ Todas verificadas (187 llamadas de UI ↔ 189 comandos Rust, `0` enlaces rotos) 
 8. **Notas y Recordatorios:** lista sincronizada con el menú rápido (`+`).
 9. **Perfilador de Juegos y Energía:** planes de energía Windows (`powercfg`), liberar RAM segura y registro de horas jugadas.
 
-*(Otras 4 tarjetas — Recortador de Clips, Imagen IA/EXIF, Caja PDF/Ordenar y Móvil Android/QR — permanecen marcadas como **«Próximamente»** porque dependen de herramientas externas adicionales y no se activan en v1 Beta.)*
+*(Otras 4 tarjetas — Recortador de Clips, Imagen IA/EXIF, Caja PDF/Ordenar y Móvil Android/QR — permanecen marcadas como **«Próximamente»** porque dependen de herramientas externas adicionales y no se activan en esta versión.)*
 
 ---
 
