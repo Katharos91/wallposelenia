@@ -9,7 +9,7 @@
     fallbackVersion: 'v1.0.2 Beta',
     fallbackSize: IS_EN ? '3.71 MB' : '3,71 MB',
     fallbackUrl: 'https://github.com/Katharos91/wallposelenia/releases/download/v1.0.2-beta/WallposeleniaSetup-v1.0.2-beta.exe',
-    fallbackSha256: '5CE482A5FAAC2B78416A6660A92D430FED01B1C88D26949EBAC90E00187CBEB0',
+    fallbackSha256: '36430E55667A1DF04812C890629FCF43C399F479E2EF39AB5A1657CEAB0474EC',
   };
 
   const T = IS_EN ? {
