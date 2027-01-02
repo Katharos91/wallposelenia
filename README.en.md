@@ -133,7 +133,7 @@ powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_insta
 
 ## 100% Open Source License (MIT)
 
-- **Fully open source under MIT ([LICENSE.txt](flor_shell/LICENSE.txt)):** the Rust app (`flor_shell/src`), bilingual UI & Luma (`flor_shell/ui`), WebGL2 engine (`flor_shell/motor`), unified NSIS installer (`flor_shell/instalador`), web docs, and all **31 AI pipeline modules** in `sidecar/studio/` — **including «Mirada» (`sidecar/studio/partes.py`)** and automatic background effects (`efectos_fondo.py`).
+- **Fully open source under MIT ([LICENSE](LICENSE)):** the Rust app (`flor_shell/src`), bilingual UI & Luma (`flor_shell/ui`), WebGL2 engine (`flor_shell/motor`), unified NSIS installer (`flor_shell/instalador`), web docs, and all **31 AI pipeline modules** in `sidecar/studio/` — **including «Mirada» (`sidecar/studio/partes.py`)** and automatic background effects (`efectos_fondo.py`).
 - **Authorship header:** every source module includes the **Wallposelenia Studio / Mistic_Labs / Katharos91** attribution header — please preserve it in forks and derivatives.
 
 ---

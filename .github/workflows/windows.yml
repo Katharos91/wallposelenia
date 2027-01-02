@@ -47,10 +47,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Librerias (las mismas del instalador, rama DirectML)
-        run: |
-          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install onnxruntime-directml
-          python -m pip install numpy scipy Pillow opencv-python-headless scikit-learn scikit-image rembg segment-anything transformers huggingface_hub safetensors timm
+        run: python -m pip install --no-deps --require-hashes -r flor_shell/instalador/requirements-directml.lock
+
       - name: Todos los modulos se importan
         working-directory: sidecar
         run: python -c "import sys,pathlib,importlib; sys.path.insert(0,'.'); [importlib.import_module('studio.'+f.stem) for f in pathlib.Path('studio').glob('*.py')]"
@@ -71,3 +69,42 @@ jobs:
                'partes-dino.pt','partes-dino-2.pt','partes-dino-3.pt','partes-dino.dml.onnx','partes-dino-2.dml.onnx','partes-dino-3.dml.onnx'
           $n | ForEach-Object { Set-Content (Join-Path $m $_) $_ }
           .\flor_shell\instalador\publicar-modelos.ps1 -ModelosDir $m.FullName -SoloArmar
+
+  # Lo que hace un usuario: instalar, activar «Crear» y crear un fondo, en un Windows sin nada nuestro.
+  instalacion:
+    runs-on: windows-latest
+    needs: programa
+    timeout-minutes: 90
+    env:
+      PIP_NO_CACHE_DIR: '1'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalador
+      - name: Instalar en silencio
+        shell: powershell
+        run: |
+          $exe = Get-ChildItem -Filter 'WallposeleniaSetup-*.exe' | Select-Object -First 1
+          Start-Process $exe.FullName '/S' -Wait
+          foreach ($f in 'flor_shell.exe', 'motor\engine.js', 'instalar-crear-ia.ps1', 'requirements-directml.lock', 'sidecar\gpu\studio\partes.py') {
+            if (-not (Test-Path "$env:LOCALAPPDATA\FlorDeNoche\$f")) { throw "El instalador no dejo $f" }
+          }
+      - name: Instalar «Crear con IA»
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\FlorDeNoche\instalar-crear-ia.ps1"
+      - name: Crear un fondo
+        shell: powershell
+        run: |
+          $py = "$env:LOCALAPPDATA\FlorDeNoche\python-env\Scripts\python.exe"
+          & $py -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(512,768),(235,240,250)); d=ImageDraw.Draw(im); d.ellipse((186,90,326,240),fill=(245,205,180)); d.pieslice((166,70,346,270),180,360,fill=(90,60,140)); d.polygon([(256,230),(130,700),(382,700)],fill=(200,60,90)); im.save('prueba.png')"
+          $env:FLOR_MODELS_DIR = "$env:LOCALAPPDATA\FlorDeNoche\modelos"
+          $env:PYTHONIOENCODING = 'utf-8'
+          & "$env:LOCALAPPDATA\FlorDeNoche\sidecar\flor-estudio-sidecar.cmd" prepare --image-path "$pwd\prueba.png" --output-dir "$pwd\salida" --project-name p --device cpu --json
+          if ($LASTEXITCODE) { throw "Crear salio con codigo $LASTEXITCODE" }
+          $e = Get-Content salida\p\escena.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          "capas: $($e.capas.Count)"
+          foreach ($a in $e.assets.PSObject.Properties.Value) { if (-not (Test-Path "salida\p\$a")) { throw "Falta $a" } }
+      - name: La linea «irm | iex» del README (repite sin volver a descargar)
+        if: github.event_name != 'pull_request'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -Raw '$env:LOCALAPPDATA\FlorDeNoche\instalar-crear-ia.ps1' | Invoke-Expression"

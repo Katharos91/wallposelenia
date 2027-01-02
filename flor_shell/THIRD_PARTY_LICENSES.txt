@@ -1,17 +1,45 @@
-Wallposelenia Studio — Avisos y Licencias de Terceros
-=====================================================
+Wallposelenia Studio - Avisos y licencias de terceros / Third-party notices
+===========================================================================
 
-Wallposelenia Studio utiliza los siguientes proyectos de código abierto.
-Cada componente conserva su propia licencia y derechos de autor:
+El codigo de Wallposelenia Studio es MIT (ver LICENSE). Lo que sigue no es nuestro y
+conserva su propia licencia. The Wallposelenia code is MIT; the items below keep theirs.
 
-1. Tauri (https://tauri.app) — MIT / Apache-2.0
-2. Rust Standard Library & Cargo crates:
-   - serde / serde_json — MIT / Apache-2.0
-   - windows-rs (Microsoft) — MIT / Apache-2.0
-   - png (image-rs) — MIT / Apache-2.0
-3. Microsoft Edge WebView2 Runtime — Microsoft Software License Terms
-4. NSIS (Nullsoft Scriptable Install System, usado para generar el instalador) — zlib/libpng license
+Programa base
+- Tauri - MIT / Apache-2.0 - https://tauri.app
+- Crates de Rust (serde, serde_json, windows-rs, png, ureq, flate2, crc32fast...) - MIT / Apache-2.0
+  (lista exacta en Cargo.lock)
+- Microsoft Edge WebView2 Runtime - terminos de Microsoft
+- NSIS (generador del instalador) - zlib/libpng
 
-Herramientas opcionales externas (invocadas solo si el usuario las tiene instaladas):
-- FFmpeg (https://ffmpeg.org) — LGPL / GPL según compilación instalada por el usuario
-- Python / Pillow (si el usuario instala el paquete de herramientas/IA) — PSF / HPND
+Librerias de "Crear con IA" (se descargan de PyPI / PyTorch al instalarlo)
+- PyTorch y torchvision - BSD-3-Clause
+- ONNX Runtime - MIT
+- NumPy, SciPy, scikit-image, scikit-learn - BSD-3-Clause
+- OpenCV - Apache-2.0
+- Transformers, huggingface_hub, safetensors, timm - Apache-2.0
+- rembg - MIT
+- Segment Anything - Apache-2.0
+- Lista exacta y versiones: requirements*.lock
+
+Modelos publicados en la Release v1-beta
+- sam_vit_b.pth - Segment Anything (Meta) - Apache-2.0
+  https://github.com/facebookresearch/segment-anything
+- isnet-anime.onnx - anime-segmentation (SkyTNT) - Apache-2.0
+  https://github.com/SkyTNT/anime-segmentation
+- instancias-anime.onnx - AnimeInsSeg (Lin et al., 2023) - MIT segun su ficha
+  https://huggingface.co/animeins/AnimeInsModels
+- anime_6B.pth - Real-ESRGAN (Xintao Wang) - BSD-3-Clause
+  https://github.com/xinntao/Real-ESRGAN
+- lama_fp32.onnx - LaMa (Samsung AI), exportacion ONNX de Carve - Apache-2.0
+  https://github.com/advimman/lama - https://huggingface.co/Carve/LaMa-ONNX
+- partes-dino*.pt / *.dml.onnx (Mirada) - entrenamiento propio (MIT) sobre DINOv2 (Meta, Apache-2.0)
+  https://github.com/facebookresearch/dinov2
+- partes-14clases.onnx, partes-piel-ropa-pelo.onnx, lineas.onnx - entrenamiento propio (MIT)
+
+Modelos que se descargan de Hugging Face al instalar "Crear"
+- openai/clip-vit-large-patch14 - CLIP (OpenAI) - MIT
+- IDEA-Research/grounding-dino-base - Grounding DINO - Apache-2.0
+
+Herramientas opcionales (solo si el usuario las instala)
+- FFmpeg - LGPL / GPL segun la compilacion - https://ffmpeg.org
+- Python - PSF License

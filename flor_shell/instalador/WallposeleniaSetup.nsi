@@ -301,6 +301,8 @@ Section "Núcleo de Wallposelenia" SecCore
   File "${STAGE_DIR}\GUIA_LUMA.md"
   File "${STAGE_DIR}\guia_luma.html"
   File "${STAGE_DIR}\instalar-crear-ia.ps1"
+  File "${STAGE_DIR}\requirements-directml.lock"
+  File "${STAGE_DIR}\requirements-nvidia.lock"
   File "${STAGE_DIR}\LICENSE.txt"
   File "${STAGE_DIR}\PRIVACY.md"
   File "${STAGE_DIR}\THIRD_PARTY_LICENSES.txt"
@@ -372,7 +374,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "Ejecutable principal, motor WebGL2 optimizado, 10 widgets Rust, paleta, biblioteca, utilidades y código de Mirada."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Crea un acceso directo a Wallposelenia Studio en tu Escritorio."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStartup} "Arranca tu fondo animado y barra automáticamente al iniciar sesión en Windows."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecCrearIA} "Opcional (~4,5 GB): descarga Python 3.11 aislado + modelos de IA y Mirada (NVIDIA CUDA o AMD/Intel DirectML) para convertir cualquier imagen en fondo animado."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCrearIA} "Opcional (descarga de 5 a 8 GB): descarga Python 3.11 aislado + modelos de IA y Mirada (NVIDIA CUDA o AMD/Intel DirectML) para convertir cualquier imagen en fondo animado."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 ; ==================== DESINSTALADOR ====================
@@ -388,6 +390,9 @@ Section "Uninstall"
 
   ; Borrar archivos del programa (conserva archivos de usuario salvo que confirme)
   Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\instalar-crear-ia.ps1"
+  Delete "$INSTDIR\requirements-directml.lock"
+  Delete "$INSTDIR\requirements-nvidia.lock"
   Delete "$INSTDIR\README.md"
   Delete "$INSTDIR\GUIA_LUMA.md"
   Delete "$INSTDIR\guia_luma.html"

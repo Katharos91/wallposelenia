@@ -143,10 +143,7 @@ def mejorar_imagen(original_path, salida_path, modelo_path, device='cpu', ancho_
 
 def recuperar_color(cuerpo_path, original_path, salida_path, modelo_path, device='cpu'):
     device = torch.device(device)
-    model = RRDBNet().to(device)
-    state = torch.load(modelo_path, map_location=device)
-    model.load_state_dict(state['params_ema'] if 'params_ema' in state else state, strict=True)
-    model.eval()
+    model = _cargar_modelo(modelo_path, device)
 
     # Cargar cuerpo (RGBA)
     cuerpo = cv2.imread(str(cuerpo_path), cv2.IMREAD_UNCHANGED)
@@ -158,11 +155,8 @@ def recuperar_color(cuerpo_path, original_path, salida_path, modelo_path, device
         alpha = None
         cuerpo_rgb = cv2.cvtColor(cuerpo, cv2.COLOR_BGR2RGB)
 
-    # ESRGAN x4
-    with torch.no_grad():
-        tensor = torch.from_numpy(cuerpo_rgb.astype(np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0).to(device)
-        sr = model(tensor).clamp(0, 1)
-        sr_np = (sr.squeeze(0).permute(1, 2, 0).cpu().numpy() * 255).astype(np.uint8)
+    # ESRGAN x4, por bloques: la imagen entera no cabe en 6 GB a partir de ~1080p
+    sr_np = _esrgan_por_bloques(model, cuerpo_rgb, device)
 
     # Redimensionar a x2 (mitad de x4)
     h, w = sr_np.shape[:2]

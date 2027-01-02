@@ -38,7 +38,9 @@ foreach ($doc in 'README.md', 'GUIA_LUMA.md', 'LICENSE.txt', 'PRIVACY.md', 'THIR
     Copy-Item -LiteralPath (Join-Path $root $doc) -Destination (Join-Path $stage $doc) -Force
 }
 Copy-Item -LiteralPath (Join-Path $instDir 'guia_luma.html') -Destination (Join-Path $stage 'guia_luma.html') -Force
-Copy-Item -LiteralPath (Join-Path $instDir 'instalar-crear-ia.ps1') -Destination (Join-Path $stage 'instalar-crear-ia.ps1') -Force
+foreach ($f in 'instalar-crear-ia.ps1', 'requirements-directml.lock', 'requirements-nvidia.lock') {
+    Copy-Item -LiteralPath (Join-Path $instDir $f) -Destination (Join-Path $stage $f) -Force
+}
 
 # Sidecar abierto (incluye Mirada partes.py + efectos_fondo.py) para «Crear con IA»
 $sidecarSrc = Join-Path $wsRoot 'sidecar'

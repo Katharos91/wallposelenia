@@ -137,7 +137,7 @@ powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_insta
 
 ## Código abierto y licencia (100 % Open Source)
 
-- **Todo el código es abierto bajo licencia MIT ([LICENSE.txt](flor_shell/LICENSE.txt)):** la aplicación en Rust (`flor_shell/src`), la interfaz bilingüe y Luma (`flor_shell/ui`), el motor WebGL2 (`flor_shell/motor`), el instalador unificado (`flor_shell/instalador`), la web y los **31 módulos del pipeline de IA** en `sidecar/studio/`, **incluyendo «Mirada» (`sidecar/studio/partes.py`)** y los efectos automáticos (`efectos_fondo.py`, `huesos.py`, `mechones.py`, `orbita.py`, `fuegos.py`, `vuelo.py`).
+- **Todo el código es abierto bajo licencia MIT ([LICENSE](LICENSE)):** la aplicación en Rust (`flor_shell/src`), la interfaz bilingüe y Luma (`flor_shell/ui`), el motor WebGL2 (`flor_shell/motor`), el instalador unificado (`flor_shell/instalador`), la web y los **31 módulos del pipeline de IA** en `sidecar/studio/`, **incluyendo «Mirada» (`sidecar/studio/partes.py`)** y los efectos automáticos (`efectos_fondo.py`, `huesos.py`, `mechones.py`, `orbita.py`, `fuegos.py`, `vuelo.py`).
 - **Marca de autoría:** todos los módulos llevan el encabezado de autoría de **Wallposelenia Studio / Mistic_Labs / Katharos91** — agradecemos conservar esta atribución en derivados y forks.
 
 ---

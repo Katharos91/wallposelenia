@@ -27,5 +27,5 @@ Get-FileHash "$env:TEMP\WallposeleniaSetup-v1-beta.exe" -Algorithm SHA256
 - **Paleta OKLab multi-app con restauración limpia:** Vivaldi, VS Code, Windows Terminal, Obsidian y Discord en 1 clic.
 - **Mirada 100 % Open Source + instalador 1-clic «Crear con IA»:**
   - Marca la casilla **«Crear con IA + Mirada»** dentro del instalador (o usa el acceso directo *Instalar Crear con IA (Mirada)* en Menú Inicio).
-  - Detecta automáticamente **NVIDIA CUDA 12.6** (VRAM ≥ 6 GB) o **AMD Radeon / Intel DirectML** y descarga los paquetes de modelos adjuntos en este Release (`Wallposelenia-Modelos-Base.zip` + `Mirada-CUDA` o `Mirada-DML`).
+  - Detecta automáticamente **NVIDIA CUDA 12.6** (VRAM ≥ 6 GB) o **AMD Radeon / Intel DirectML** y descarga los modelos adjuntos en este Release (verificados por SHA-256) más CLIP y GroundingDINO de Hugging Face. Cuenta con 5 a 8 GB de descarga.
 - **Documentación completa:** [DOCUMENTACION_COMPLETA.md](https://github.com/Katharos91/wallposelenia/blob/main/DOCUMENTACION_COMPLETA.md) · [README (English)](https://github.com/Katharos91/wallposelenia/blob/main/README.en.md)

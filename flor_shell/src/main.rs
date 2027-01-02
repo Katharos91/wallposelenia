@@ -490,7 +490,11 @@ fn historial_guardar(h: &[(String, String, u64)]) {
 struct Avisos { cola: Mutex<Vec<(String, String, u64)>>, hasta: std::sync::atomic::AtomicU64, historial: Mutex<Vec<(String, String, u64)>> }
 /// %LOCALAPPDATA%\FlorDeNoche\<n>: la carpeta de flor_shell (avisos, historial y marcas de ajustes).
 fn flor(n: &str) -> Option<PathBuf> {
-    std::env::var("LOCALAPPDATA").ok().map(|l| Path::new(&l).join("FlorDeNoche").join(n))
+    let local = std::env::var("LOCALAPPDATA").ok().map(|l| Path::new(&l).join("FlorDeNoche").join(n));
+    // WHY: el instalador deja elegir carpeta; lo que no esta en %LOCALAPPDATA% se busca junto al .exe
+    if local.as_ref().is_some_and(|p| p.exists()) { return local; }
+    let junto = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join(n))).filter(|p| p.exists());
+    junto.or(local)
 }
 /// Una "marca" es un archivo vacio que recuerda un ajuste tras reiniciar (sin_barra, sin_esquina, no_molestar).
 fn marca(n: &str) -> bool { flor(n).is_some_and(|p| p.exists()) }
@@ -1591,11 +1595,8 @@ fn instalar(proyecto: &Path) -> Result<PathBuf, String> {
             copiar_carpeta(motor, &destino)?;
         }
         // Parches propios del motor (o motor completo portable instalado en %LOCALAPPDATA%\FlorDeNoche\motor): se superponen siempre.
-        if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            let parches = Path::new(&local).join(r"FlorDeNoche\motor");
-            if parches.is_dir() {
-                copiar_carpeta(&parches, &destino)?;
-            }
+        if let Some(parches) = flor("motor").filter(|p| p.is_dir()) {
+            copiar_carpeta(&parches, &destino)?;
         }
         // Pre-escalar la copia viva recién instalada a 1080p (nunca toca originales 4K en OneDrive; fallo no bloquea).
         optimizar_rust::optimizar_carpeta(&destino, 1920);
@@ -1637,8 +1638,7 @@ fn fondo_instalado_al_dia(proyecto: &Path, destino: &Path) -> bool {
         if t_src > t_dest { return false; }
     }
     if !es_video {
-        if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            let parches = Path::new(&local).join(r"FlorDeNoche\motor");
+        if let Some(parches) = flor("motor") {
             if let Ok(rd) = std::fs::read_dir(&parches) {
                 for e in rd.flatten() {
                     let p = e.path();

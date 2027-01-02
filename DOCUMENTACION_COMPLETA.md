@@ -16,7 +16,7 @@
 7. [Motor de Paleta de Colores y Restaurar fino](#7-motor-de-paleta-de-colores-y-restaurar-fino)
 8. [Barras de cristal, Menú rápido (`Win+Alt+Espacio`) y Asistente Luma](#8-barras-de-cristal-menú-rápido-y-asistente-luma)
 9. [Las 9 herramientas integradas activas (+ 4 en hoja de ruta)](#9-las-9-herramientas-integradas-activas)
-10. [Pipeline «Crear con IA» y modelo Open-Core de Mirada](#10-pipeline-crear-con-ia-y-modelo-open-core-de-mirada)
+10. [Pipeline «Crear con IA» y Mirada](#10-pipeline-crear-con-ia-y-mirada)
 11. [Compatibilidad de hardware (AMD Radeon, Intel y NVIDIA) y rendimiento medido](#11-compatibilidad-de-hardware-amd-intel-y-nvidia-y-rendimiento-medido)
 12. [Soporte bilingüe Español / Inglés (`ES / EN`)](#12-soporte-bilingüe-español--inglés-es--en)
 13. [Instalador, distribución, seguridad y privacidad](#13-instalador-distribución-seguridad-y-privacidad)
@@ -30,7 +30,7 @@
 
 1. **Consumo de GPU y RAM descontrolado:** muchos gestores de fondos animados siguen renderizando aunque tengas un juego en pantalla completa o varias ventanas tapando el monitor. Wallposelenia detecta oclusión real por monitor (incluso cuando varias ventanas pequeñas juntas cubren toda la pantalla) y congela el motor a **`0 %` GPU**, reanudando en **`~0,18 s`** al volver al escritorio.
 2. **Fragmentación en 8 programas distintos:** en vez de instalar por separado un gestor de wallpapers, un dock, un lanzador tipo Spotlight, Rainmeter, un generador de temas para Vivaldi/VS Code, un capturador OCR, un mezclador de audio y DS4Windows, todo convive en **un solo binario nativo de Rust** con coherencia visual («Cristal Nocturno»).
-3. **Dependencias pesadas para el usuario final:** en `v1 Beta`, toda la lógica principal (widgets, paleta, restaurar, barras por tema, lector Manga/PDF, portadas, optimizador, audio WASAPI, OCR WinRT, mandos XInput/WinMM) está escrita en **Rust nativo**, eliminando por completo la necesidad de instalar Python en la edición base (`3,52 MB` el instalador, `~25 MB` en disco).
+3. **Dependencias pesadas para el usuario final:** en `v1 Beta`, toda la lógica principal (widgets, paleta, restaurar, barras por tema, lector Manga/PDF, portadas, optimizador, audio WASAPI, OCR WinRT, mandos XInput/WinMM) está escrita en **Rust nativo**, eliminando por completo la necesidad de instalar Python en la edición base (`3,7 MB` el instalador, `~25 MB` en disco).
 4. **Privacidad radical (100 % local):** cero cuentas, cero telemetría, cero servidores obligatorios. Tus ilustraciones, vídeos, notas, capturas y ajustes viven únicamente en tu equipo.
 
 ---
@@ -50,7 +50,7 @@
 │         └────────────────┴────────────────┴──────────────────┘          │
 │                                  │ IPC + Protocolos locales             │
 │  ┌───────────────────────────────▼────────────────────────────────────┐ │
-│  │  Backend Rust nativo (15 módulos, Win32 / WinRT / WASAPI / DWM)   │ │
+│  │  Backend Rust nativo (13 módulos, Win32 / WinRT / WASAPI / DWM)   │ │
 │  │  widgets_rust · ajustes_rust · paleta_rust · restaurar ·           │ │
 │  │  temas_shell · cristal · equipo · lectura_rust · portadas_rust ·   │ │
 │  │  optimizar_rust · ligero · vigilante · main                        │ │
@@ -60,8 +60,8 @@
                                    ▼
                  ┌─────────────────────────────────────┐
                  │  sidecar/ (Python + DirectML/CUDA)  │
-                 │  30 módulos abiertos (.py) +        │
-                 │  Mirada compilada (.pyd propietario)│
+                 │  31 módulos abiertos (.py),         │
+                 │  Mirada incluida (partes.py)        │
                  └─────────────────────────────────────┘
 ```
 
@@ -243,7 +243,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 
 ## 13. Instalador, distribución, seguridad y privacidad
 
-- **Instalador público (`WallposeleniaSetup-v1-beta.exe`, `3,52 MB`):**
+- **Instalador público (`WallposeleniaSetup-v1-beta.exe`, `3,7 MB`):**
   - NSIS 3 Unicode + HiDPI + tema oscuro DWM (`#0E101E`), instalación por usuario en `%LOCALAPPDATA%\FlorDeNoche` (**sin permisos de administrador**).
   - Al iniciar la copia de archivos, extrae `guia_luma.html` en `$PLUGINSDIR` y la abre automáticamente en el navegador para acompañar al usuario durante la instalación (omitido en modo silencioso `/S`), además de crear el acceso directo *Guía visual con Luma* en el Menú Inicio.
   - Incluye el fondo procedural 100 % original *Aurora Nocturna* y desinstalador limpio en *Configuración → Aplicaciones* (nunca borra tus proyectos en *Documentos*).

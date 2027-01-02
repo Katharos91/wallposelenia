@@ -1,7 +1,13 @@
 # Registro de cambios — Wallposelenia Studio
 
+## 01-01-2027: licencia MIT e instalación desde cero — `[Claude — Sonnet 5.6]`
+- **Licencia MIT** en todo el código propio (`LICENSE`); sustituye al acuerdo de usuario anterior. Modelos y librerías de terceros en `THIRD_PARTY_LICENSES.txt`.
+- **Instalador de «Crear»:** versiones fijas (`requirements-*.lock`), modelos verificados por SHA-256, CLIP y GroundingDINO ya no bajan los pesos repetidos (unos 6 GB menos), instala Python 3.11 y Visual C++ si faltan.
+- **«Crear»:** la súper-resolución va por bloques; con imágenes grandes se quedaba sin memoria de vídeo.
+- **Carpeta elegida al instalar:** el programa encuentra el motor y «Crear» aunque no se instale en `%LOCALAPPDATA%`.
+
 ## v1 Beta (`1.0.0-beta.1`, 31-12-2026): paquete público sin Python + guía visual con Luma durante la instalación — `[Gemini — Gemini 4 Neon (High)]`
-- **Instalador público listo (`instalador\dist\WallposeleniaSetup-v1-beta.exe`, `3,52 MB`, SHA-256 `BB489986B5F45A51…`):** compilado con `--features publico` (`1.0.0-beta.1`), 100 % Rust nativo sin Python (`0` scripts Python empaquetados), motor WebGL2 sincronizado y fondo de muestra *Aurora Nocturna*.
+- **Instalador público listo (`instalador\dist\WallposeleniaSetup-v1-beta.exe`, la huella vigente está en la página de la Release):** compilado con `--features publico` (`1.0.0-beta.1`), 100 % Rust nativo sin Python (`0` scripts Python empaquetados), motor WebGL2 sincronizado y fondo de muestra *Aurora Nocturna*.
 - **Guía visual interactiva con Luma (`instalador\guia_luma.html`, `docs\guia.html`, `GUIA_LUMA.md`):** 6 pasos visuales con Luma animada, capturas reales y explorador interactivo de prefijos de `Win+Alt+Espacio`. Integrada en `WallposeleniaSetup.nsi` y `WallposeleniaCompleto.nsi` para abrirse automáticamente mientras se instala y quedar en el Menú Inicio. Cerebro local de Luma actualizado en `ui\personajes.js`.
 - **Sidecar «Crear» (`studio\efectos_fondo.py`):** detección mejorada de agua y plantas + `ondas`, `mariposas`, `aurora` y `haces` enganchados en `generar_escena.py` (probados contra las 28 láminas únicas del banco).
 
