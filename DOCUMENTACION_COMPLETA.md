@@ -1,6 +1,6 @@
-# Documentación Completa — Wallposelenia Studio `v1 Beta`
+# Documentación Completa — Wallposelenia Studio `v1.0.5 Beta`
 
-**Versión:** `v1 Beta` (`1.0.0-beta.1`) · **Autor:** Mistic_Labs · **Plataforma:** Windows 10 / Windows 11 (x64)  
+**Versión:** `v1.0.5 Beta` (`1.0.5-beta`) · **Autor:** Mistic_Labs · **Plataforma:** Windows 10 / Windows 11 (x64)  
 **Repositorio público:** https://github.com/Katharos91/wallposelenia · **Guía visual rápida con Luma:** [`flor_shell/docs/guia.html`](flor_shell/docs/guia.html)
 
 ---
@@ -30,7 +30,7 @@
 
 1. **Consumo de GPU y RAM descontrolado:** muchos gestores de fondos animados siguen renderizando aunque tengas un juego en pantalla completa o varias ventanas tapando el monitor. Wallposelenia detecta oclusión real por monitor (incluso cuando varias ventanas pequeñas juntas cubren toda la pantalla) y congela el motor a **`0 %` GPU**, reanudando en **`~0,18 s`** al volver al escritorio.
 2. **Fragmentación en 8 programas distintos:** en vez de instalar por separado un gestor de wallpapers, un dock, un lanzador tipo Spotlight, Rainmeter, un generador de temas para Vivaldi/VS Code, un capturador OCR, un mezclador de audio y DS4Windows, todo convive en **un solo binario nativo de Rust** con coherencia visual («Cristal Nocturno»).
-3. **Dependencias pesadas para el usuario final:** en `v1 Beta`, toda la lógica principal (widgets, paleta, restaurar, barras por tema, lector Manga/PDF, portadas, optimizador, audio WASAPI, OCR WinRT, mandos XInput/WinMM) está escrita en **Rust nativo**, eliminando por completo la necesidad de instalar Python en la edición base (`3,7 MB` el instalador, `~25 MB` en disco).
+3. **Dependencias pesadas para el usuario final:** toda la lógica principal (widgets, paleta, restaurar, barras por tema, lector Manga/PDF, portadas, optimizador, audio WASAPI, OCR WinRT, mandos XInput/WinMM) está escrita en **Rust nativo**, eliminando por completo la necesidad de instalar Python en la edición base (`3,7 MB` el instalador, `~25 MB` en disco).
 4. **Privacidad radical (100 % local):** cero cuentas, cero telemetría, cero servidores obligatorios. Tus ilustraciones, vídeos, notas, capturas y ajustes viven únicamente en tu equipo.
 
 ---
@@ -169,6 +169,7 @@ Auto-centrados a partir de la silueta `alpha.png` del personaje, tintados con la
 
 - **12 estilos de cristal elemental (`joyas.js`):** *Viento, Roca, Rayo, Hoja, Marea, Llama, Escarcha, Carmesí, Luna, Mecanismo, Abismo, Experimento* + *Liso* + deslizador de opacidad hasta **`0 %`** (solo iconos y texto nítidos).
 - **Guardado por tema (`temas_shell.rs`):** cada fondo guarda su combinación de barra superior, barra de tareas y menú rápido; al cambiar de wallpaper, todo cambia en sincronía.
+- **Siempre encima (`reserva.rs`):** la barra reserva su franja como la barra de tareas (AppBar), así que las ventanas maximizadas empiezan a su lado y no la tapan; con un vídeo o un juego a pantalla completa se esconde. Viene marcado; al desmarcar «Siempre visible encima de las ventanas» vuelve a vivir solo sobre el escritorio.
 - **Menú rápido (`Win + Alt + Espacio`):** buscador de apps/fondos/biblioteca + 7 prefijos integrados (`=` calculadora/monedas, `+` notas/recordatorios, `~` favoritos, `>` ventanas abiertas, `&` colocar ventanas, `#` escenas, `@` biblioteca) + botón pincel para cambiar y guardar el estilo en vivo.
 - **Asistente Luma (`personajes.js` + `mascota.js`):** diseño vectorial minimalista en cristal líquido tintado con la paleta activa, disponible en Studio y opcionalmente en el escritorio, con base de conocimiento local bilingüe (`ES / EN`) sin conexión.
 
@@ -206,7 +207,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 
 ### Instalación entera y fácil (1 solo instalador)
 
-- Al ejecutar **`WallposeleniaSetup-v1-beta.exe`**, el usuario elige:
+- Al ejecutar **`WallposeleniaSetup-v1.0.5-beta.exe`**, el usuario elige:
   1. **Instalación base instantánea (`~3,6 MB`, 0 Python):** Studio + motor WebGL2 + 10 widgets Rust + paleta + barras + 9 apps + guía visual bilingüe con Luma.
   2. **Casilla opcional «Crear con IA + Mirada» (marcada por defecto mientras no esté instalado):** ejecuta [`instalar-crear-ia.ps1`](flor_shell/instalador/instalar-crear-ia.ps1), que detecta automáticamente si hay GPU **NVIDIA ≥ 6 GB (CUDA 12.6)** o **AMD Radeon / Intel (DirectML)**, crea un Python 3.11 aislado en `%LOCALAPPDATA%\FlorDeNoche\python-env`, instala las librerías, descarga los paquetes públicos de modelos desde GitHub Release `v1-beta` (`Wallposelenia-Modelos-Base.zip` + `Mirada-CUDA` o `Mirada-DML`) y HuggingFace (`CLIP` + `GroundingDINO`), y configura `FLOR_SIDECAR`, `FLOR_MODELS_DIR` y `FLOR_PYTHON` automáticamente.
 
@@ -219,7 +220,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 | Componente | NVIDIA (GeForce / RTX) | AMD (Radeon RX / APU) | Intel (UHD / Iris / Arc) |
 |---|---|---|---|
 | **Studio + Motor WebGL2 + Widgets + Paleta + 9 Apps** | Verificado en hardware (ANGLE/D3D11) | **Compatible por arquitectura** (WebGL2/ANGLE estándar, `x86_64` MSVC; *pendiente prueba física en Radeon dedicada*) | Verificado en hardware (iGPU) |
-| **Medidor GPU en barra superior (`equipo.rs`)** | Completo (°C, %, VRAM, W vía NVML) | **Respaldo seguro** (oculta bloque NVML sin fallo; CPU/RAM/Disco/Red al 100 %) | Respaldo seguro (sin bloque NVML) |
+| **Medidor GPU en barra superior (`equipo.rs`)** | Completo (°C, %, VRAM, W vía NVML) | Uso, VRAM y °C según el controlador (DXGI y contadores de Windows) | Igual que AMD; muchas iGPU no publican °C |
 | **«Crear con IA» (`sidecar/`)** | **CUDA** automático si VRAM ≥ 6 GB; si no, DirectML/CPU | **DirectML (`DmlExecutionProvider`)** automático vía `onnxruntime-directml` + modelos `.dml.onnx` (LaMa en CPU) | **DirectML** automático + respaldo seguro a CPU |
 
 ### Rendimiento real medido (`vigilante.log` y pruebas de campo)
@@ -243,7 +244,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 
 ## 13. Instalador, distribución, seguridad y privacidad
 
-- **Instalador público (`WallposeleniaSetup-v1-beta.exe`, `3,7 MB`):**
+- **Instalador público (`WallposeleniaSetup-v1.0.5-beta.exe`, `3,7 MB`):**
   - NSIS 3 Unicode + HiDPI + tema oscuro DWM (`#0E101E`), instalación por usuario en `%LOCALAPPDATA%\FlorDeNoche` (**sin permisos de administrador**).
   - Al iniciar la copia de archivos, extrae `guia_luma.html` en `$PLUGINSDIR` y la abre automáticamente en el navegador para acompañar al usuario durante la instalación (omitido en modo silencioso `/S`), además de crear el acceso directo *Guía visual con Luma* en el Menú Inicio.
   - Incluye el fondo procedural 100 % original *Aurora Nocturna* y desinstalador limpio en *Configuración → Aplicaciones* (nunca borra tus proyectos en *Documentos*).
@@ -259,7 +260,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 
 ### Comandos principales
 ```powershell
-# 1. Ejecutar los 33 tests unitarios de Rust
+# 1. Ejecutar las pruebas unitarias de Rust
 cargo test
 
 # 2. Comprobar compilación pública (sin yt-dlp ni dependencias externas)
@@ -268,8 +269,8 @@ cargo check -p flor_shell --features publico
 # 3. Compilar ejecutable de producción
 cargo build --release -p flor_shell --features publico
 
-# 4. Empaquetar instalador NSIS v1 Beta (+ SHA-256)
-powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_instalador.ps1 -Version v1-beta -Etiqueta "v1 Beta"
+# 4. Empaquetar instalador NSIS (+ SHA-256)
+powershell -ExecutionPolicy Bypass -File .\flor_shell\instalador\construir_instalador.ps1 -Version v1.0.5-beta -Etiqueta "v1.0.5 Beta"
 ```
 
 ### Cómo añadir un widget propio o un efecto de fondo nuevo

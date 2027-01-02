@@ -1,13 +1,8 @@
 # Publicar la web oficial de Wallposelenia Studio (GitHub Pages)
 
 1. Sube esta carpeta `docs/` a tu repositorio de GitHub (rama `main`).
-2. Crea tu primer Release `v1.0.0` subiendo:
-   - `WallposeleniaSetup-1.0.0.exe`
-   - `WallposeleniaSetup-1.0.0.exe.sha256`
-3. Abre `docs/app.js` y cambia la línea `githubRepo: ''` por tu repositorio, por ejemplo:
-   ```js
-   githubRepo: 'tu-usuario/wallposelenia-studio',
-   ```
+2. Cada versión se publica como un Release `vX.Y.Z-beta` con `WallposeleniaSetup-vX.Y.Z-beta.exe` y su `.sha256`.
+3. `docs/app.js` ya apunta a `Katharos91/wallposelenia`; actualiza sus `fallback*` en cada versión.
 4. En GitHub ve a **Settings → Pages → Build and deployment**:
    - Source: **Deploy from a branch**
    - Branch: **`main`** / folder: **`/docs`** → **Save**.

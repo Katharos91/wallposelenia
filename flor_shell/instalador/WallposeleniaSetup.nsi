@@ -9,13 +9,13 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 
 !ifndef APP_VERSION
-  !define APP_VERSION "v1 Beta"
+  !define APP_VERSION "Beta"
 !endif
 !ifndef STAGE_DIR
   !define STAGE_DIR "stage"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "dist\WallposeleniaSetup-v1-beta.exe"
+  !define OUT_FILE "dist\WallposeleniaSetup.exe"
 !endif
 
 !define APP_NAME "Wallposelenia Studio"
@@ -315,7 +315,7 @@ Section "Núcleo de Wallposelenia" SecCore
   File /r "${STAGE_DIR}\sidecar\gpu\*.*"
 
   ; Accesos en Menú Inicio (incluye acceso directo a la guía visual de Luma)
-  ; (los scripts Python heredados ya no son necesarios en v1 Beta: todo corre en Rust)
+  ; (los scripts Python heredados ya no son necesarios: todo corre en Rust)
 
   ; Fondo de muestra 100 % original (Aurora Nocturna): se instala solo si aún no existe,
   ; y se marca como activo únicamente si el usuario no tenía ningún fondo configurado.

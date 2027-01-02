@@ -1,5 +1,5 @@
 ﻿# Construye el instalador publico NSIS: WallposeleniaSetup-<Version>.exe
-# Uso: .\construir_instalador.ps1 [-Version v1-beta] [-Etiqueta "v1 Beta"] [-SinCompilar]
+# Uso: .\construir_instalador.ps1 [-Version v1.0.5-beta] [-Etiqueta "v1.0.5 Beta"] [-SinCompilar]
 param(
     [string]$Version = 'v1.0.5-beta',
     [string]$Etiqueta = 'v1.0.5 Beta',
@@ -62,7 +62,7 @@ if (Test-Path $motorBase) {
 Get-ChildItem (Join-Path $root 'motor') -File | Where-Object { $_.Name -notmatch '\.antes|\.bak|parche|LEEME\.md' } |
     ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $stage "motor\$($_.Name)") -Force }
 
-# En v1 Beta todo corre en Rust nativo (widgets, paleta, lectura, portadas, optimizar): no se empaquetan scripts Python.
+# Todo corre en Rust nativo (widgets, paleta, lectura, portadas, optimizar): no se empaquetan scripts Python.
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $utf8Bom   = New-Object System.Text.UTF8Encoding($true)
 # Copia UTF-8 con BOM para que NSIS MUI_PAGE_LICENSE muestre tildes y comillas sin mojibake
