@@ -6,9 +6,9 @@
 
   const CONFIG = {
     githubRepo: 'Katharos91/wallposelenia',
-    fallbackVersion: 'v1.0.1 Beta',
+    fallbackVersion: 'v1.0.2 Beta',
     fallbackSize: IS_EN ? '3.71 MB' : '3,71 MB',
-    fallbackUrl: 'https://github.com/Katharos91/wallposelenia/releases/download/v1.0.1-beta/WallposeleniaSetup-v1.0.1-beta.exe',
+    fallbackUrl: 'https://github.com/Katharos91/wallposelenia/releases/download/v1.0.2-beta/WallposeleniaSetup-v1.0.2-beta.exe',
     fallbackSha256: '5CE482A5FAAC2B78416A6660A92D430FED01B1C88D26949EBAC90E00187CBEB0',
   };
 

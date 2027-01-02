@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Base%20Python-0%20MB-a855f7?style=for-the-badge" alt="0 MB Python">
 </p>
 
-**[Download v1.0.1 Beta (3.5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta) · [Luma Visual Guide](flor_shell/docs/guia.html) · [Full Technical Docs](DOCUMENTACION_COMPLETA.md) · [Changelog](flor_shell/CHANGELOG.md)**
+**[Download v1.0.2 Beta (3.5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.2-beta) · [Luma Visual Guide](flor_shell/docs/guia.html) · [Full Technical Docs](DOCUMENTACION_COMPLETA.md) · [Changelog](flor_shell/CHANGELOG.md)**
 
 </div>
 
@@ -93,12 +93,12 @@ wallposelenia/
 Open **PowerShell** on Windows 10/11, paste this line and press `Enter`:
 
 ```powershell
-$f="$env:TEMP\WallposeleniaSetup-v1.0.1-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.1-beta/WallposeleniaSetup-v1.0.1-beta.exe" -OutFile $f; Start-Process $f
+$f="$env:TEMP\WallposeleniaSetup-v1.0.2-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.2-beta/WallposeleniaSetup-v1.0.2-beta.exe" -OutFile $f; Start-Process $f
 ```
 
 ### Option 2 — Direct download
 
-1. Download **[`WallposeleniaSetup-v1.0.1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta)** (`3.71 MB`) from [Releases](https://github.com/Katharos91/wallposelenia/releases).
+1. Download **[`WallposeleniaSetup-v1.0.2-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.2-beta)** (`3.71 MB`) from [Releases](https://github.com/Katharos91/wallposelenia/releases).
 2. Run it (no admin, no Python). Tick the optional **"Crear con IA + Mirada"** box if you also want automatic AI Creator + model setup (NVIDIA CUDA or AMD/Intel DirectML). **Luma** opens the interactive visual guide while it installs.
 3. Press **`Win + Alt + Space`** anytime for the Quick Menu, or **`Win + Alt + H`** for Wallpaper-Only mode.
 

@@ -17,6 +17,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$env:HF_HUB_DISABLE_PROGRESS_BARS = '1'   # las barras llenan de basura el detalle del instalador
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 # $ErrorActionPreference no corta cuando falla un .exe (pip, python): se mira su codigo de salida

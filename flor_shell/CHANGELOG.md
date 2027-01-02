@@ -1,5 +1,10 @@
 # Registro de cambios — Wallposelenia Studio
 
+## v1.0.2 Beta (01-01-2027) — `[Claude — Sonnet 5.6]`
+- «Crear con IA» se instala dentro del propio instalador, sin abrir PowerShell.
+- Actualizar desde la edición anterior ya no falla con «No module named pip».
+- Las casillas del último paso del instalador se leen.
+
 ## v1.0.1 Beta (01-01-2027): licencia MIT e instalación desde cero — `[Claude — Sonnet 5.6]`
 - **Licencia MIT** en todo el código propio (`LICENSE`); sustituye al acuerdo de usuario anterior. Modelos y librerías de terceros en `THIRD_PARTY_LICENSES.txt`.
 - **Instalador de «Crear»:** versiones fijas (`requirements-*.lock`), modelos verificados por SHA-256, CLIP y GroundingDINO ya no bajan los pesos repetidos (unos 6 GB menos), instala Python 3.11 y Visual C++ si faltan.

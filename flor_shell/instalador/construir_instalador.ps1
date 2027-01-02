@@ -1,8 +1,8 @@
 ﻿# Construye el instalador publico NSIS: WallposeleniaSetup-<Version>.exe
 # Uso: .\construir_instalador.ps1 [-Version v1-beta] [-Etiqueta "v1 Beta"] [-SinCompilar]
 param(
-    [string]$Version = 'v1.0.1-beta',
-    [string]$Etiqueta = 'v1.0.1 Beta',
+    [string]$Version = 'v1.0.2-beta',
+    [string]$Etiqueta = 'v1.0.2 Beta',
     [switch]$SinCompilar
 )
 $ErrorActionPreference = 'Stop'

@@ -142,11 +142,7 @@ Var IntroDialog
 Var IntroBmpCtrl
 Var IntroBmpHandle
 
-Function .onInit
-  InitPluginsDir
-  File "/oname=$PLUGINSDIR\intro_estudio.bmp" "arte\intro_estudio.bmp"
-  File "/oname=$PLUGINSDIR\guia_luma.html" "guia_luma.html"
-FunctionEnd
+
 
 Function TemaOscuroVentana
   !insertmacro APLICAR_DWM_OSCURO
@@ -251,8 +247,11 @@ FunctionEnd
 
 Function TemaOscuroFinal
   GetDlgItem $0 $mui.FinishPage.Run 0
-  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.Run, w "DarkMode_Explorer", p 0)'
-  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.ShowReadme, w "DarkMode_Explorer", p 0)'
+  ; sin tema visual, o Windows ignora el color del texto y las casillas no se leen
+  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.Run, w " ", w " ")'
+  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.ShowReadme, w " ", w " ")'
+  SetCtlColors $mui.FinishPage.Run F2F4FF 0E101E
+  SetCtlColors $mui.FinishPage.ShowReadme F2F4FF 0E101E
 FunctionEnd
 
 Function un.TemaOscuroConfirmar
@@ -365,8 +364,14 @@ Section "Arrancar con Windows" SecStartup
 SectionEnd
 
 Section /o "Crear con IA + Mirada (modelos CUDA / DirectML)" SecCrearIA
-  DetailPrint "Lanzando instalador automático de Crear con IA + Mirada..."
-  Exec 'powershell.exe -NoProfile -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"'
+  DetailPrint "Instalando «Crear con IA»: descarga de 5 a 8 GB, puede tardar bastante."
+  DetailPrint "La barra se queda quieta mientras baja cada archivo grande. No cierres esta ventana."
+  nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"'
+  Pop $0
+  ${If} $0 != "0"
+    SetErrorLevel 2
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Wallposelenia quedó instalado, pero «Crear con IA» no terminó.$\r$\n$\r$\nEl motivo está en el detalle del instalador. Para reintentar: menú Inicio > Instalar Crear con IA (lo ya descargado no se repite)." /SD IDOK
+  ${EndIf}
 SectionEnd
 
 ; Descripciones en el selector de componentes
@@ -414,3 +419,16 @@ Section "Uninstall"
   skip_user_data:
   RMDir "$INSTDIR"
 SectionEnd
+
+Function .onInit
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\intro_estudio.bmp" "arte\intro_estudio.bmp"
+  File "/oname=$PLUGINSDIR\guia_luma.html" "guia_luma.html"
+  ; /CREAR marca «Crear con IA» tambien en silencio (/S /CREAR)
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/CREAR" $1
+  ${IfNot} ${Errors}
+    SectionSetFlags ${SecCrearIA} 1
+  ${EndIf}
+FunctionEnd
