@@ -155,6 +155,29 @@ fn ritmo(antes: (u64, u64), ahora: (u64, u64), seg: f64) -> (f64, f64) {
     (f(antes.0, ahora.0), f(antes.1, ahora.1))
 }
 
+/// Grados de la zona térmica más caliente según Windows (no pide administrador). Es la de la placa o el procesador,
+/// según el equipo; muchos de sobremesa no la publican.
+fn temperatura_equipo() -> Option<u32> {
+    static Q: Mutex<Option<(usize, usize)>> = Mutex::new(None);
+    let mut q = Q.lock().unwrap_or_else(|e| e.into_inner());
+    unsafe {
+        if q.is_none() {
+            let (mut c, mut t) = Default::default();
+            if PdhOpenQueryW(None, 0, &mut c) != 0 { return None; }
+            if PdhAddEnglishCounterW(c, w!(r"\Thermal Zone Information(*)\High Precision Temperature"), 0, &mut t) != 0 { PdhCloseQuery(c); return None; }
+            *q = Some((c.0 as usize, t.0 as usize));
+        }
+        let (c, t) = (*q)?;
+        if PdhCollectQueryData(PDH_HQUERY(c as *mut c_void)) != 0 { return None; }
+        grados(filas(PDH_HCOUNTER(t as *mut c_void), "").iter().map(|f| f.1))
+    }
+}
+
+/// De décimas de kelvin a °C, la más alta de las creíbles.
+fn grados(decimas_k: impl Iterator<Item = f64>) -> Option<u32> {
+    decimas_k.map(|k| k / 10.0 - 273.15).filter(|c| (1.0..120.0).contains(c)).reduce(f64::max).map(|c| c.round() as u32)
+}
+
 /// `grafica`: que la lea aunque esté con batería (el panel está abierto).
 #[tauri::command]
 pub async fn equipo(window: tauri::WebviewWindow, abierto: bool) -> Result<serde_json::Value, String> {
@@ -168,7 +191,7 @@ pub async fn equipo(window: tauri::WebviewWindow, abierto: bool) -> Result<serde
     let v = antes.zip(ahora).map(|(a, b)| ritmo(a.1, b.1, (b.0 - a.0).as_secs_f64()));
     let leer = abierto || enchufado;
     Ok(serde_json::json!({ "cpu": cpu.round(), "ram": ram.round(), "ram_usada": hay.then(|| m.ullTotalPhys - m.ullAvailPhys), "ram_total": hay.then_some(m.ullTotalPhys),
-        "gpu": grafica(leer).or_else(|| if leer { otra() } else { None }), "gpu_hay": nvml().is_some() || adaptador().is_some(), "gpu_duerme": !leer, "disco": super::leer_disco_c_pct(), "baja": v.map(|v| v.0), "sube": v.map(|v| v.1) }))
+        "gpu": grafica(leer).or_else(|| if leer { otra() } else { None }), "gpu_hay": nvml().is_some() || adaptador().is_some(), "gpu_duerme": !leer, "temp_equipo": temperatura_equipo(), "disco": super::leer_disco_c_pct(), "baja": v.map(|v| v.0), "sube": v.map(|v| v.1) }))
 }
 
 #[cfg(test)]
@@ -179,6 +202,12 @@ mod pruebas {
         assert_eq!(ritmo((100, 50), (300, 50), 2.0), (100.0, 0.0));
         assert_eq!(ritmo((300, 50), (100, 60), 1.0), (0.0, 10.0));
         assert_eq!(ritmo((0, 0), (9, 9), 0.0), (0.0, 0.0));
+    }
+    #[test]
+    fn temperatura_del_equipo() {
+        assert_eq!(grados([3282.0, 2732.0, 0.0].into_iter()), Some(55));
+        assert_eq!(grados([0.0].into_iter()), None);
+        println!("zona térmica: {:?}", temperatura_equipo());
     }
     #[test]
     fn lee_la_grafica_sin_nvml() {

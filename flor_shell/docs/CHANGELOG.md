@@ -1,5 +1,10 @@
 # Registro de cambios — Wallposelenia Studio
 
+## v1.0.5 Beta (01-01-2027) — `[Claude — Sonnet 5.6]`
+- La barra de arriba se ve por encima de las ventanas y reserva su franja, como la barra de tareas: las maximizadas empiezan debajo. A pantalla completa se esconde. Al actualizar queda así una vez; se puede desmarcar en el Studio.
+- El panel del equipo muestra la temperatura del equipo cuando Windows la publica (sin permisos de administrador).
+- El instalador trae marcado «Crear con IA» si todavía no está instalado.
+
 ## v1.0.4 Beta (01-01-2027) — `[Claude — Sonnet 5.6]`
 - «Crear» público hace los mismos pasos que la edición anterior: agranda primero toda la lámina, y vuelven `original_hd.png`, las lunas en órbita y lo que sale de él. Comparado en una lámina de 1920: mismos archivos y misma escena.
 - La barra de progreso de «Crear» vuelve a avanzar.

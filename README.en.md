@@ -104,7 +104,7 @@ $f="$env:TEMP\WallposeleniaSetup-v1.0.4-beta.exe"; Invoke-WebRequest "https://gi
 
 ### Add AI Creator + Mirada anytime in 1 click (NVIDIA CUDA / AMD-Intel DirectML)
 
-Run the Start Menu shortcut **«Instalar Crear con IA (Mirada)»** or paste this one-liner in PowerShell:
+The installer has **«Crear con IA + Mirada»** checked while it is not installed; if you unchecked it or it failed, run the installer again. You can also paste this one-liner in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/instalador/instalar-crear-ia.ps1 | iex

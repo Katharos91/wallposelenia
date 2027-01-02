@@ -33,6 +33,7 @@ use tauri::{
 mod cristal;
 #[cfg(windows)]
 mod equipo;
+mod reserva;
 mod ajustes_rust;
 mod ligero;
 mod lectura_rust;
@@ -418,15 +419,37 @@ fn vigilar_escritorio(app: AppHandle) {
         let mut antes = Vec::new();
         let mut pasos = 0;
         let mut escritorio = escritorio_actual();
+        let mut medidas = None;
         loop {
             // Al destapar, el fondo tiene que volver al instante: se mira 10 veces por segundo y solo se avisa si algo cambio.
             // El repaso entero sigue cada 2 s, para que el modo sobreviva a recargar el fondo.
             std::thread::sleep(std::time::Duration::from_millis(100));
+            // «siempre encima»: solo se esconde con algo a pantalla completa. Va antes del atajo de abajo porque pasar de
+            // maximizada a pantalla completa no cambia los monitores tapados.
+            if app.state::<BarraTareasEstado>().0.lock().unwrap().barra_encima {
+                if let Some(b) = app.get_webview_window("barra") {
+                    if let Ok(h) = b.hwnd() {
+                        let h = windows::Win32::Foundation::HWND(h.0 as *mut _);
+                        let ver = !reserva::pantalla_completa(h) && !app.state::<Control>().solo_fondo.load(Ordering::SeqCst);
+                        // se mira la ventana y no `barra_vista`: una barra recién rehecha (cambió la resolución) nace visible
+                        if ver != unsafe { windows::Win32::UI::WindowsAndMessaging::IsWindowVisible(h) }.as_bool() {
+                            if ver { mostrar_sin_foco(&b) } else { ocultar(&b) }
+                        }
+                        barra_vista = ver;
+                    }
+                }
+            }
             let ahora = monitores_tapados();
             pasos += 1;
             if ahora == antes && pasos < 20 { continue; }
             antes = mandar_modo(&app);
             pasos = 0;
+            // otro monitor, resolución o zoom: la barra (y su franja) se hacen de nuevo a la medida
+            let cfg = app.state::<BarraTareasEstado>().0.lock().unwrap().clone();
+            if let Some(g) = geom_barra(&app, &cfg.barra_pos) {
+                if medidas.replace((cfg.barra_pos.clone(), g)).is_some_and(|(pos, v)| pos == cfg.barra_pos && v != g)
+                    && app.get_webview_window("barra").is_some() { recolocar_barra(&app, &cfg, true); }
+            }
             // sin Progman es que el Explorador está caído: se espera al nuevo
             if let Some(nuevo) = escritorio_actual() {
                 if escritorio.is_some_and(|v| v != nuevo) {
@@ -435,8 +458,7 @@ fn vigilar_escritorio(app: AppHandle) {
                 }
                 escritorio = Some(nuevo);
             }
-            // la barra vive sobre el escritorio: con una ventana maximizada encima no se ve, asi que se oculta (cero GPU),
-            // salvo que el usuario la ponga en modo "siempre encima" (en ese modo Tauri la mantiene arriba como a la mascota).
+            // sin «siempre encima» la barra vive sobre el escritorio: con una ventana maximizada no se ve, asi que se oculta (cero GPU).
             if let Some(b) = app.get_webview_window("barra") {
                 let encima = app.state::<BarraTareasEstado>().0.lock().unwrap().barra_encima;
                 if !encima {
@@ -446,8 +468,6 @@ fn vigilar_escritorio(app: AppHandle) {
                         if ver { mostrar_sin_foco(&b) } else { ocultar(&b) }
                     }
                     if ver { al_fondo(&b); }
-                } else {
-                    barra_vista = true;
                 }
             }
             if let Some(wc) = app.get_webview_window("widgets_capa") {
@@ -724,9 +744,22 @@ fn poner_barra_ya(app: &AppHandle) {
                 _ => recortar_barra(&w, &[[0, 0, bw as i32, 48]], esc),
             };
             if !cfg.barra_encima { al_fondo(&w); }
+            #[cfg(windows)]
+            if cfg.barra_encima { reservar_sitio(&w, cfg.barra_pos.clone(), esc, (x, y)); }
         }
         Err(e) => eprintln!("no pude poner la barra: {e}"),
     }
+}
+/// La barra «siempre encima» aparta su franja (ver reserva.rs). `en`: su sitio, en px lógicos.
+#[cfg(windows)]
+fn reservar_sitio(w: &tauri::WebviewWindow, borde: String, esc: f64, en: (f64, f64)) {
+    let v = w.clone();
+    let _ = w.run_on_main_thread(move || {
+        let Ok(h) = v.hwnd() else { return };
+        let g = (reserva::grosor(&borde) * esc).round() as i32;
+        let en = ((en.0 * esc).round() as i32, (en.1 * esc).round() as i32);
+        if !reserva::reservar(windows::Win32::Foundation::HWND(h.0 as *mut _), &borde, g, en) { eprintln!("la barra no pudo reservar su sitio"); }
+    });
 }
 fn alternar_barra(app: &AppHandle) -> std::thread::JoinHandle<()> {
     en_hilo_ventanas(app, |app| {
@@ -4694,6 +4727,14 @@ fn temas_shell_cargar_disco() -> AlmacenShell {
     if !existe_temas {
         #[cfg(windows)]
         { alm.por_defecto.auto_ocultar = barra_tareas_leer_autohide(); }
+    }
+    // Una sola vez (v1.0.5): la barra pasa a verse encima de las ventanas, ahora que reserva su sitio y no tapa.
+    // Quien la quiera solo en el escritorio la vuelve a desmarcar y se respeta.
+    if !marca("barra_reserva") {
+        alm.por_defecto.barra_encima = true;
+        alm.por_tema.values_mut().for_each(|c| c.barra_encima = true);
+        temas_shell_guardar_disco(&alm);
+        poner_marca("barra_reserva", true);
     }
     alm
 }
@@ -11073,12 +11114,14 @@ fn main() {
     // `prueba-barra <segundos> <opacidad>`: la barra de arriba sola, con datos de verdad, sin tocar ajustes ni el fondo
     #[cfg(feature = "prueba")]
     if args.get(1).is_some_and(|a| a == "prueba-barra") {
-        let cfg = BarraTareasCfg { barra_pos: "arriba".into(), barra_encima: false, barra_opacidad: args[3].parse().unwrap(), ..barra_tareas_cargar_disco() };
+        let cfg = BarraTareasCfg { barra_pos: "arriba".into(), barra_encima: args.get(4).is_some_and(|a| a == "encima"), barra_opacidad: args[3].parse().unwrap(), ..barra_tareas_cargar_disco() };
         let seg: u64 = args[2].parse().unwrap();
         tauri::Builder::default()
             .manage(Cfg { ventana: true, raiz: Mutex::new(Some(carpeta_de(&[]).unwrap())) })
             .manage(BarraTareasEstado(Mutex::new(cfg)))
             .manage(Control { pausa: AtomicBool::new(false), ahorro: AtomicBool::new(false), cafeina: AtomicBool::new(false), dnd: AtomicBool::new(false), solo_fondo: AtomicBool::new(false) })
+            .manage(Avisos { cola: Mutex::new(Vec::new()), hasta: std::sync::atomic::AtomicU64::new(0), historial: Mutex::new(Vec::new().into()) })
+            .manage(JuegosActivos::default())
             .invoke_handler(tauri::generate_handler![barra_audio, apps, encendido, ventanas_abiertas, fondos, escenas_leer, notas_leer, equipo::equipo, brillo, cristal::cristal_fondo, barra_zonas, barra_apps, enfocar_ventana, medios, medios_tiempo, sonido, paleta_activa, estado_menu, barra_tareas_leer, sistema_actual])
             .register_asynchronous_uri_scheme_protocol("mini", |_ctx, req, resp| { let p = req.uri().path().to_string(); std::thread::spawn(move || resp.respond(miniatura(&p))); })
         .register_asynchronous_uri_scheme_protocol("prev", |ctx, req, resp| {
@@ -11090,6 +11133,8 @@ fn main() {
             .register_asynchronous_uri_scheme_protocol("ico", |_ctx, req, resp| { let p = req.uri().path().to_string(); std::thread::spawn(move || resp.respond(icono(&p))); })
             .setup(move |app| {
                 poner_barra(app.handle()); capturar_audio_wp(app.handle().clone()); let _ = crear_ventana_menu(app.handle(), false);
+                #[cfg(windows)]
+                vigilar_escritorio(app.handle().clone());   // así la prueba ve también el esconderse a pantalla completa
                 std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(seg)); std::process::exit(0); });
                 Ok(())
             })

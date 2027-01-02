@@ -103,7 +103,7 @@ $f="$env:TEMP\WallposeleniaSetup-v1.0.4-beta.exe"; Invoke-WebRequest "https://gi
 
 ### Instalar o añadir «Crear con IA + Mirada» en 1 clic (NVIDIA CUDA / AMD-Intel DirectML)
 
-También puedes activar el módulo completo de IA en cualquier momento desde el acceso directo **«Instalar Crear con IA (Mirada)»** del Menú Inicio o pegando esta línea en PowerShell:
+El instalador trae marcado **«Crear con IA + Mirada»** mientras no esté instalado; si lo desmarcaste o falló, vuelve a abrir el instalador. También puedes pegar esta línea en PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/instalador/instalar-crear-ia.ps1 | iex

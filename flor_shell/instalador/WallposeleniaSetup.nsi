@@ -335,7 +335,7 @@ Section "Núcleo de Wallposelenia" SecCore
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "--estudio" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Fondo animado (${APP_NAME}).lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Guía visual con Luma.lnk" "$INSTDIR\guia_luma.html" "" "$INSTDIR\${APP_EXE}" 0
-  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Instalar Crear con IA (Mirada).lnk" "powershell.exe" '-NoProfile -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"' "$INSTDIR\${APP_EXE}" 0
+  Delete "$SMPROGRAMS\${APP_NAME}\Instalar Crear con IA (Mirada).lnk"   ; de ediciones anteriores: abría PowerShell
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Desinstalar ${APP_NAME}.lnk" "$INSTDIR\Desinstalar.exe" "" "$INSTDIR\Desinstalar.exe" 0
 
   ; Registro en Configuración de Windows > Aplicaciones (HKCU, sin admin)
@@ -370,7 +370,7 @@ Section /o "Crear con IA + Mirada (modelos CUDA / DirectML)" SecCrearIA
   Pop $0
   ${If} $0 != "0"
     SetErrorLevel 2
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Wallposelenia quedó instalado, pero «Crear con IA» no terminó.$\r$\n$\r$\nEl motivo está en el detalle del instalador. Para reintentar: menú Inicio > Instalar Crear con IA (lo ya descargado no se repite)." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Wallposelenia quedó instalado, pero «Crear con IA» no terminó.$\r$\n$\r$\nEl motivo está en el detalle del instalador. Para reintentar, vuelve a abrir el instalador: la casilla sale marcada y lo ya descargado no se repite." /SD IDOK
   ${EndIf}
 SectionEnd
 
@@ -424,6 +424,11 @@ Function .onInit
   InitPluginsDir
   File "/oname=$PLUGINSDIR\intro_estudio.bmp" "arte\intro_estudio.bmp"
   File "/oname=$PLUGINSDIR\guia_luma.html" "guia_luma.html"
+  ; «Crear con IA» viene marcado mientras falte, para que la instalacion quede entera (se puede desmarcar)
+  ${IfNot} ${Silent}
+  ${AndIfNot} ${FileExists} "$INSTDIR\sidecar\flor-estudio-sidecar.cmd"
+    SectionSetFlags ${SecCrearIA} 1
+  ${EndIf}
   ; /CREAR marca «Crear con IA» tambien en silencio (/S /CREAR)
   ${GetParameters} $0
   ClearErrors

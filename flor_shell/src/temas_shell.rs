@@ -90,7 +90,7 @@ impl Default for BarraTareasCfg {
             barra_activa: true,
             barra_pos: "arriba".into(),
             barra_opacidad: 66,
-            barra_encima: false,
+            barra_encima: true,
             barra_efecto: "Líquido".into(),
         }
     }

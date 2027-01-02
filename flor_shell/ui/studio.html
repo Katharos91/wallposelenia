@@ -6149,7 +6149,7 @@ $('anim-aplicar-todos')?.addEventListener('click', () => {
 });
 
 /* ---------- Herramientas (Barra de tareas + Menú rápido + Barra superior por tema + Captura + Cuentagotas) ---------- */
-let tbCfg = { modo: 'normal', opacidad: 62, flotante: false, alineacion: 'centro', dinamica: true, auto_ocultar: false, cristal: '', menu_estilo: '', barra_activa: true, barra_pos: 'arriba', barra_opacidad: 66, barra_encima: false, barra_efecto: 'Líquido' };
+let tbCfg = { modo: 'normal', opacidad: 62, flotante: false, alineacion: 'centro', dinamica: true, auto_ocultar: false, cristal: '', menu_estilo: '', barra_activa: true, barra_pos: 'arriba', barra_opacidad: 66, barra_encima: true, barra_efecto: 'Líquido' };
 let tbTemaSel = null, tbFondos = [], tbSelFirma = '', tbSliderTimer = 0, tbGuardando = false;
 /* Cristal detrás de la barra de tareas y estilos del menú (src/cristal.rs, ui/cristal.html, ui/menu.html): [clave, nombre, color del panel, acento] */
 const CRISTALES = [['', 'Sin cristal', '', ''], ['liso', 'Liso', '#2b3550', '#cfe0ff'], ['viento', 'Viento', '#0b3b3a', '#7ff0d0'], ['roca', 'Roca', '#2c1c08', '#ffc75a'], ['rayo', 'Rayo', '#1d0f3d', '#c48bff'], ['hoja', 'Hoja', '#0e2c14', '#a6ec5c'], ['marea', 'Marea', '#082a55', '#6ccbff'], ['llama', 'Llama', '#360d06', '#ff8a3c'], ['escarcha', 'Escarcha', '#12304d', '#bfeaff'],
@@ -6371,7 +6371,7 @@ $('tb-tema-todos')?.addEventListener('click', () => {
   );
 });
 $('tb-restaurar')?.addEventListener('click', () => {
-  tbCfg = { ...tbCfg, modo: 'normal', opacidad: 62, flotante: false, alineacion: 'centro', dinamica: true, auto_ocultar: false, cristal: '', menu_estilo: '', barra_activa: true, barra_pos: 'arriba', barra_opacidad: 66, barra_encima: false, barra_efecto: 'Líquido' };
+  tbCfg = { ...tbCfg, modo: 'normal', opacidad: 62, flotante: false, alineacion: 'centro', dinamica: true, auto_ocultar: false, cristal: '', menu_estilo: '', barra_activa: true, barra_pos: 'arriba', barra_opacidad: 66, barra_encima: true, barra_efecto: 'Líquido' };
   guardarBarraTareas(true, 'Barra, menú y barra superior restaurados en este tema');
 });
 

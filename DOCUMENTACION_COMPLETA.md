@@ -208,7 +208,7 @@ Toda la carpeta [`sidecar/`](sidecar/) es **100 % código abierto (licencia MIT 
 
 - Al ejecutar **`WallposeleniaSetup-v1-beta.exe`**, el usuario elige:
   1. **Instalación base instantánea (`~3,6 MB`, 0 Python):** Studio + motor WebGL2 + 10 widgets Rust + paleta + barras + 9 apps + guía visual bilingüe con Luma.
-  2. **Casilla opcional «Crear con IA + Mirada» (o acceso directo *Instalar Crear con IA (Mirada)* en Menú Inicio):** ejecuta [`instalar-crear-ia.ps1`](flor_shell/instalador/instalar-crear-ia.ps1), que detecta automáticamente si hay GPU **NVIDIA ≥ 6 GB (CUDA 12.6)** o **AMD Radeon / Intel (DirectML)**, crea un Python 3.11 aislado en `%LOCALAPPDATA%\FlorDeNoche\python-env`, instala las librerías, descarga los paquetes públicos de modelos desde GitHub Release `v1-beta` (`Wallposelenia-Modelos-Base.zip` + `Mirada-CUDA` o `Mirada-DML`) y HuggingFace (`CLIP` + `GroundingDINO`), y configura `FLOR_SIDECAR`, `FLOR_MODELS_DIR` y `FLOR_PYTHON` automáticamente.
+  2. **Casilla opcional «Crear con IA + Mirada» (marcada por defecto mientras no esté instalado):** ejecuta [`instalar-crear-ia.ps1`](flor_shell/instalador/instalar-crear-ia.ps1), que detecta automáticamente si hay GPU **NVIDIA ≥ 6 GB (CUDA 12.6)** o **AMD Radeon / Intel (DirectML)**, crea un Python 3.11 aislado en `%LOCALAPPDATA%\FlorDeNoche\python-env`, instala las librerías, descarga los paquetes públicos de modelos desde GitHub Release `v1-beta` (`Wallposelenia-Modelos-Base.zip` + `Mirada-CUDA` o `Mirada-DML`) y HuggingFace (`CLIP` + `GroundingDINO`), y configura `FLOR_SIDECAR`, `FLOR_MODELS_DIR` y `FLOR_PYTHON` automáticamente.
 
 ---
 
