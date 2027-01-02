@@ -11,14 +11,14 @@
 Fondos animados en **WebGL2**, **10 widgets ornamentales en Rust** (+ creador propio), **paleta automática** para Vivaldi/VS Code/Terminal/Obsidian, **menú rápido `Win + Alt + Espacio`**, **9 herramientas integradas**, selector **`ES / EN` en vivo** y **Luma** como asistente visual — todo **100 % local** y en **3,5 MB**.
 
 <p>
-  <img src="https://img.shields.io/badge/Versión-v1.0.2%20Beta-6f93ff?style=for-the-badge" alt="v1 Beta">
+  <img src="https://img.shields.io/badge/Versión-v1.0.3%20Beta-6f93ff?style=for-the-badge" alt="v1 Beta">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0ea5e9?style=for-the-badge&logo=windows" alt="Windows 10/11">
   <img src="https://img.shields.io/badge/Núcleo-Rust%20%2B%20Tauri%20v2-f97316?style=for-the-badge&logo=rust" alt="Rust + Tauri v2">
   <img src="https://img.shields.io/badge/GPU%20al%20jugar-0%25%20automático-10b981?style=for-the-badge" alt="0% GPU al jugar">
   <img src="https://img.shields.io/badge/Python%20en%20base-0%20MB-a855f7?style=for-the-badge" alt="0 MB Python">
 </p>
 
-**[Descargar v1.0.2 Beta (3,5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.2-beta) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Documentación completa](DOCUMENTACION_COMPLETA.md) · [Novedades](flor_shell/CHANGELOG.md)**
+**[Descargar v1.0.3 Beta (3,5 MB)](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.3-beta) · [Guía visual con Luma](flor_shell/docs/guia.html) · [Documentación completa](DOCUMENTACION_COMPLETA.md) · [Novedades](flor_shell/CHANGELOG.md)**
 
 </div>
 
@@ -92,12 +92,12 @@ wallposelenia/
 Abre **PowerShell** en Windows 10/11, pega esto y pulsa `Enter`:
 
 ```powershell
-$f="$env:TEMP\WallposeleniaSetup-v1.0.2-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.2-beta/WallposeleniaSetup-v1.0.2-beta.exe" -OutFile $f; Start-Process $f
+$f="$env:TEMP\WallposeleniaSetup-v1.0.3-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.3-beta/WallposeleniaSetup-v1.0.3-beta.exe" -OutFile $f; Start-Process $f
 ```
 
 ### Opción 2 — Descarga directa
 
-1. Descarga **[`WallposeleniaSetup-v1.0.2-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.2-beta)** (`3,71 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
+1. Descarga **[`WallposeleniaSetup-v1.0.3-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.3-beta)** (`3,71 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
 2. Ejecútalo (no pide administrador ni Python). Marca la casilla opcional **«Crear con IA + Mirada»** si quieres instalar también el módulo de IA y los modelos automáticamente (NVIDIA CUDA o AMD/Intel DirectML). Mientras se instala, **Luma** abrirá la guía visual interactiva.
 3. Pulsa **`Win + Alt + Espacio`** cuando quieras para abrir el menú rápido, o **`Win + Alt + H`** para ocultar los widgets.
 
@@ -111,7 +111,7 @@ irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/i
 
 > **Verificar integridad (SHA-256 oficial):**
 > ```powershell
-> Get-FileHash "$env:TEMP\WallposeleniaSetup-v1.0.2-beta.exe" -Algorithm SHA256
+> Get-FileHash "$env:TEMP\WallposeleniaSetup-v1.0.3-beta.exe" -Algorithm SHA256
 > # Debe coincidir con el archivo .sha256 publicado junto al instalador en la Release
 > ```
 > **Nota de opcionales:** el único complemento opcional en la edición base es **FFmpeg** (instalable en 1 clic desde *Inicio*) si quieres grabar pantalla en MP4/GIF o sacar miniaturas automáticas de vídeos.

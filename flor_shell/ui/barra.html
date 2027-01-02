@@ -288,12 +288,12 @@ async function leerEquipo() {
   if (leyendo) return; leyendo = true;   // de una en una: despertar la gráfica puede tardar, y una respuesta vieja la soltaría con el panel abierto
   const e = await inv('equipo', { abierto: DER.abierta }).catch(() => null); leyendo = false; if (!e) return; const g = e.gpu;
   pon('cpu', e.cpu); pon('ram', e.ram);
-  $('gpuD').hidden = !e.gpu_hay || (!g && !e.gpu_duerme); $('gpuP').hidden = !g; $('gpu').textContent = g?.uso != null ? `${g.uso} %` : '--'; $('gpuT').textContent = g ? `${g.temp}°` : '--';
+  $('gpuD').hidden = !e.gpu_hay || (!g && !e.gpu_duerme); $('gpuP').hidden = !g; $('gpu').textContent = g?.uso != null ? `${g.uso} %` : '--'; $('gpuT').textContent = g?.temp != null ? `${g.temp}°` : '--';
   $('gpuT').classList.toggle('alto', g?.temp >= 85); $('gpuT').classList.toggle('tibio', g?.temp >= 75 && g.temp < 85);
-  $('equipoBtn').title = g ? `${g.nombre}: ${animoGpu(g).toLowerCase()}, ${g.temp} °C · clic para ver el equipo` : e.gpu_duerme && e.gpu_hay ? 'Con batería la gráfica se lee solo al abrir el panel, para no despertarla' : 'Estado del equipo';
-  $('equipoBtn').setAttribute('aria-label', 'Estado del equipo: procesador ' + $('cpu').textContent + ', memoria ' + $('ram').textContent + (g ? `, gráfica ${g.uso ?? 0} % a ${g.temp} grados` : ''));
+  $('equipoBtn').title = g ? `${g.nombre}: ${animoGpu(g).toLowerCase()}${g.temp != null ? `, ${g.temp} °C` : ''} · clic para ver el equipo` : e.gpu_duerme && e.gpu_hay ? 'Con batería la gráfica se lee solo al abrir el panel, para no despertarla' : 'Estado del equipo';
+  $('equipoBtn').setAttribute('aria-label', 'Estado del equipo: procesador ' + $('cpu').textContent + ', memoria ' + $('ram').textContent + (g ? `, gráfica ${g.uso ?? 0} %${g.temp != null ? ` a ${g.temp} grados` : ''}` : ''));
   if (!DER.abierta) return;
-  if (g) { $('gpuN').textContent = g.nombre.replace(/^NVIDIA (GeForce )?| Laptop GPU$/g, ''); $('gpuE').textContent = animoGpu(g); $('vGT').textContent = `${g.temp} °C`; tubo('tGT', g.temp, 75, 85); $('vGU').textContent = (g.uso ?? '--') + ' %' + (g.vatios ? ` · ${Math.round(g.vatios)} W` : ''); tubo('tGU', g.uso, 101, 101);
+  if (g) { $('gpuN').textContent = g.nombre.replace(/^(NVIDIA (GeForce )?|AMD |Intel\(R\) )| Laptop GPU$/g, ''); $('gpuE').textContent = animoGpu(g); $('vGT').textContent = g.temp != null ? `${g.temp} °C` : '--'; tubo('tGT', g.temp ?? 0, 75, 85); $('vGU').textContent = (g.uso ?? '--') + ' %' + (g.vatios ? ` · ${Math.round(g.vatios)} W` : ''); tubo('tGU', g.uso, 101, 101);
     $('vGM').textContent = g.total ? `${gb(g.usada)} de ${gb(g.total)} GB` : '--'; tubo('tGM', g.total ? g.usada / g.total * 100 : 0, 85, 95); }
   $('vC').textContent = `${e.cpu} %`; tubo('tC', e.cpu); $('vR').textContent = e.ram_total ? `${gb(e.ram_usada)} de ${gb(e.ram_total)} GB` : `${e.ram} %`; tubo('tR', e.ram); $('vD').textContent = e.disco != null ? `${e.disco} % lleno` : '--'; tubo('tD', e.disco, 85, 95);
   $('redV').textContent = e.baja != null ? `↓ ${porSeg(e.baja)}   ↑ ${porSeg(e.sube)}` : ''; ajustarAlto();

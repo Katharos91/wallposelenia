@@ -1,5 +1,8 @@
 # Registro de cambios — Wallposelenia Studio
 
+## v1.0.3 Beta (01-01-2027) — `[Claude — Sonnet 5.6]`
+- El panel del equipo muestra también las gráficas AMD e Intel: nombre, uso, memoria y temperatura (si el controlador la publica).
+
 ## v1.0.2 Beta (01-01-2027) — `[Claude — Sonnet 5.6]`
 - «Crear con IA» se instala dentro del propio instalador, sin abrir PowerShell.
 - Actualizar desde la edición anterior ya no falla con «No module named pip».
