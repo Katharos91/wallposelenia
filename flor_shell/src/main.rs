@@ -9492,6 +9492,7 @@ mod pruebas_version {
     #[test]
     fn compara_numeros() {
         assert!(v("v1.0.0", "v1-beta") && v("v2-beta", "v1-beta") && !v("v1-beta", "v1-beta"));
+        assert!(v("v1.0.1-beta", "v1-beta") && v("v1.0.2", "v1.0.1-beta"));
         assert!(v("v0.3.0", "v0.2.0") && v("v0.10.0", "v0.9.1") && v("v1.0", "v0.99.0") && v("0.2.1", "v0.2.0"));
         assert!(!v("v0.2.0", "v0.2.0") && !v("v0.1.9", "v0.2.0") && !v("", "v0.2.0"));
     }

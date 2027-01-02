@@ -6,9 +6,9 @@
 
   const CONFIG = {
     githubRepo: 'Katharos91/wallposelenia',
-    fallbackVersion: 'v1 Beta',
+    fallbackVersion: 'v1.0.1 Beta',
     fallbackSize: IS_EN ? '3.67 MB' : '3,67 MB',
-    fallbackUrl: BASE + '../instalador/dist/WallposeleniaSetup-v1-beta.exe',
+    fallbackUrl: 'https://github.com/Katharos91/wallposelenia/releases/download/v1.0.1-beta/WallposeleniaSetup-v1.0.1-beta.exe',
     fallbackSha256: '378691F1D765EA2091BA355658C640D5E02E18293F541085295FC3AAAB7335AE',
   };
 
@@ -155,12 +155,13 @@
     const relPage = `https://github.com/${CONFIG.githubRepo}/releases`;
     $('nav-github').href = relPage;
     $('link-releases').href = relPage;
-    $('link-changelog').href = `https://github.com/${CONFIG.githubRepo}/blob/main/CHANGELOG.md`;
-    $('link-privacy').href = `https://github.com/${CONFIG.githubRepo}/blob/main/PRIVACY.md`;
-    $('link-license').href = `https://github.com/${CONFIG.githubRepo}/blob/main/LICENSE.txt`;
-    fetch(`https://api.github.com/repos/${CONFIG.githubRepo}/releases/latest`)
+    $('link-changelog').href = `https://github.com/${CONFIG.githubRepo}/blob/main/flor_shell/CHANGELOG.md`;
+    $('link-privacy').href = `https://github.com/${CONFIG.githubRepo}/blob/main/flor_shell/PRIVACY.md`;
+    $('link-license').href = `https://github.com/${CONFIG.githubRepo}/blob/main/LICENSE`;
+    fetch(`https://api.github.com/repos/${CONFIG.githubRepo}/releases?per_page=1`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((rel) => {
+      .then((lista) => {
+        const rel = lista && lista[0];
         if (!rel) return;
         const asset = (rel.assets || []).find((a) => /\.exe$/i.test(a.name) && /setup/i.test(a.name));
         if (asset && asset.browser_download_url) {

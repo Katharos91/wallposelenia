@@ -4,19 +4,19 @@ Un solo instalador fácil y completo para Windows 10/11 (**NVIDIA, AMD Radeon e 
 
 ## Descarga rápida · Quick Install
 
-- **Instalador unificado:** `WallposeleniaSetup-v1-beta.exe` (**3,67 MB**, sin permisos de administrador, sin Python en la base)
+- **Instalador unificado:** `WallposeleniaSetup-v1.0.1-beta.exe` (**3,67 MB**, sin permisos de administrador, sin Python en la base)
 - **SHA-256 oficial:** `378691F1D765EA2091BA355658C640D5E02E18293F541085295FC3AAAB7335AE`
 
 ### 1 línea en PowerShell (recomendada)
 
 ```powershell
-$f="$env:TEMP\WallposeleniaSetup-v1-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1-beta/WallposeleniaSetup-v1-beta.exe" -OutFile $f; Start-Process $f
+$f="$env:TEMP\WallposeleniaSetup-v1.0.1-beta.exe"; Invoke-WebRequest "https://github.com/Katharos91/wallposelenia/releases/download/v1.0.1-beta/WallposeleniaSetup-v1.0.1-beta.exe" -OutFile $f; Start-Process $f
 ```
 
 ### Verificar integridad (SHA-256)
 
 ```powershell
-Get-FileHash "$env:TEMP\WallposeleniaSetup-v1-beta.exe" -Algorithm SHA256
+Get-FileHash "$env:TEMP\WallposeleniaSetup-v1.0.1-beta.exe" -Algorithm SHA256
 ```
 
 ## Qué incluye esta versión · What's New

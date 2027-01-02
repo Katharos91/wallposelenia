@@ -81,6 +81,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: instalador
+      # Quien ya tiene la version anterior: se instala encima y no pierde sus ajustes.
+      - name: Poner la version anterior y dejar ajustes propios
+        shell: powershell
+        run: |
+          Invoke-WebRequest 'https://github.com/Katharos91/wallposelenia/releases/download/v1-beta/WallposeleniaSetup-v1-beta.exe' -OutFile viejo.exe -UseBasicParsing
+          Start-Process "$pwd\viejo.exe" '/S' -Wait
+          $v = Get-Content "$env:LOCALAPPDATA\FlorDeNoche\version.json" -Raw | ConvertFrom-Json
+          "instalada: $($v.version) repo: $($v.repo)"
+          if (-not $v.repo) { throw 'La version publicada no trae repo: no podria avisar de actualizaciones' }
+          Set-Content "$env:LOCALAPPDATA\FlorDeNoche\marca_prueba" 'x'
+          New-Item -ItemType Directory -Force "$env:APPDATA\com.flordenoche.studio" | Out-Null
+          Set-Content "$env:APPDATA\com.flordenoche.studio\marca_prueba" 'x'
       - name: Instalar en silencio
         shell: powershell
         run: |
@@ -89,6 +101,15 @@ jobs:
           foreach ($f in 'flor_shell.exe', 'motor\engine.js', 'instalar-crear-ia.ps1', 'requirements-directml.lock', 'sidecar\gpu\studio\partes.py') {
             if (-not (Test-Path "$env:LOCALAPPDATA\FlorDeNoche\$f")) { throw "El instalador no dejo $f" }
           }
+          $v = Get-Content "$env:LOCALAPPDATA\FlorDeNoche\version.json" -Raw | ConvertFrom-Json
+          if ($v.version -eq 'v1-beta' -or -not $v.repo) { throw "version.json no se actualizo: $($v.version)" }
+          foreach ($m in "$env:LOCALAPPDATA\FlorDeNoche\marca_prueba", "$env:APPDATA\com.flordenoche.studio\marca_prueba") {
+            if (-not (Test-Path $m)) { throw "Se perdio $m al actualizar" }
+          }
+          $p = Start-Process "$env:LOCALAPPDATA\FlorDeNoche\flor_shell.exe" -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { throw "El programa actualizado se cerro solo (codigo $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
       - name: Instalar «Crear con IA»
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\FlorDeNoche\instalar-crear-ia.ps1"
