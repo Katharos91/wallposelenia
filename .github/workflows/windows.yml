@@ -128,4 +128,7 @@ jobs:
       - name: La linea «irm | iex» del README (repite sin volver a descargar)
         if: github.event_name != 'pull_request'
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -Raw '$env:LOCALAPPDATA\FlorDeNoche\instalar-crear-ia.ps1' | Invoke-Expression"
+        run: |
+          # como la edicion anterior: entorno sin pip
+          & "$env:LOCALAPPDATA\FlorDeNoche\python-env\Scripts\python.exe" -m pip uninstall -y pip
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -Raw '$env:LOCALAPPDATA\FlorDeNoche\instalar-crear-ia.ps1' | Invoke-Expression"

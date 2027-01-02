@@ -336,7 +336,7 @@ Section "Núcleo de Wallposelenia" SecCore
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "--estudio" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Fondo animado (${APP_NAME}).lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Guía visual con Luma.lnk" "$INSTDIR\guia_luma.html" "" "$INSTDIR\${APP_EXE}" 0
-  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Instalar Crear con IA (Mirada).lnk" "powershell.exe" '-NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"' "$INSTDIR\${APP_EXE}" 0
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\Instalar Crear con IA (Mirada).lnk" "powershell.exe" '-NoProfile -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"' "$INSTDIR\${APP_EXE}" 0
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Desinstalar ${APP_NAME}.lnk" "$INSTDIR\Desinstalar.exe" "" "$INSTDIR\Desinstalar.exe" 0
 
   ; Registro en Configuración de Windows > Aplicaciones (HKCU, sin admin)
@@ -366,7 +366,7 @@ SectionEnd
 
 Section /o "Crear con IA + Mirada (modelos CUDA / DirectML)" SecCrearIA
   DetailPrint "Lanzando instalador automático de Crear con IA + Mirada..."
-  Exec 'powershell.exe -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"'
+  Exec 'powershell.exe -NoProfile -NoExit -ExecutionPolicy Bypass -File "$INSTDIR\instalar-crear-ia.ps1" -BaseDir "$INSTDIR"'
 SectionEnd
 
 ; Descripciones en el selector de componentes

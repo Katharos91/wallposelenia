@@ -81,6 +81,17 @@ if ((Test-Path $venvDir) -and -not (Es-Python311 $pyVenv)) {
     Write-Host "      El entorno anterior no es de Python 3.11 o esta roto: se rehace." -ForegroundColor Gray
     Remove-Item -LiteralPath $venvDir -Recurse -Force
 }
+# Un entorno de la edicion anterior puede venir sin pip: se le pone, y si no se deja, se rehace
+function Tiene-Pip {
+    $ErrorActionPreference = 'Continue'
+    & $pyVenv -m pip --version *> $null
+    return $LASTEXITCODE -eq 0
+}
+if ((Test-Path $pyVenv) -and -not (Tiene-Pip)) {
+    Write-Host "      Al entorno anterior le falta pip: se instala." -ForegroundColor Gray
+    try { & $pyVenv -m ensurepip *> $null } catch {}
+    if (-not (Tiene-Pip)) { Remove-Item -LiteralPath $venvDir -Recurse -Force }
+}
 if (-not (Test-Path $pyVenv)) {
     $pyBase = Buscar-Python311
     if (-not $pyBase -and (Get-Command winget -ErrorAction SilentlyContinue)) {
