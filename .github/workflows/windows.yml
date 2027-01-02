@@ -127,8 +127,14 @@ jobs:
           & $py -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(512,768),(235,240,250)); d=ImageDraw.Draw(im); d.ellipse((186,90,326,240),fill=(245,205,180)); d.pieslice((166,70,346,270),180,360,fill=(90,60,140)); d.polygon([(256,230),(130,700),(382,700)],fill=(200,60,90)); im.save('prueba.png')"
           $env:FLOR_MODELS_DIR = "$env:LOCALAPPDATA\FlorDeNoche\modelos"
           $env:PYTHONIOENCODING = 'utf-8'
-          & "$env:LOCALAPPDATA\FlorDeNoche\sidecar\flor-estudio-sidecar.cmd" prepare --image-path "$pwd\prueba.png" --output-dir "$pwd\salida" --project-name p --device cpu --json
-          if ($LASTEXITCODE) { throw "Crear salio con codigo $LASTEXITCODE" }
+          # restos de una edicion anterior: ya no se deben ejecutar
+          Set-Content "$env:LOCALAPPDATA\FlorDeNoche\sidecar\gpu\sidecar_main.pyc" 'basura'
+          $log = & "$env:LOCALAPPDATA\FlorDeNoche\sidecar\flor-estudio-sidecar.cmd" prepare --image-path "$pwd\prueba.png" --output-dir "$pwd\salida" --project-name p --device cpu --json
+          $codigo = $LASTEXITCODE
+          $log
+          if ($codigo) { throw "Crear salio con codigo $codigo" }
+          if (-not ($log -like '{"type": "progress"*')) { throw "La interfaz no recibiria el progreso" }
+          if (-not (Test-Path salida\p\original_hd.png)) { throw "Falta original_hd.png" }
           $e = Get-Content salida\p\escena.json -Raw -Encoding UTF8 | ConvertFrom-Json
           "capas: $($e.capas.Count)"
           foreach ($a in $e.assets.PSObject.Properties.Value) { if (-not (Test-Path "salida\p\$a")) { throw "Falta $a" } }

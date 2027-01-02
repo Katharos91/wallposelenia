@@ -905,9 +905,8 @@ def generar_escena(salida, assets, anclas, lunas, amplitudes, efectos, generar_p
 
     capas = construir_capas(salida, personajes or [], assets.get('cuerpo', 'col_cuerpo.png'),
                             ids_instancias=[i['id'] for i in (instancias or [])])
-    # WHY: el sidecar compilado (sidecar_main.pyc, no editable) sigue pidiendo retrato_mascaras.png,
-    # que se dejó de generar el 2026-09-22 porque nadie lo leía; `validate` avisaba "Asset no
-    # encontrado". La escena solo referencia lo que existe.
+    # WHY: preparar pide assets que no siempre se generan (retrato_mascaras.png ya no); la escena solo
+    # referencia lo que existe.
     assets = {**assets, **ASSETS_PELO}
     assets = {k: v for k, v in assets.items() if (salida / v).exists()}
     escena = {

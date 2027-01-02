@@ -11,7 +11,7 @@ Pipeline completo de Wallposelenia Studio que convierte cualquier ilustración e
 
 ## Instalación automática en 1 clic
 
-Marca la casilla **«Crear con IA + Mirada»** en `WallposeleniaSetup-v1-beta.exe`, o ejecuta en PowerShell:
+Marca la casilla **«Crear con IA + Mirada»** en el instalador de la [última versión](https://github.com/Katharos91/wallposelenia/releases), o ejecuta en PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/Katharos91/wallposelenia/main/flor_shell/instalador/instalar-crear-ia.ps1 | iex

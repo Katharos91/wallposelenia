@@ -9,6 +9,9 @@ Prepara una ilustración para el motor de wallpaper genérico.
 """
 
 import argparse
+import json
+import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -16,36 +19,45 @@ from pathlib import Path
 from studio.download_models import ensure_model
 from studio.segmentar import segmentar
 from studio.separar_fondo import separar_fondo
-from studio.recuperar_color import recuperar_color
+from studio.recuperar_color import mejorar_imagen
 from studio.mascaras import generar_mascaras
 from studio.detectar_lunas import detectar_lunas
 from studio.generar_escena import generar_escena
 
 
 class ProgressTracker:
-    def __init__(self, total_steps):
-        self.total = total_steps
-        self.current = 0
-        self.start_time = time.time()
+    """Avisa cada paso al empezarlo y anota cuánto tardó (queda en crear.log).
+
+    Con `en_json` el aviso es la línea que lee la interfaz: {"type": "progress", "step", "total", "message", "percent"}."""
+
+    def __init__(self, total_steps, en_json=False):
+        self.total, self.current, self.en_json, self.nombre = total_steps, 0, en_json, None
+        self.start_time = self.step_start = time.time()
+
+    def _cierra(self):
+        if self.nombre:
+            print(f"   {self.nombre} ({time.time() - self.step_start:.1f}s)", flush=True)
         self.step_start = time.time()
 
-    def step(self, name):
+    def _avisa(self, mensaje, pct):
+        if self.en_json:
+            # el salto delante: si algo dejó una línea a medias, la interfaz descartaría el aviso
+            print('\n' + json.dumps({'type': 'progress', 'step': self.current, 'total': self.total,
+                                     'message': mensaje, 'percent': pct}), flush=True)
+        else:
+            print(f"[{self.current}/{self.total}] {mensaje}", flush=True)
+
+    def step(self, nombre):
+        self._cierra()
         self.current += 1
-        elapsed = time.time() - self.start_time
-        step_time = time.time() - self.step_start
-        pct = self.current / self.total * 100
-        bar_len = 30
-        filled = int(bar_len * self.current / self.total)
-        bar = '█' * filled + '░' * (bar_len - filled)
-        sys.stdout.write(f"\r[{bar}] {pct:5.1f}% | {name} ({step_time:.1f}s) | Total: {elapsed:.1f}s")
-        sys.stdout.flush()
-        self.step_start = time.time()
+        self.nombre = nombre
+        self._avisa(nombre + '...', (self.current - 1) / self.total * 100)   # 100 solo al terminar
 
     def done(self):
-        elapsed = time.time() - self.start_time
-        bar = '█' * 30
-        sys.stdout.write(f"\r[{bar}] 100.0% | Completado en {elapsed:.1f}s\n")
-        sys.stdout.flush()
+        self._cierra()
+        self.nombre = None
+        print(f"   Completado en {time.time() - self.start_time:.1f}s", flush=True)
+        self._avisa('Completado', 100.0)
 
 
 def main():
@@ -130,11 +142,21 @@ def cmd_preparar(args):
         print(f"📦 Modelos: {models_dir}")
         print(f"⚙️  Device: {args.device}")
 
-    tracker = ProgressTracker(6 if not args.skip_esrgan else 5)
+    tracker = ProgressTracker(6 if not args.skip_esrgan else 5, getattr(args, 'json', False))
 
-    # 1. Segmentar
+    # 1. Super-resolución de TODA la lámina. Va primero: el resto (y lunas, vuelo, huesos) trabaja sobre original_hd.png.
+    if not args.skip_esrgan:
+        tracker.step("Mejorando la resolución de la imagen")
+        try:
+            esrgan_path = resolve_model_path(args.modelo_esrgan, 'anime_6B.pth', models_dir)
+            imagen = Path(mejorar_imagen(imagen, salida / 'original_hd.png', str(esrgan_path), args.device))
+        except Exception as e:
+            print(f"\n❌ Error en ESRGAN: {e}")
+            return 1
+
+    # 2. Segmentar
     if not args.skip_segmentar:
-        tracker.step("Segmentando (rembg)")
+        tracker.step("Segmentando figura (rembg)")
         try:
             isnet_path = resolve_model_path(args.modelo_isnet, 'isnet-anime.onnx', models_dir)
             alpha_path = segmentar(imagen, salida / 'alpha.png', str(isnet_path))
@@ -148,31 +170,16 @@ def cmd_preparar(args):
             print("❌ No existe alpha.png y --skip-segmentar activado")
             return 1
 
-    # 2. Separar fondo
-    tracker.step("Separando fondo")
+    # 3. Separar fondo
+    tracker.step("Separando fondo y figura")
     try:
         fondo_sin, cuerpo = separar_fondo(imagen, alpha_path, salida)
     except Exception as e:
         print(f"\n❌ Error separando fondo: {e}")
         return 1
-
-    # 3. Super-resolución
-    if not args.skip_esrgan:
-        tracker.step("Super-resolución ESRGAN")
-        try:
-            esrgan_path = resolve_model_path(args.modelo_esrgan, 'anime_6B.pth', models_dir)
-            cuerpo_hr = recuperar_color(cuerpo, imagen, salida / 'col_cuerpo.png', str(esrgan_path), args.device)
-        except Exception as e:
-            print(f"\n❌ Error en ESRGAN: {e}")
-            return 1
-    else:
-        tracker.step("Saltando ESRGAN")
-        # WHY: la escena siempre referencia col_cuerpo.png (igual que hace el sidecar). Sin esta
-        # copia, con --skip-esrgan el cuerpo quedaba como cuerpo_rgba.png, `assets` mentía y
-        # `construir_capas` no encontraba la figura: escena sin capas y sin animación.
-        import shutil
-        cuerpo_hr = salida / 'col_cuerpo.png'
-        shutil.copy2(cuerpo, cuerpo_hr)
+    # WHY: la escena siempre referencia col_cuerpo.png; sin él no hay capas ni animación.
+    cuerpo_hr = salida / 'col_cuerpo.png'
+    shutil.copy2(cuerpo, cuerpo_hr)
 
     # 4. Generar máscaras
     tracker.step("Generando máscaras")
@@ -182,13 +189,13 @@ def cmd_preparar(args):
         print(f"\n❌ Error generando máscaras: {e}")
         return 1
 
-    # 5. Detectar lunas y anclas
-    tracker.step("Detectando lunas/anclas")
+    # 5. Detectar lunas y anclas (sin ellas la escena sigue siendo válida)
+    tracker.step("Detectando lunas y anclas")
     try:
         lunas, anclas, personajes, instancias = detectar_lunas(imagen, cuerpo_hr, salida, models_dir=models_dir)
     except Exception as e:
-        print(f"\n❌ Error detectando lunas: {e}")
-        return 1
+        print(f"   Sin lunas ni anclas automáticas: {e}")
+        lunas, anclas, personajes, instancias = [], {}, [], []
 
     # 6. Generar escena.json
     tracker.step("Generando escena.json")
@@ -199,7 +206,9 @@ def cmd_preparar(args):
                 'fondo': 'fondo_sin.jpg',
                 'cuerpo': 'col_cuerpo.png',
                 'mascaras': 'mascaras.png',
+                'retrato_mascaras': 'retrato_mascaras.png',
                 'ropa_mascara': 'ropa_mascara.png',
+                'piel_mascara': 'piel_mascara.png',
             },
             anclas=anclas,
             personajes=personajes,

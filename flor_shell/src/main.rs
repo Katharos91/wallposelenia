@@ -1517,8 +1517,9 @@ fn modelos_dir() -> PathBuf {
 /// Lanzador del sidecar: FLOR_SIDECAR -> %LOCALAPPDATA%\FlorDeNoche\sidecar (.exe o .cmd abierto) -> app vieja.
 fn sidecar_exe() -> PathBuf {
     if let Some(p) = std::env::var_os("FLOR_SIDECAR") { return PathBuf::from(p); }
-    flor(r"sidecar\flor-estudio-sidecar.exe").filter(|p| p.is_file())
-        .or_else(|| flor(r"sidecar\flor-estudio-sidecar.cmd").filter(|p| p.is_file()))
+    // el .cmd (instalación pública) manda sobre el .exe que haya dejado una edición anterior
+    flor(r"sidecar\flor-estudio-sidecar.cmd").filter(|p| p.is_file())
+        .or_else(|| flor(r"sidecar\flor-estudio-sidecar.exe").filter(|p| p.is_file()))
         .unwrap_or_else(|| PathBuf::from(r"C:\Program Files\Flor de Noche\bin\flor-estudio-sidecar.exe"))
 }
 
