@@ -97,7 +97,7 @@ $f="$env:TEMP\WallposeleniaSetup-v1.0.1-beta.exe"; Invoke-WebRequest "https://gi
 
 ### Opción 2 — Descarga directa
 
-1. Descarga **[`WallposeleniaSetup-v1.0.1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta)** (`3,67 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
+1. Descarga **[`WallposeleniaSetup-v1.0.1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta)** (`3,71 MB`) desde [Releases](https://github.com/Katharos91/wallposelenia/releases).
 2. Ejecútalo (no pide administrador ni Python). Marca la casilla opcional **«Crear con IA + Mirada»** si quieres instalar también el módulo de IA y los modelos automáticamente (NVIDIA CUDA o AMD/Intel DirectML). Mientras se instala, **Luma** abrirá la guía visual interactiva.
 3. Pulsa **`Win + Alt + Espacio`** cuando quieras para abrir el menú rápido, o **`Win + Alt + H`** para ocultar los widgets.
 

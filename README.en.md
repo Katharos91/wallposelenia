@@ -98,7 +98,7 @@ $f="$env:TEMP\WallposeleniaSetup-v1.0.1-beta.exe"; Invoke-WebRequest "https://gi
 
 ### Option 2 — Direct download
 
-1. Download **[`WallposeleniaSetup-v1.0.1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta)** (`3.67 MB`) from [Releases](https://github.com/Katharos91/wallposelenia/releases).
+1. Download **[`WallposeleniaSetup-v1.0.1-beta.exe`](https://github.com/Katharos91/wallposelenia/releases/tag/v1.0.1-beta)** (`3.71 MB`) from [Releases](https://github.com/Katharos91/wallposelenia/releases).
 2. Run it (no admin, no Python). Tick the optional **"Crear con IA + Mirada"** box if you also want automatic AI Creator + model setup (NVIDIA CUDA or AMD/Intel DirectML). **Luma** opens the interactive visual guide while it installs.
 3. Press **`Win + Alt + Space`** anytime for the Quick Menu, or **`Win + Alt + H`** for Wallpaper-Only mode.
 
